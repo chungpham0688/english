@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuyến xe tiếng Anh</title>
+<meta name="description" content="Học tiếng Anh cơ bản cho người Việt: 12 bài ngắn, có phát âm, bài luyện tập và lịch ôn từ mỗi ngày.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='3' width='24' height='24' rx='4' fill='%23d5121e'/%3E%3Cpath d='M7 7h18v6H7zM7 16h18v5H7z' fill='%23fff'/%3E%3Ccircle cx='10' cy='27' r='3'/%3E%3Ccircle cx='22' cy='27' r='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Đến nội dung chính</a>
+<header class="top">
+  <a class="brand" href="#lo-trinh">Chuyến xe tiếng Anh</a>
+  <nav aria-label="Chính">
+    <a href="#lo-trinh">Lộ trình</a>
+    <a href="#on-tap">Ôn tập <span id="due" class="count" hidden></span></a>
+    <a href="#tu-vung">Từ vựng</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1"><noscript><p class="page">App cần bật JavaScript để chạy.</p></noscript></main>
+<dialog id="reset" aria-labelledby="reset-title">
+  <h2 id="reset-title">Xóa toàn bộ tiến độ?</h2>
+  <p>Các bài đã học, chuỗi ngày và lịch ôn từ trên trình duyệt này sẽ mất, không lấy lại được.</p>
+  <form method="dialog" class="row">
+    <button class="btn line" value="no">Giữ lại</button>
+    <button class="btn" value="yes">Xóa tiến độ</button>
+  </form>
+</dialog>
+<script src="lessons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
