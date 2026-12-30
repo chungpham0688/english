@@ -41,8 +41,8 @@ main:focus,h1:focus{outline:0}
 .top{background:var(--red);color:#fff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding:6px max(16px,5vw,calc((100% - 1240px)/2 + 5vw))}
 .top :focus-visible{outline-color:#fff}
 .brand{font-weight:800;font-size:18px;text-decoration:none;min-height:44px;display:flex;align-items:center}
-nav{display:flex;gap:4px;margin-inline:-10px}
-nav a{min-height:44px;display:flex;align-items:center;gap:6px;padding-inline:10px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav{display:flex;gap:2px;margin-inline:-8px}
+nav a{min-height:44px;display:flex;align-items:center;gap:5px;padding-inline:8px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
 nav a[aria-current]{border-color:#fff}
 .count{background:#fff;color:var(--red2);border-radius:99px;padding:0 8px;font-size:14px}
 
@@ -51,6 +51,7 @@ nav a[aria-current]{border-color:#fff}
 .btn.line{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.line:hover{border-color:var(--ink)}
 .btn:disabled{opacity:.45}
+.btn.on-sky{border-color:currentColor}
 .link{background:none;border:0;text-decoration:underline;min-height:44px;padding:0}
 
 /* Lộ trình */
@@ -77,6 +78,43 @@ nav a[aria-current]{border-color:#fff}
   .stops{grid-template-rows:repeat(var(--rows),auto);grid-auto-flow:column;grid-template-columns:1fr 1fr}
   .stops li:nth-child(6) a::before{display:none}
 }
+
+/* Thẻ hình */
+.pic{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:400;line-height:1.15}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px;margin:16px 0 44px}
+.topics a,.topics button{width:100%;height:100%;display:grid;justify-items:start;align-content:start;text-align:start;padding:16px;border:0;border-radius:18px;text-decoration:none;font-size:15px;background:light-dark(hsl(var(--h) 90% 88%),hsl(var(--h) 45% 24%))}
+.topics a:hover,.topics button:hover{background:light-dark(hsl(var(--h) 90% 80%),hsl(var(--h) 45% 32%))}
+.topics .pic{font-size:52px;margin-bottom:8px}
+.topics strong{font-size:18px;line-height:1.3}
+.letters b{font-size:36px;font-weight:800;line-height:1.1}
+.letters .mute{color:inherit}
+.letters .pic{font-size:40px;margin:6px 0 2px}
+.card{display:grid;gap:10px;justify-items:center;text-align:center;padding:24px 16px;margin-top:8px;border-radius:24px;background:light-dark(hsl(var(--h) 90% 90%),hsl(var(--h) 40% 20%))}
+.card>.pic{font-size:clamp(110px,34vw,168px)}
+.card .mute{color:inherit}
+.card .btn.line{border-color:currentColor}
+.card .say-btn{background:var(--bg)}
+#back{display:grid;gap:10px;justify-items:center}
+#back strong{font-size:24px}
+#back .row{justify-content:center}
+.big-pic{font-size:120px}
+.opts.pics{grid-template-columns:1fr 1fr}
+.opts .pic{font-size:60px}
+.slot{width:44px;height:56px;display:grid;place-items:center;font-size:28px;font-weight:800;border-radius:10px;background:var(--soft)}
+.slot.gap{background:none;border:2px dashed var(--mute)}
+.space{width:16px}
+.tiles.slots{gap:6px}
+.bank .tile{min-width:48px}
+.tile:disabled{opacity:.4}
+.line-up .tile:disabled{opacity:1}
+#setup{display:grid;gap:22px;justify-items:start}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+legend{font-weight:800;font-size:18px;margin-bottom:10px;padding:0}
+.chip{position:relative}
+.chip input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.chip span{display:flex;align-items:center;min-height:48px;padding:8px 18px;border:2px solid var(--line);border-radius:99px;font-weight:600}
+.chip input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--mark);outline-offset:3px}
 
 /* Bài học */
 .lesson{display:grid;gap:32px 56px}

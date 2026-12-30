@@ -7,9 +7,21 @@
   const $ = (sel, root = main) => root.querySelector(sel);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-  const WORDS = LESSONS.flatMap((lesson, n) =>
-    lesson.words.map(([en, ipa, vi, ex, exVi, order]) => ({ en, ipa, vi, ex, exVi, order: order !== 0, lesson, n })));
+  // Mỗi từ là một object dùng chung cho bài học và thẻ hình; tiến độ gắn với chữ tiếng Anh.
+  const WORDS = LESSONS.flatMap(lesson =>
+    lesson.words.map(([en, ipa, vi, ex, exVi, order]) => ({ en, ipa, vi, ex, exVi, order: order !== 0, lesson })));
   const byLesson = lesson => WORDS.filter(w => w.lesson === lesson);
+  const CARDS = new Map(TOPICS.map(topic => [topic, topic.words.map(row => {
+    let w = WORDS.find(o => o.en === row[0]);
+    if (w) w.pic = row[1];
+    else {
+      const [en, ipa, vi, pic, ex, exVi] = row;
+      w = { en, ipa, vi, pic, ex, exVi, order: false };
+      WORDS.push(w);
+    }
+    w.topic = topic;
+    return w;
+  })]));
 
   /* Tiến độ */
   const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
@@ -34,6 +46,7 @@
   }
   const streak = () => (saved.last >= today() - 1 ? saved.streak : 0);
   const learned = () => WORDS.filter(w => saved.words[w.en]);
+  const knows = w => saved.words[w.en]?.[0] > 0; // từ sai vẫn nằm trong lịch ôn nhưng chưa tính là thuộc
   const due = () => learned().filter(w => saved.words[w.en][1] <= today());
 
   function markStudied() {
@@ -108,29 +121,36 @@
     <rect x="122" y="173" width="424" height="38" rx="6" fill="#0c1024"/>
     <text x="334" y="200" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">${esc(sign)}</text>
     <rect x="540" y="296" width="18" height="14" rx="4" fill="#fff3c4"/>
+    ${['🐱', '🐶', '🐰', '🦁', '🐸'].map((a, i) => `<text x="${155 + i * 76}" y="154" text-anchor="middle" font-size="40">${a}</text>`).join('')}
     ${[230, 392].map(x => `<circle cx="${x}" cy="326" r="33" fill="#0c1024"/><circle cx="${x}" cy="326" r="15" fill="#c9d2e6"/><circle cx="${x}" cy="326" r="5" fill="#0c1024"/>`).join('')}
   </svg>`;
 
   function home() {
     const next = LESSONS.find(l => !(l.id in saved.done));
-    const n = LESSONS.indexOf(next) + 1;
-    const doneCount = LESSONS.filter(l => l.id in saved.done).length;
     const dueCount = due().length;
+    const known = topic => CARDS.get(topic).filter(knows).length;
+    const topic = TOPICS.find(t => known(t) < CARDS.get(t).length);
     show(`
       <div class="hero"><div>
         <div class="say">
-          <h1>${next ? `Bến ${n}: ${next.title}` : 'Bạn đã đi hết tuyến!'}</h1>
-          <p>${next ? '8 từ mới, một mẫu câu và một đoạn hội thoại. Khoảng 10 phút.' : 'Giữ từ vựng bằng cách ôn lại mỗi ngày.'}</p>
+          <h1>Lên xe học tiếng Anh nào!</h1>
+          <p>Xem hình, nghe đọc, chơi đố vui rồi ôn lại mỗi ngày một chút.</p>
           <div class="row">
-            ${next ? `<a class="btn" href="#bai-${next.id}">${doneCount ? 'Học tiếp' : 'Bắt đầu học'}</a>` : ''}
-            ${dueCount || !next ? `<a class="btn ${next ? 'line' : ''}" ${next ? 'style="border-color:currentColor"' : ''} href="#on-tap">${dueCount ? `Ôn ${dueCount} từ đến hạn` : 'Ôn tập'}</a>` : ''}
+            ${topic ? `<a class="btn" href="#the-${topic.id}">Học thẻ ${topic.title}</a>` : ''}
+            ${dueCount ? `<a class="btn ${topic ? 'line on-sky' : ''}" href="#on-tap">Ôn ${dueCount} từ đến hạn</a>` : `<a class="btn ${topic ? 'line on-sky' : ''}" href="#tro-choi">Chơi đố vui</a>`}
           </div>
           <p class="stats"><span><b>${streak()}</b> ngày liên tiếp</span><span><b>${learned().length}</b>/${WORDS.length} từ đã học</span></p>
         </div>
-        ${bus(next ? next.en : 'Well done!')}
+        ${bus(topic ? topic.en : 'Well done!')}
       </div></div>
       <div class="page">
-        <h2>Lộ trình ${LESSONS.length} bến</h2>
+        <h2>Học từ bằng hình</h2>
+        <ul class="topics">
+          <li><a href="#chu-cai" style="--h:95"><span class="pic" aria-hidden="true">🔤</span><strong>Bảng chữ cái</strong><span lang="en">Alphabet</span><span>26 chữ</span></a></li>
+          ${TOPICS.map(t => `<li><a href="#the-${t.id}" style="--h:${t.hue}"><span class="pic" aria-hidden="true">${t.pic}</span><strong>${t.title}</strong><span lang="en">${t.en}</span><span>${known(t)}/${CARDS.get(t).length} từ</span></a></li>`).join('')}
+        </ul>
+        <h2>Lộ trình giao tiếp ${LESSONS.length} bến</h2>
+        <p class="mute">Mỗi bến có 8 từ mới, một mẫu câu và một đoạn hội thoại.</p>
         <ol class="stops" style="--rows:${Math.ceil(LESSONS.length / 2)}">
           ${LESSONS.map((l, i) => {
             const done = l.id in saved.done;
@@ -160,13 +180,14 @@
     focusHead();
   });
 
+  const pic = w => (w.pic ? `<span class="pic" aria-hidden="true">${w.pic}</span>` : '');
   const wordRow = w => `<li>${speaker(w.en)}<div>
-    <p><strong lang="en">${w.en}</strong> <span class="mute">${w.ipa}</span></p><p>${w.vi}</p>
+    <p><strong lang="en">${w.en}</strong> ${pic(w)} <span class="mute">${w.ipa}</span></p><p>${w.vi}</p>
     <p class="mute"><span lang="en">${w.ex}</span><br>${w.exVi}</p></div></li>`;
 
   function lessonPage(lesson) {
     show(`<div class="page lesson">
-      <header><a href="#lo-trinh">Về lộ trình</a><h1>${lesson.title}</h1><p class="mute" lang="en">${lesson.en}</p>
+      <header><a href="#lo-trinh">Về trang chủ</a><h1>${lesson.title}</h1><p class="mute" lang="en">${lesson.en}</p>
         ${synth ? '' : '<p>Trình duyệt này không hỗ trợ đọc thành tiếng, nên bài sẽ không có phần nghe.</p>'}</header>
       <section><h2>Từ mới</h2><ul class="words">${byLesson(lesson).map(wordRow).join('')}</ul></section>
       <section>
@@ -189,6 +210,93 @@
           return after ? { href: `#bai-${after.id}`, text: `Đến bến ${after.title}` } : { href: '#on-tap', text: 'Sang phần ôn tập' };
         },
       });
+    });
+  }
+
+  function cardsPage(topic) {
+    const cards = CARDS.get(topic);
+    let at = Math.max(0, cards.findIndex(w => !knows(w)));
+    show(`<div class="quiz cards" style="--h:${topic.hue}"><a href="#lo-trinh">Về trang chủ</a><h1>${topic.title} <span class="mute" lang="en">${topic.en}</span></h1>
+      <div id="card"></div>
+      <div class="row"><button type="button" class="btn line" id="prev">Thẻ trước</button><button type="button" class="btn line" id="after">Thẻ sau</button></div>
+      <h2>Chơi với chủ đề này</h2>
+      <div class="row"><button type="button" class="btn" id="play">Đố vui</button><button type="button" class="btn line" id="spell">Điền chữ</button></div></div>`, topic.title);
+
+    function paint() {
+      const w = cards[at];
+      const known = knows(w);
+      $('#card').innerHTML = `<p class="mute" role="status">Thẻ ${at + 1}/${cards.length}, đã thuộc ${cards.filter(knows).length}</p>
+        <div class="card"><span class="pic" aria-hidden="true">${w.pic}</span>
+          <p class="ask"><span lang="en">${w.en}</span>${speaker(w.en)}</p><p class="mute">${w.ipa}</p>
+          <button type="button" class="btn line" id="flip" aria-expanded="false" aria-controls="back">Xem nghĩa</button>
+          <div id="back" hidden><p><strong>${w.vi}</strong></p><p class="row"><span><span lang="en">${w.ex}</span><br><span class="mute">${w.exVi}</span></span>${speaker(w.ex)}</p>
+          <button type="button" class="btn" id="know" ${known ? 'disabled' : ''}>${known ? '✓ Đã thuộc' : 'Em thuộc từ này rồi'}</button></div></div>`;
+      $('#flip').addEventListener('click', e => {
+        const open = $('#back').hidden;
+        $('#back').hidden = !open;
+        e.target.setAttribute('aria-expanded', open);
+        e.target.textContent = open ? 'Giấu nghĩa' : 'Xem nghĩa';
+      });
+      $('#know').addEventListener('click', () => {
+        grade(w, true);
+        markStudied();
+        save();
+        if (at < cards.length - 1) move(1);
+        else { paint(); $('#play').focus(); }
+      });
+    }
+    function move(step) {
+      at = (at + step + cards.length) % cards.length;
+      paint();
+      $('#flip').focus({ preventScroll: true });
+      speak(cards[at].en);
+    }
+    $('#prev').addEventListener('click', () => { move(-1); $('#prev').focus(); });
+    $('#after').addEventListener('click', () => { move(1); $('#after').focus(); });
+    $('#play').addEventListener('click', () => game('quiz', cards, 'medium', () => cardsPage(topic)));
+    $('#spell').addEventListener('click', () => game('spell', cards, 'medium', () => cardsPage(topic)));
+    paint();
+  }
+
+  function alphabetPage() {
+    show(`<div class="page"><h1>Bảng chữ cái</h1><p class="mute">Bấm vào chữ để nghe tên chữ, rồi nghe từ ví dụ. A, E, I, O, U là nguyên âm.</p>
+      <ul class="topics letters">${ALPHABET.map(([c, ipa, en, img, vi]) => `<li style="--h:${'AEIOU'.includes(c) ? 25 : 205}">
+        <button type="button" data-say="${c}. ${en}." aria-label="Nghe chữ ${c}, ${en}"><b lang="en">${c}${c.toLowerCase()}</b><span class="mute">${ipa}</span><span class="pic" aria-hidden="true">${img}</span><strong lang="en">${en}</strong><span>${vi}</span></button></li>`).join('')}</ul></div>`, 'Bảng chữ cái');
+  }
+
+  const GAMES = { quiz: 'Đố vui', spell: 'Điền chữ' };
+  const LEVELS = { easy: 'Dễ, thiếu 1 chữ', medium: 'Vừa, thiếu nửa từ', hard: 'Khó, viết cả từ' };
+  const picks = { game: 'quiz', topic: '', level: 'easy' };
+
+  function gamesPage() {
+    const radios = (name, items) => items.map(([value, text]) =>
+      `<label class="chip"><input type="radio" name="${name}" value="${value}" ${picks[name] === value ? 'checked' : ''}><span>${text}</span></label>`).join('');
+    show(`<div class="page narrow"><h1>Trò chơi</h1><p>Mỗi lượt 10 câu. Từ nào sai sẽ được thêm vào phần ôn tập.</p>
+      <form id="setup"><fieldset><legend>Kiểu chơi</legend>${radios('game', Object.entries(GAMES))}</fieldset>
+      <fieldset id="levels"><legend>Mức độ</legend>${radios('level', Object.entries(LEVELS))}</fieldset>
+      <fieldset><legend>Chủ đề</legend>${radios('topic', [['', '🌈 Trộn tất cả'], ...TOPICS.map(t => [t.id, `${t.pic} ${t.title}`])])}</fieldset>
+      <button class="btn">Chơi</button></form></div>`, 'Trò chơi');
+    const sync = () => {
+      Object.assign(picks, Object.fromEntries(new FormData($('#setup'))));
+      $('#levels').hidden = picks.game !== 'spell';
+    };
+    $('#setup').addEventListener('change', sync);
+    $('#setup').addEventListener('submit', e => {
+      e.preventDefault();
+      const topic = TOPICS.find(t => t.id === picks.topic);
+      game(picks.game, topic ? CARDS.get(topic) : [...CARDS.values()].flat(), picks.level, gamesPage);
+    });
+    sync();
+  }
+
+  function game(kind, pool, level, exit) {
+    const words = shuffle(pool).slice(0, 10);
+    quiz(kind === 'spell' ? words.map(w => ({ type: 'spell', w, level })) : words.map((w, i) => ({ type: ['pic', 'find', 'meaning'][i % 3], w })), {
+      exit,
+      finish(wrong) {
+        wrong.forEach(w => grade(w, false));
+        return { again: () => game(kind, pool, level, exit) };
+      },
     });
   }
 
@@ -226,8 +334,8 @@
       const q = plain(box.value.trim());
       const hits = WORDS.filter(w => plain(`${w.en} | ${w.vi}`).includes(q));
       $('#found').textContent = hits.length ? `${hits.length} từ` : 'Không có từ nào khớp. Thử từ khác nhé.';
-      $('#list').innerHTML = LESSONS.map(l => {
-        const some = hits.filter(w => w.lesson === l);
+      $('#list').innerHTML = [...LESSONS, ...TOPICS].map(l => {
+        const some = hits.filter(w => (w.lesson || w.topic) === l);
         return some.length ? `<section class="group"><h2>${l.title}</h2><ul class="words">${some.map(w => {
           const s = saved.words[w.en];
           return wordRow(w).replace('</li>', `<span class="mute">${!s ? '' : s[0] >= 3 ? 'Đã nhớ' : 'Đang học'}</span></li>`);
@@ -249,7 +357,8 @@
   }
   const mix = words => {
     const types = ['meaning', voice ? 'listen' : 'meaning', 'word', 'fill'];
-    return words.map((w, i) => ({ type: types[i % 4], w }));
+    const picTypes = ['meaning', 'find', 'pic', 'spell'];
+    return words.map((w, i) => ({ type: (w.lesson ? types : picTypes)[i % 4], w, level: 'medium' }));
   };
   const tidy = s => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?]/g, '').replace(/\s+/g, ' ').trim();
   const ASKS = {
@@ -258,6 +367,9 @@
     listen: 'Bạn nghe thấy từ nào?',
     fill: 'Điền từ còn thiếu',
     order: 'Xếp thành câu đúng',
+    pic: 'Hình này là từ nào?',
+    find: 'Tìm hình đúng',
+    spell: 'Điền chữ còn thiếu',
   };
 
   function quiz(questions, { exit, finish }) {
@@ -282,14 +394,20 @@
           <div class="tiles line-up" role="group" aria-label="Câu của bạn" lang="en"></div>
           <div class="tiles bank" role="group" aria-label="Các từ để chọn" lang="en"></div>
           <div><button type="button" class="btn" id="check" disabled>Kiểm tra</button></div>`;
+      } else if (type === 'spell') {
+        body = `<p class="ask">${pic(w)}<span>${w.vi}</span>${speaker(w.en)}</p>
+          <div class="tiles slots" role="group" aria-label="Từ cần điền" lang="en"></div>
+          <div class="tiles bank" role="group" aria-label="Các chữ để chọn" lang="en"></div>
+          <div><button type="button" class="btn line" id="undo" disabled>Xóa chữ</button></div>`;
       } else {
         const toVi = type === 'meaning';
-        const others = shuffle(byLesson(w.lesson).filter(o => o !== w)).slice(0, 3);
-        const prompt = type === 'word' ? `<span>${w.vi}</span>`
+        const others = shuffle((['pic', 'find'].includes(type) || !w.lesson ? CARDS.get(w.topic) : byLesson(w.lesson)).filter(o => o !== w)).slice(0, 3);
+        const label = o => (type === 'find' ? `<span class="pic" role="img" aria-label="${o.vi}">${o.pic}</span>` : `<span>${toVi ? o.vi : o.en}</span>`);
+        const prompt = type === 'pic' ? `<span class="pic big-pic" role="img" aria-label="${w.vi}">${w.pic}</span>` : type === 'word' ? `<span>${w.vi}</span>`
           : type === 'listen' ? speaker(w.en, 'Nghe lại') + '<button type="button" class="btn line" id="slow">Nghe chậm</button>'
           : `<span lang="en">${w.en}</span>${speaker(w.en)}`;
-        body = `<div class="ask">${prompt}</div><div class="opts" ${toVi ? '' : 'lang="en"'}>
-          ${shuffle([w, ...others]).map((o, i) => `<button type="button" class="opt" data-right="${o === w ? 1 : ''}"><span aria-hidden="true">${i + 1}</span><span>${toVi ? o.vi : o.en}</span></button>`).join('')}</div>`;
+        body = `<div class="ask">${prompt}</div><div class="opts ${type === 'find' ? 'pics' : ''}" ${toVi || type === 'find' ? '' : 'lang="en"'}>
+          ${shuffle([w, ...others]).map((o, i) => `<button type="button" class="opt" data-right="${o === w ? 1 : ''}"><span aria-hidden="true">${i + 1}</span>${label(o)}</button>`).join('')}</div>`;
       }
       show(`<div class="quiz"><div class="bar"><button type="button" class="link" id="exit">Thoát</button>
         <progress max="${queue.length}" value="${at}" aria-label="Tiến độ bài luyện"></progress><span class="mute">${at + 1}/${queue.length}</span></div>
@@ -298,6 +416,7 @@
       focusHead();
       if (type === 'fill') bindFill(w);
       else if (type === 'order') bindOrder(w);
+      else if (type === 'spell') bindSpell(w, q.level);
       else bindChoice(w, type);
     }
 
@@ -315,7 +434,7 @@
         const b = opts[Number(e.key) - 1];
         if (b) choose(b);
       };
-      if (type !== 'word') speak(w.en);
+      if (!['word', 'pic'].includes(type)) speak(w.en);
       $('#slow')?.addEventListener('click', () => speak(w.en, 0.5));
     }
 
@@ -358,6 +477,58 @@
       });
     }
 
+    function bindSpell(w, level) {
+      const spots = [...w.en].map((c, i) => i).filter(i => /[a-z]/i.test(w.en[i]));
+      const count = level === 'hard' ? spots.length : level === 'easy' ? 1 : Math.ceil(spots.length / 2);
+      const gaps = shuffle(spots).slice(0, count).sort((a, b) => a - b);
+      const typed = [];
+      const slots = $('.slots');
+      const bank = $('.bank');
+      const undo = $('#undo');
+      const extra = shuffle([...'abcdefghijklmnoprstuwy'].filter(c => !w.en.includes(c))).slice(0, 3);
+      const keys = shuffle([...gaps.map(i => w.en[i]), ...extra]).map(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tile';
+        b.textContent = c;
+        b.addEventListener('click', () => put(b));
+        bank.append(b);
+        return b;
+      });
+      const text = () => [...w.en].map((c, i) => (gaps.includes(i) ? typed[gaps.indexOf(i)]?.textContent ?? '_' : c));
+      const paint = () => {
+        slots.innerHTML = text().map(c => (c === ' ' ? '<span class="space"></span>' : `<span class="slot ${c === '_' ? 'gap' : ''}">${c === '_' ? '<span aria-label="chỗ trống">&nbsp;</span>' : c}</span>`)).join('');
+        undo.disabled = !typed.length;
+      };
+      const put = b => {
+        if (b.disabled) return;
+        b.disabled = true;
+        typed.push(b);
+        paint();
+        if (typed.length < gaps.length) { keys.find(k => !k.disabled).focus({ preventScroll: true }); return; }
+        document.onkeydown = null;
+        keys.forEach(k => { k.disabled = true; });
+        undo.hidden = true;
+        tell(text().join('') === w.en, w, `${w.en}: ${w.vi}`, w.en);
+      };
+      const back = () => {
+        const b = typed.pop();
+        if (!b) return;
+        b.disabled = false;
+        paint();
+        b.focus({ preventScroll: true });
+      };
+      undo.addEventListener('click', back);
+      document.onkeydown = e => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Backspace') { e.preventDefault(); back(); return; }
+        const b = keys.find(k => !k.disabled && k.textContent === e.key.toLowerCase());
+        if (b) { e.preventDefault(); put(b); }
+      };
+      paint();
+      speak(w.en);
+    }
+
     function tell(right, w, answer, sound) {
       if (!right) {
         if (at < questions.length) missed++;
@@ -384,7 +555,8 @@
       show(`<div class="quiz end"><h1>${missed ? 'Xong bài rồi!' : 'Đúng hết, không sai câu nào!'}</h1>
         <p class="big">${right}/${questions.length}</p><p>câu đúng ngay lần đầu. Chuỗi học của bạn: ${streak()} ngày.</p>
         ${wrong.size ? `<h2>Từ cần xem lại</h2><ul class="words" style="width:100%">${[...wrong].map(wordRow).join('')}</ul>` : ''}
-        <div class="row">${go ? `<a class="btn" href="${go.href}">${go.text}</a>` : ''}<a class="btn ${go ? 'line' : ''}" href="#lo-trinh">Về lộ trình</a></div></div>`, 'Kết quả');
+        <div class="row">${go?.again ? '<button type="button" class="btn" id="again">Chơi lại</button>' : go ? `<a class="btn" href="${go.href}">${go.text}</a>` : ''}<a class="btn ${go ? 'line' : ''}" href="#lo-trinh">Về trang chủ</a></div></div>`, 'Kết quả');
+      $('#again')?.addEventListener('click', go.again);
       focusHead();
     }
 
@@ -401,11 +573,15 @@
   function route() {
     const hash = location.hash.slice(1);
     const lesson = LESSONS.find(l => `bai-${l.id}` === hash);
+    const topic = TOPICS.find(t => `the-${t.id}` === hash);
     if (lesson) lessonPage(lesson);
+    else if (topic) cardsPage(topic);
+    else if (hash === 'chu-cai') alphabetPage();
+    else if (hash === 'tro-choi') gamesPage();
     else if (hash === 'on-tap') reviewPage();
     else if (hash === 'tu-vung') vocabPage();
     else home();
-    const current = lesson || !['on-tap', 'tu-vung'].includes(hash) ? 'lo-trinh' : hash;
+    const current = !['on-tap', 'tu-vung', 'tro-choi'].includes(hash) ? 'lo-trinh' : hash;
     document.querySelectorAll('nav a').forEach(a => {
       if (a.hash === `#${current}`) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
