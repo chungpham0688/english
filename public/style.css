@@ -413,6 +413,20 @@ dialog::backdrop { background: rgb(35 26 74 / .6); }
 @keyframes rise { from { transform: translateY(14px); opacity: 0; } }
 @keyframes pulse { 50% { transform: scale(1.05); } }
 @keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+/* Chuyển màn hình nhẹ nhàng */
+#main > * { animation: enter .22s ease-out; }
+@keyframes enter { from { opacity: .25; transform: translateY(10px); } }
+.heard { display: flex; align-items: center; gap: 8px; }
+.heard .opt { flex: 1; min-width: 0; }
+.opts:has(.heard) { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.blend { font-size: 1.6rem; font-weight: 700; }
+.blend .tile { min-width: 76px; min-height: 84px; font-size: 2.6rem; }
+.blend .lit { background: #ffe89a; transform: translateY(-6px); }
+.roleplay .talk { width: 100%; text-align: start; }
+.roleplay .talk .bip { width: 72px; flex: none; }
+.roleplay #turn { width: 100%; }
+.replies { display: grid; gap: 12px; margin-top: 10px; }
+.replies .opt { text-align: start; padding-inline: 18px; font-size: 1.15rem; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .meter, .col i, .stars i { forced-color-adjust: none; } }
 

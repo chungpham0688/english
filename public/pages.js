@@ -27,8 +27,10 @@ const Pages = (() => {
     $$('[data-age]').forEach(b => b.addEventListener('click', () => { saved.age = Number(b.dataset.age); saved.all = !saved.age; App.save(); if (['', '#lo-trinh'].includes(location.hash)) home(); else location.hash = 'lo-trinh'; focusHead(); }));
   }
 
+  const lock = () => { opened = false; }; // bé về góc của mình thì khóa lại cổng ba mẹ
   function switchPage() {
-    if (opened) agePage(); else gate(agePage, 'Về trang chủ', 'Ba mẹ trả lời một phép tính để ra khỏi góc của bé.');
+    if (opened) agePage();
+    else gate(agePage, ...(App.saved.age === 3 ? ['Về trang chủ', 'Ba mẹ trả lời một phép tính để ra khỏi góc của bé.'] : ['Đổi tuổi', 'Ba mẹ trả lời một phép tính để đổi tuổi của bé.']));
   }
 
   function home() {
@@ -53,7 +55,7 @@ const Pages = (() => {
         <a class="goal" href="#on-tap">${pic('ui-brain')}<div><b>${n ? `Ôn ${n} từ` : 'Ôn tập'}</b><span>${n ? 'Đến lúc ôn lại rồi' : 'Hôm nay chưa có từ cần ôn'}</span></div></a>
         ${weakest ? `<a class="goal" href="${href(weakest)}">${pic(weakest.cover)}<div><b>Luyện thêm ${weakest.title}</b><span>Chủ đề này bé hay nhầm</span></div></a>`
           : `<a class="goal" href="#truyen">${pic('ui-books')}<div><b>Đọc truyện cùng Bíp</b><span>Truyện tranh có giọng đọc</span></div></a>`}
-        ${saved.age ? '' : `<a class="goal" href="#phu-huynh">${pic('teddy bear')}<div><b>Bé mấy tuổi rồi?</b><span>Ba mẹ chọn tuổi để có lộ trình 3–4, 5–6 hoặc 7–8</span></div></a>`}
+        <a class="goal" href="#chon-tuoi">${pic('teddy bear')}<div>${saved.age ? `<b>Bé ${AGES.find(a => a[0] === saved.age)[1]}</b><span>Ba mẹ bấm để đổi tuổi</span>` : '<b>Bé mấy tuổi rồi?</b><span>Ba mẹ chọn tuổi để có lộ trình 3–4, 5–6 hoặc 7–8</span>'}</div></a>
       </section>
       <nav class="doors" aria-label="Khu vui học">${[['#tro-choi', 'ui-game', 'Trò chơi', 265], ['#video', 'ui-film', 'Video', 0], ['#truyen', 'read', 'Truyện tranh', 130], ['#tu-vung', 'ui-books', 'Từ vựng', 35]].map(([h, i, t, hue]) => `<a href="${h}" style="--h:${hue}">${pic(i)}<b>${t}</b></a>`).join('')}</nav>
       ${(path ? [[`${path.title}: <span lang="en">${path.name}</span>`, UNITS.filter(path.has), path.about], ['Chủ đề khác', UNITS.filter(u => !path.has(u)), 'Bé thích thì vẫn học được.']]
@@ -70,12 +72,13 @@ const Pages = (() => {
     const next = u.lessons.find(l => !isDone(l));
     const items = words ? words.slice(0, 9).map((w, i) => [`<button type="button" class="hide" data-say="${esc(w.en)}" aria-label="Nghe ${esc(w.en)}">${pic(w.en)}<span lang="en">${w.en}</span></button>`, ...SPOTS[i]]) : null;
     const videos = VIDEOS.filter(v => v.topic === u.id);
+    App.warmUnit(u.id);
     show(`<div class="page" style="--h:${u.hue}"><a class="back" href="#lo-trinh">Về trang chủ</a>
       ${head(u.title, `<span lang="en">${u.en}</span>`, u.cover)}
       ${items ? `<p>Chạm vào hình trong tranh để nghe tên nhé.</p>${scene(u.scene, items, 'tap')}` : ''}
       <h2>Bài học</h2><ol class="lessons">${u.lessons.map((l, i) => `<li><a href="#bai-${l.key}" class="${l === next ? 'now' : ''}">${pic(lessonPic(l))}<div><b>${l.talk || l.letters ? l.title : `Bài ${i + 1}`}</b>
         <span lang="en">${l.letters ? l.letters.map(x => x.letter).join(' ') : l.words.slice(0, 4).map(w => w.en).join(', ')}</span></div>${isDone(l) ? starRow(stars(l)) : `<span class="tag">${l === next ? 'Học bài này' : 'Chưa học'}</span>`}</a></li>`).join('')}</ol>
-      ${u.id === 'chu-cai' ? `<h2>Cả bảng chữ cái</h2><p>Chạm vào chữ để nghe tên chữ, âm và từ ví dụ.</p><ul class="letters">${LETTERS.map((l, i) => `<li><button type="button" data-letter="${i}" style="--h:${i * 47 % 360}"><b lang="en">${l.letter}${l.letter.toLowerCase()}</b>${pic(l.en)}<span lang="en">${l.en}</span></button></li>`).join('')}</ul>` : ''}
+      ${u.id === 'chu-cai' ? `<h2>Cả bảng chữ cái</h2><p>Chạm vào chữ để nghe tên chữ, âm và từ ví dụ.</p><ul class="letters">${LETTERS.map((l, i) => `<li><button type="button" data-letter="${i}" style="--h:${i * 47 % 360}"><b lang="en">${l.letter}${l.letter.toLowerCase()}</b>${pic(l.en)}<span lang="en">${l.en}</span></button></li>`).join('')}</ul><h2>Chơi với chữ và âm</h2><ul class="games mini">${Play.GAMES.filter(g => ['ghep-am', 'chu-thieu'].includes(g.id)).map(g => gameTile(g)).join('')}</ul>` : ''}
       ${words ? `<h2>Thẻ từ</h2>${wordGrid(words)}<h2>Chơi với chủ đề này</h2><ul class="games mini">${Play.GAMES.filter(g => ['noi-hinh', 'nghe-chon', 'tim-hinh', 'lat-the', 'the-nhanh', u.id === 'dong-vat' ? 'doan-thu' : 'chu-thieu'].includes(g.id)).map(g => gameTile(g, u.id)).join('')}</ul>` : ''}
       ${videos.length ? `<h2>Video</h2><ul class="videos">${videos.map(videoTile).join('')}</ul>` : ''}</div>`, u.title);
     $$('[data-letter]').forEach(b => b.addEventListener('click', async () => {
@@ -88,15 +91,17 @@ const Pages = (() => {
   function lessonPage(l) {
     const u = l.unit;
     const exit = () => lessonPage(l);
+    App.warmUnit(l.talk ? l.talk.id : u.id);
     show(`<div class="page narrow" style="--h:${u.hue}"><a class="back" href="${href(u)}">${u.title}</a>
       ${head(lessonName(l), l.talk ? `<span lang="en">${l.talk.en}</span>` : `Hôm nay bé học ${l.letters ? `${l.letters.length} chữ cái` : `${l.words.length} từ`} cùng Bíp.`, lessonPic(l))}
       ${isDone(l) ? `<p>${starRow(stars(l))} Điểm cao nhất: ${l.key in App.saved.done ? App.saved.done[l.key] : 0}%</p>` : ''}
       <div class="row start"><button type="button" class="btn big" id="start">Bắt đầu</button><button type="button" class="btn line" id="direct">Luyện tập luôn</button></div>
       ${l.letters ? `<div class="related">${l.letters.map(x => `<button type="button" data-say="${x.letter}">${pic(x.en)}<span lang="en">${x.letter}${x.letter.toLowerCase()}</span></button>`).join('')}</div>` : wordGrid(l.words)}
-      ${l.talk ? `<h2>Hội thoại</h2><ul class="talk">${l.talk.talk.map(([who, en, vi], i) => `<li class="${who === l.talk.talk[0][0] ? '' : 'other'}">${pic(who === l.talk.talk[0][0] ? 'girl' : 'boy')}<div><b>${who}</b><p>${speaker(en)}<span lang="en">${en}</span></p><p class="mute">${vi}</p></div></li>`).join('')}</ul>
+      ${l.talk ? `<h2>Hội thoại</h2><p><button type="button" class="btn" id="act">Đóng vai cùng Bíp</button></p><ul class="talk">${l.talk.talk.map(([who, en, vi], i) => `<li class="${who === l.talk.talk[0][0] ? '' : 'other'}">${Play.face(who)}<div><b>${who}</b><p>${speaker(en)}<span lang="en">${en}</span></p><p class="mute">${vi}</p></div></li>`).join('')}</ul>
         <div class="note"><h2>${l.talk.note.title}</h2><p>${l.talk.note.body}</p></div>` : ''}</div>`, lessonName(l));
     $('#start').addEventListener('click', () => Play.startLesson(l, exit));
     $('#direct').addEventListener('click', () => Play.startLesson(l, exit, true));
+    $('#act')?.addEventListener('click', () => Play.actOut(l.talk, exit));
   }
 
   /* Trò chơi */
@@ -165,19 +170,24 @@ const Pages = (() => {
   }
 
   /* Truyện tranh */
+  // Truyện hợp tuổi đứng trước.
+  const storyList = () => { const { age } = App.saved; return age === 7 ? [...STORIES].sort((a, b) => b.level - a.level) : [...STORIES].sort((a, b) => a.level - b.level); };
   const storyScene = page => scene(page[0], page[3].map(([img, x, y, w, flip]) => [pic(img, '', flip ? 'mirror' : ''), x, y, w]));
   function storiesPage() {
     show(`<div class="page">${head('Truyện tranh', 'Nghe Bíp đọc, xem tranh rồi trả lời câu hỏi.', 'read')}
-      <ul class="stories">${STORIES.map(s => `<li><a href="#truyen-${s.id}" style="--h:${s.hue}">${storyScene(s.pages[0])}<b>${s.title}</b><span lang="en">${s.en}</span><small>${LEVELS[s.level]}, ${s.pages.length} trang</small>${App.saved.stories[s.id] ? starRow(App.saved.stories[s.id] >= 90 ? 3 : App.saved.stories[s.id] >= 70 ? 2 : 1) : ''}</a></li>`).join('')}</ul></div>`, 'Truyện tranh');
+      <ul class="stories">${storyList().map(s => `<li><a href="#truyen-${s.id}" style="--h:${s.hue}">${storyScene(s.pages[0])}<b>${s.title}</b><span lang="en">${s.en}</span><small>${LEVELS[s.level]}, ${s.pages.length} trang</small>${App.saved.stories[s.id] ? starRow(App.saved.stories[s.id] >= 90 ? 3 : App.saved.stories[s.id] >= 70 ? 2 : 1) : ''}</a></li>`).join('')}</ul></div>`, 'Truyện tranh');
   }
   function storyPage(s) {
+    App.warm(s.pages[0][1]);
+    s.pages.forEach(p => p[3].forEach(([img]) => { new Image().src = App.src(img); }));
     let at = 0;
     const exit = () => { if (location.hash === '#truyen') storiesPage(); else location.hash = 'truyen'; };
     const ask = () => Play.quiz(s.ask.map(([q, vi, right, others]) => ({ type: 'story', ask: q, vi, right, others })), {
       exit, retry: true,
       finish({ percent, right }) {
         App.saved.stories[s.id] = Math.max(App.saved.stories[s.id] || 0, percent, 1);
-        const next = STORIES[(STORIES.indexOf(s) + 1) % STORIES.length];
+        const list = storyList();
+        const next = list[(list.indexOf(s) + 1) % list.length];
         return { xp: 8 + right, next: { href: `#truyen-${next.id}`, text: `Đọc “${next.title}”` } };
       },
     });
@@ -315,5 +325,5 @@ const Pages = (() => {
     speak(w.en);
   }
 
-  return { home, unitPage, lessonPage, gamesPage, gamePage, videosPage, videoPage, storiesPage, storyPage, reviewPage, vocabPage, parentPage, switchPage, openWord, unitBy };
+  return { home, unitPage, lessonPage, gamesPage, gamePage, videosPage, videoPage, storiesPage, storyPage, reviewPage, vocabPage, parentPage, switchPage, lock, openWord, unitBy };
 })();

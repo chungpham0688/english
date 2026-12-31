@@ -1,4 +1,4 @@
-// Thẻ từ, bài luyện và 10 trò chơi.
+// Thẻ từ, bài luyện và 11 trò chơi.
 const Play = (() => {
   'use strict';
 
@@ -118,14 +118,14 @@ const Play = (() => {
       const list = shuffle(words);
       return [...list.map((w, i) => ({ type: ['read', 'sent', 'meaning'][i % 3], w })), ...shuffle(words).map((w, i) => ({ type: i % 2 && orderable(w) ? 'order' : simple(w) ? 'spell' : 'hear', w }))];
     }
-    const first = ['listen', 'pic', 'listen', 'meaning', 'find'];
-    const second = level === 1 ? ['meaning', 'sent', 'missing', 'hear', 'pic'] : level === 2 ? ['missing', 'sent', 'hear', 'missing', 'sent'] : ['spell', 'sent', 'hear', 'spell', 'missing'];
+    const first = age === 5 ? ['listen', 'sent', 'listen', 'pic'] : ['listen', 'pic', 'listen', 'meaning', 'find'];
+    const second = age === 5 ? ['pic', 'missing', 'sent', 'missing', 'hear'] : level === 1 ? ['meaning', 'sent', 'missing', 'hear', 'pic'] : level === 2 ? ['missing', 'sent', 'hear', 'missing', 'sent'] : ['spell', 'sent', 'hear', 'spell', 'missing'];
     const fit = (type, w) => (['spell', 'missing'].includes(type) && !simple(w) ? 'hear' : type);
-    return [...shuffle(words).map((w, i) => ({ type: first[i % 5], w })), ...shuffle(words).map((w, i) => ({ type: fit(second[i % 5], w), w }))];
+    return [...shuffle(words).map((w, i) => ({ type: first[i % first.length], w })), ...shuffle(words).map((w, i) => ({ type: fit(second[i % 5], w), w }))];
   }
   function talkQuestions(words) {
     const young = App.saved.age === 5;
-    const types = ['meaning', 'listen', 'word', young ? 'hear' : 'fill'];
+    const types = young ? ['word', 'listen', 'word', 'hear'] : ['meaning', 'listen', 'word', 'fill'];
     const mixed = shuffle(words);
     return [...mixed.map((w, i) => ({ type: types[i % 4], w })), ...(young ? [] : mixed.filter(w => w.order).slice(0, 4)).map(w => ({ type: 'order', w }))];
   }
@@ -140,6 +140,9 @@ const Play = (() => {
   const text = (html, en = true) => `<span ${en ? 'lang="en"' : ''}>${html}</span>`;
   const bigSay = say => `<div class="row">${speaker(say, 'Nghe lại').replace('class="say', 'class="say big')}${speaker(say, 'Nghe chậm', true)}</div>`;
 
+  // Từ ngắn mà mỗi chữ đọc đúng một âm, dùng cho trò ghép âm.
+  const BLEND = ['cat', 'hat', 'bag', 'dog', 'pig', 'six', 'bed', 'red', 'ten', 'pen', 'leg', 'bus', 'sun', 'run', 'cap'].map(en => App.byEn.get(en)).filter(Boolean);
+
   function choices(q) {
     const { type, w, letter } = q;
     if (letter) {
@@ -150,6 +153,14 @@ const Play = (() => {
         ask: type === 'lcase' ? `<p class="glyph" lang="en">${letter.letter}</p>` : type === 'lfirst' ? `${pic(letter.en, letter.vi, 'big')}<div class="row">${text(letter.en.replace(/^./, '_'))}${speaker(letter.en)}</div>` : bigSay(say),
         options: opts.map(l => ({ right: l === letter, html: text(type === 'lcase' ? l.letter.toLowerCase() : l.letter), cls: 'glyph' })),
         say, answer: `${letter.letter} ${letter.letter.toLowerCase()}: ${letter.en}`, image: letter.en, after: letter.en,
+      };
+    }
+    if (type === 'blend') {
+      const parts = [...w.en].map(c => LETTERS.find(l => l.letter === c.toUpperCase()));
+      return {
+        ask: `<div class="row blend">${parts.map(l => `<button type="button" class="tile" data-say="sound:${l.sound}" aria-label="Âm ${l.sound}" lang="en">${l.letter.toLowerCase()}</button>`).join('<span aria-hidden="true">+</span>')}</div>`,
+        options: shuffle([w, ...shuffle(BLEND.filter(o => o !== w)).slice(0, 3)]).map(o => ({ right: o === w, html: pic(o.en, 'hình') })), pics: true, sounds: parts.map(l => `sound:${l.sound}`),
+        answer: `${[...w.en].join(' + ')} = ${w.en}: ${w.vi}`, image: w.en, after: w.en,
       };
     }
     if (type === 'story') {
@@ -185,7 +196,9 @@ const Play = (() => {
   function quiz(questions, { exit, finish, retry = false, game = false }) {
     const queue = [...questions];
     questions.forEach(q => { if (q.w) new Image().src = App.src(q.w.en); });
+    if (questions[0]?.w) App.warm(questions[0].w.en);
     const wrong = new Set();
+    const heard = new Set();
     let at = 0;
     let missed = 0;
     let points = 0;
@@ -197,8 +210,12 @@ const Play = (() => {
       const built = !['fill', 'order', 'spell', 'scramble', 'keys'].includes(type) && choices(q);
       let body;
       if (built) {
-        body = `<div class="ask">${built.ask}</div><div class="opts ${built.pics ? 'pics' : ''}">${built.options.map((o, i) =>
-          `<button type="button" class="opt ${o.cls || ''}" data-right="${o.right ? 1 : ''}" ${built.pics ? `aria-label="Hình ${i + 1}"` : ''}>${o.html}</button>`).join('')}</div>`;
+        // Bé 5–6 tuổi chưa đọc vững nên mỗi đáp án chữ có thêm nút loa.
+        const loud = App.saved.age === 5 && ['pic', 'word', 'animal'].includes(type);
+        body = `<div class="ask">${built.ask}</div><div class="opts ${built.pics ? 'pics' : ''}">${built.options.map((o, i) => {
+          const opt = `<button type="button" class="opt ${o.cls || ''}" data-right="${o.right ? 1 : ''}" ${built.pics ? `aria-label="Hình ${i + 1}"` : ''}>${o.html}</button>`;
+          return loud ? `<div class="heard">${opt}${speaker(o.html.replace(/<[^>]+>/g, ''))}</div>` : opt;
+        }).join('')}</div>`;
       } else if (type === 'fill') {
         const spot = w.ex.search(new RegExp(`\\b${w.en}\\b`, 'i'));
         body = `<div class="ask">${pic(w.en, '', 'big')}<p class="line" lang="en">${w.ex.slice(0, spot)}<b aria-label="chỗ trống">_____</b>${w.ex.slice(spot + w.en.length)}</p><p>${w.exVi}</p></div>
@@ -219,10 +236,21 @@ const Play = (() => {
         <h1>${ASKS[type]} <button type="button" class="read-vi" data-vi="${ASKS[type]}" aria-label="Đọc câu hỏi">${icon.help}</button></h1>${body}<div role="status" id="told"></div></div>`, 'Luyện tập');
       $('#exit').addEventListener('click', () => { exit(); focusHead(); });
       focusHead();
+      setTimeout(() => { if (queue[at + 1]?.w) App.warm(queue[at + 1].w.en); }, 1200); // âm thanh của câu sau
       if (built) bindChoice(built, q);
       else if (type === 'fill') bindFill(q);
       else if (type === 'order') bindOrder(q);
       else bindSpell(q);
+    }
+
+    // Bé 5–6 tuổi được nghe câu hỏi bằng tiếng Việt lần đầu gặp mỗi dạng bài.
+    async function intro(q, then) {
+      const box = $('#told');
+      if (App.saved.age === 5 && !heard.has(q.type)) {
+        heard.add(q.type);
+        if (!await App.speakVi(ASKS[q.type]) || !box.isConnected || box.innerHTML) return;
+      }
+      then();
     }
 
     function bindChoice(built, q) {
@@ -240,7 +268,17 @@ const Play = (() => {
         const b = opts[Number(e.key) - 1];
         if (b) choose(b);
       };
-      if (built.say) speak(built.say);
+      intro(q, async () => {
+        if (built.say) { speak(built.say); return; }
+        for (const [i, s] of (built.sounds || []).entries()) {
+          const b = $$('.blend .tile')[i];
+          if (!b) return;
+          b.classList.add('lit');
+          const go = await speak(s);
+          b.classList.remove('lit');
+          if (!go || opts[0].disabled) return;
+        }
+      });
     }
 
     function bindFill(q) {
@@ -340,7 +378,7 @@ const Play = (() => {
         if (b) { e.preventDefault(); put(b); }
       };
       paint();
-      speak(w.en);
+      intro(q, () => speak(w.en));
     }
 
     function tell(right, q, answer, sound, image) {
@@ -403,6 +441,58 @@ const Play = (() => {
     focusHead();
   }
 
+  const face = who => pic(/^(Lan|Anna|Mai|Lucy|Hoa|Linh|Thu|Emma|Vy|Woman|Kate|Phương)$/.test(who) ? 'girl' : 'boy');
+
+  /* Đóng vai: Bíp nói câu của bạn, bé chọn câu đáp lại. Chọn chưa hợp thì thử lại, không trừ gì. */
+  async function actOut(talk, exit) {
+    const [bip1] = talk.talk[0];
+    const mine = talk.talk.filter(([who]) => who !== bip1);
+    const others = LESSONS.filter(l => l !== talk).flatMap(l => l.talk.map(t => t[1])).filter(t => t.split(' ').length > 3);
+    let first = 0;
+    show(`<div class="stage roleplay"><div class="bar"><button type="button" class="close" id="exit" aria-label="Thoát">✕</button><span class="mute">Bíp là ${bip1}, bé là ${mine[0][0]}</span></div>
+      <h1>Đóng vai: ${talk.title}</h1><ul class="talk" aria-live="polite"></ul><div id="turn"></div></div>`, `Đóng vai: ${talk.title}`);
+    $('#exit').addEventListener('click', () => { exit(); focusHead(); });
+    focusHead();
+    const log = $('.talk');
+    const turn = $('#turn');
+    const add = ([who, en, vi]) => log.insertAdjacentHTML('beforeend', `<li class="${who === bip1 ? '' : 'other'}">${who === bip1 ? bip('happy') : face(who)}<div><b>${who}</b><p>${speaker(en)}<span lang="en">${en}</span></p><p class="mute">${vi}</p></div></li>`);
+    for (const line of talk.talk) {
+      if (line[0] === bip1) {
+        turn.innerHTML = '';
+        add(line);
+        log.lastElementChild.scrollIntoView({ block: 'nearest' });
+        await speak(line[1]);
+        if (!log.isConnected) return;
+        continue;
+      }
+      let clean = true;
+      await new Promise(done => {
+        turn.innerHTML = `<h2>${ASKS.reply}</h2><div class="replies">${shuffle([line[1], ...shuffle(others).slice(0, 2)]).map(t => `<div class="heard"><button type="button" class="opt" lang="en">${t}</button>${speaker(t)}</div>`).join('')}</div><p role="status"></p>`;
+        turn.scrollIntoView({ block: 'nearest' });
+        $$('.replies .opt').forEach(b => b.addEventListener('click', () => {
+          if (b.textContent === line[1]) { done(); return; }
+          clean = false;
+          b.disabled = true;
+          b.classList.add('no');
+          sfx.tap();
+          turn.querySelector('[role=status]').textContent = 'Câu này chưa hợp. Bé nghe lại câu của Bíp rồi thử câu khác nhé.';
+        }));
+      });
+      if (clean) first++;
+      track('reply', unitOf({ talk }), clean);
+      turn.innerHTML = '<p class="turn live">Bé nói theo thật to nào!</p>';
+      add(line);
+      sfx.right();
+      await wait(300);
+      if (!log.isConnected) return;
+      await speak(line[1]);
+      if (!log.isConnected) return;
+      await wait(1800);
+      if (!log.isConnected) return;
+    }
+    results({ right: first, total: mine.length, percent: Math.max(70, Math.round(first / mine.length * 100)), xp: 6 + first, again: () => actOut(talk, exit) }, exit);
+  }
+
   function startReview(words, scheduled, exit) {
     quiz(reviewQuestions(shuffle(words)), {
       exit, retry: true,
@@ -424,6 +514,7 @@ const Play = (() => {
     { id: 'do-vui', title: 'Đố vui', en: 'Multiple Choice Quiz', img: 'ui-bulb', hue: 50, about: 'Trả lời 10 câu hỏi nhanh' },
     { id: 'doan-thu', title: 'Đoán con vật', en: 'Guess the Animal', img: 'ui-paw', hue: 20, about: 'Nghe câu đố, nhìn bóng' },
     { id: 'danh-van', title: 'Thử tài đánh vần', en: 'Spelling Challenge', img: 'ui-medal', hue: 175, about: 'Tự gõ cả từ bằng bàn phím' },
+    { id: 'ghep-am', title: 'Ghép âm', en: 'Sound Blending', img: 'ui-chat', hue: 95, about: 'Nghe từng âm, ghép lại thành từ' },
     { id: 'the-nhanh', title: 'Thẻ hình siêu tốc', en: 'Flashcard Challenge', img: 'ui-clock', hue: 0, about: 'Đúng hay sai trong 60 giây' },
   ];
 
@@ -452,6 +543,7 @@ const Play = (() => {
       'do-vui': () => run(['meaning', 'pic', 'word', 'hear', 'find'], pick(all, 10)),
       'doan-thu': () => run('animal', pick(TOPIC_WORDS.get('dong-vat').filter(w => CLUES[w.en]), 10)),
       'danh-van': () => run('keys', pick(spellable.filter(w => w.en.length <= 7), 8)),
+      'ghep-am': () => run('blend', pick(BLEND, 8)),
       'the-nhanh': () => racing(all, board, exit),
     }[id];
     kind();
@@ -648,5 +740,5 @@ const Play = (() => {
     if (b) App.speakVi(b.dataset.vi);
   });
 
-  return { card, letterCard, repeat, startLesson, startReview, startGame, quiz, results, GAMES, unitOf, knows };
+  return { card, letterCard, repeat, startLesson, startReview, startGame, actOut, face, quiz, results, GAMES, unitOf, knows };
 })();

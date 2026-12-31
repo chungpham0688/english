@@ -141,7 +141,7 @@ const App = (() => {
     saved.words[word.en] = [box, today() + GAPS[box]];
   }
   const SKILLS = { listen: 'Nghe', read: 'Nhận từ', spell: 'Ghép chữ' };
-  const SKILL_OF = { listen: 'listen', find: 'listen', hear: 'listen', sent: 'listen', lname: 'listen', lsound: 'listen', spell: 'spell', keys: 'spell', scramble: 'spell', fill: 'spell', order: 'spell', read: 'read' };
+  const SKILL_OF = { listen: 'listen', find: 'listen', hear: 'listen', sent: 'listen', lname: 'listen', lsound: 'listen', spell: 'spell', keys: 'spell', scramble: 'spell', fill: 'spell', order: 'spell', read: 'read', blend: 'listen', reply: 'read' };
   function track(type, unitId, right) {
     const add = (bag, key) => { const [r, t] = Array.isArray(bag[key]) ? bag[key] : [0, 0]; bag[key] = [r + (right ? 1 : 0), t + 1]; };
     add(saved.skill, SKILL_OF[type] || 'read');
@@ -204,17 +204,28 @@ const App = (() => {
     let at = 0;
     for (const [text, size] of clips) { CLIPS.set(text, { pack, at, end: at + size }); at += size; }
   }
+  // Đọc gói âm thanh theo dòng chảy: đoạn cần phát về tới đâu là dùng được ngay, không đợi hết gói.
   const packs = new Map();
-  const loadPack = name => {
-    if (!packs.has(name)) {
-      packs.set(name, fetch(`audio/${name}.mp3?v=${AUDIO_VERSION}`).then(r => {
-        if (!r.ok) throw new Error(r.status);
-        return r.arrayBuffer();
-      }).catch(e => { packs.delete(name); throw e; }));
-    }
-    return packs.get(name);
-  };
-  const warm = text => { const c = CLIPS.get(text); if (c) loadPack(c.pack).catch(() => {}); };
+  function openPack(name) {
+    const pack = { data: new Uint8Array(AUDIO_PACKS[name].reduce((n, [, size]) => n + size, 0)), got: 0, waits: [] };
+    const wake = error => { pack.waits = pack.waits.filter(w => (error ? w.fail(error) : pack.got >= w.end ? w.ok(pack.data) : true)); };
+    packs.set(name, pack);
+    (async () => {
+      const r = await fetch(`audio/${name}.mp3?v=${AUDIO_VERSION}`);
+      if (!r.ok) throw new Error(r.status);
+      const put = part => { pack.data.set(part, pack.got); pack.got += part.length; wake(); };
+      if (!r.body?.getReader) { put(new Uint8Array(await r.arrayBuffer())); return; }
+      const reader = r.body.getReader();
+      for (let part = await reader.read(); !part.done; part = await reader.read()) put(part.value);
+      if (pack.got < pack.data.length) throw new Error('tải dở');
+    })().catch(e => { packs.delete(name); wake(e); });
+    return pack;
+  }
+  const loadPack = (name, end = 0) => new Promise((ok, fail) => {
+    const pack = packs.get(name) || openPack(name);
+    if (pack.got >= end) ok(pack.data); else pack.waits.push({ end, ok, fail });
+  });
+  const warm = text => { const c = CLIPS.get(text); if (c) loadPack(c.pack); };
 
   const player = new Audio();
   const synth = window.speechSynthesis;
@@ -255,7 +266,7 @@ const App = (() => {
     const c = CLIPS.get(text);
     try {
       if (!c) throw new Error('chưa có đoạn thu');
-      const data = await loadPack(c.pack);
+      const data = await loadPack(c.pack, c.end);
       if (mine !== turn) return false;
       const url = URL.createObjectURL(new Blob([data.slice(c.at, c.end)], { type: 'audio/mpeg' }));
       player.src = url;
@@ -418,6 +429,9 @@ const App = (() => {
     document.title = title ? `${title} | Chung Pham English` : 'Chung Pham English';
     scrollTo(0, 0);
   }
+  // Tải trước các gói âm thanh sắp dùng để lần chạm đầu tiên có tiếng ngay.
+  const warmUnit = id => ['cau-hoi', id, id === 'chu-cai' ? '' : `bai-${id}`].forEach(name => { if (AUDIO_PACKS[name]) loadPack(name); });
+  const warmSong = id => { fetch(`audio/hat-${id}.mp3?v=${AUDIO_VERSION}`).catch(() => {}); };
   const focusHead = () => { const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 
   // Hình hỏng thì hiện chữ thay thế, ảnh bìa video hỏng thì dùng hình của chủ đề.
@@ -431,6 +445,6 @@ const App = (() => {
     $, $$, main, esc, plain, shuffle, WORDS, byEn, TOPIC_WORDS, PICTURED, LETTERS, groupOf, UNITS, LESSON_LIST, LEVELS, SKILLS, BADGES,
     get saved() { return saved; }, get canSave() { return canSave; },
     save, reset, today, streak, met, knows, due, weak, isDone, stars, nextLesson, path, pathLessons, PATHS, level, dayLog, log, grade, track, doneCount, knownCount, reward, paintStats,
-    speak, speakVi, sing, pauseSong, tube, hush, warm, sfx, src, pic, icon, speaker, starRow, meter, bip, scene, confetti, show, focusHead,
+    speak, speakVi, sing, pauseSong, tube, hush, warm, warmUnit, warmSong, sfx, src, pic, icon, speaker, starRow, meter, bip, scene, confetti, show, focusHead,
   };
 })();

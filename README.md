@@ -1,6 +1,6 @@
 # Chung Pham English
 
-App web dạy tiếng Anh cho bé 3 đến 8 tuổi: góc 3–4 tuổi chỉ nhìn, nghe và chạm (12 chủ đề, 6 bài hát), 18 chủ đề cho bé 5–8, 290 từ có hình và giọng đọc, bảng chữ cái, video, truyện tranh, 10 trò chơi, góc phụ huynh. HTML, CSS và JavaScript thuần, không cần build.
+App web dạy tiếng Anh cho bé 3 đến 8 tuổi: góc 3–4 tuổi chỉ nhìn, nghe và chạm (12 chủ đề, 6 bài hát), 18 chủ đề cho bé 5–8, 290 từ có hình và giọng đọc, bảng chữ cái, video, 8 truyện tranh, đóng vai hội thoại, 11 trò chơi, góc phụ huynh. HTML, CSS và JavaScript thuần, không cần build.
 
 Nội dung (`public/`):
 

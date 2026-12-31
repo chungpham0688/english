@@ -4,6 +4,7 @@ const ASKS = {
   hear: 'Bé nghe thấy từ nào?', find: 'Tìm hình đúng', sent: 'Nghe câu rồi chọn hình đúng', read: 'Đọc câu rồi chọn hình đúng', fill: 'Điền từ còn thiếu', order: 'Xếp thành câu đúng',
   spell: 'Điền chữ còn thiếu', missing: 'Chọn chữ còn thiếu', scramble: 'Xếp chữ thành từ đúng', keys: 'Nghe và đánh vần từ này',
   lname: 'Nghe tên rồi chọn chữ', lsound: 'Nghe âm rồi chọn chữ', lfirst: 'Từ này bắt đầu bằng chữ nào?', lcase: 'Chữ thường nào là bạn của chữ này?',
+  blend: 'Ghép các âm lại, rồi chọn hình đúng', reply: 'Chọn câu trả lời hợp nhất',
   animal: 'Đoán xem tôi là con gì?', story: 'Bé nhớ truyện không?',
   match: 'Chạm vào hình, rồi chạm vào từ của hình đó', hide: 'Tìm giúp Bíp hình này nhé', memory: 'Lật hai thẻ để tìm một cặp hình và từ', race: 'Từ này có đúng với hình không?',
 };

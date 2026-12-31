@@ -45,4 +45,51 @@ const STORIES = [
     ['What is in the sky?', 'Trên trời có gì?', 'moon', ['sun', 'rainbow', 'kite']],
     ['What does Little Bear hug?', 'Gấu con ôm gì?', 'teddy bear', ['robot', 'ball', 'doll']],
   ] },
+  { id: 'chiec-mu-bay', title: 'Chiếc mũ biết bay', en: 'The Flying Hat', level: 1, cover: 'hat', hue: 25, pages: [
+    ['meadow', 'The girl has a new hat.', 'Cô bé có chiếc mũ mới.', [['girl', 34, 6, 30], ['hat', 35, 50, 28]]],
+    ['meadow', 'Oh no! Here comes the wind.', 'Ôi không! Gió thổi tới rồi.', [['wind', 6, 40, 26], ['hat', 42, 52, 20], ['girl', 66, 6, 26]]],
+    ['sky', 'The hat can fly, like a bird!', 'Chiếc mũ biết bay như chim!', [['hat', 38, 38, 28], ['bird', 12, 24, 18], ['cloud', 70, 60, 20]]],
+    ['farm', 'Look! The hat is on the cow.', 'Nhìn kìa! Chiếc mũ ở trên bò.', [['cow', 38, 6, 38], ['hat', 35, 50, 18]]],
+    ['farm', 'Thank you, cow! says the girl.', 'Cảm ơn bò nhé! Cô bé nói.', [['cow', 56, 6, 34], ['girl', 20, 6, 24], ['hat', 21, 42, 22], ['heart', 48, 58, 11]]],
+  ], ask: [
+    ['What can fly in the story?', 'Trong truyện, cái gì biết bay?', 'hat', ['shoe', 'cow', 'bag']],
+    ['Who has the hat?', 'Ai đang giữ chiếc mũ?', 'cow', ['dog', 'horse', 'cat']],
+  ] },
+  { id: 'sinh-nhat-voi-con', title: 'Sinh nhật voi con', en: 'A Party for Elephant', level: 2, cover: 'elephant', hue: 325, pages: [
+    ['meadow', 'It is a big day for the little elephant.', 'Hôm nay là ngày vui của voi con.', [['elephant', 32, 6, 36], ['sun', 76, 66, 18]]],
+    ['meadow', 'The monkey has two yellow bananas.', 'Khỉ có hai quả chuối vàng.', [['monkey', 10, 6, 26], ['banana', 38, 6, 13], ['banana', 49, 10, 13], ['elephant', 64, 6, 32]]],
+    ['meadow', 'The penguin has a red balloon.', 'Chim cánh cụt có quả bóng bay đỏ.', [['penguin', 14, 6, 24], ['balloon', 36, 32, 16], ['elephant', 62, 6, 32]]],
+    ['meadow', 'The rabbit has a sweet cake.', 'Thỏ có chiếc bánh ngọt.', [['rabbit', 12, 6, 24], ['cake', 38, 6, 20], ['elephant', 62, 6, 32]]],
+    ['meadow', 'They sing and dance all day.', 'Các bạn hát và nhảy cả ngày.', [['monkey', 3, 6, 20], ['penguin', 25, 6, 18], ['elephant', 44, 8, 30], ['rabbit', 76, 6, 20], ['ui-note', 30, 62, 10], ['ui-note', 72, 62, 10]]],
+    ['night', 'Thank you, my friends! says the elephant.', 'Cảm ơn các bạn của tớ! Voi con nói.', [['elephant', 32, 6, 34], ['heart', 66, 46, 12], ['moon', 78, 64, 16]]],
+  ], ask: [
+    ['Who has the bananas?', 'Ai có chuối?', 'monkey', ['rabbit', 'penguin', 'elephant']],
+    ['What does the rabbit have?', 'Thỏ có gì?', 'cake', ['balloon', 'banana', 'pizza']],
+    ['Who is the party for?', 'Bữa tiệc dành cho ai?', 'elephant', ['monkey', 'penguin', 'rabbit']],
+  ] },
+  { id: 'canh-dieu-tren-cay', title: 'Cánh diều trên cây', en: 'The Kite in the Tree', level: 3, cover: 'kite', hue: 100, pages: [
+    ['meadow', 'It is a windy day. A girl and a boy fly a kite.', 'Hôm nay trời nhiều gió. Hai bạn nhỏ thả diều.', [['girl', 10, 6, 22], ['boy', 36, 6, 22], ['kite', 66, 48, 24]]],
+    ['meadow', 'The kite goes up and up. Then it stops in a tall tree.', 'Diều bay cao, cao mãi. Rồi nó mắc trên một cây cao.', [['tree', 46, 8, 46], ['kite', 56, 54, 20], ['girl', 6, 6, 18], ['boy', 26, 6, 18]]],
+    ['meadow', 'The boy is sad. The tree is too tall for him.', 'Cậu bé buồn. Cái cây cao quá so với cậu.', [['sad', 16, 6, 24], ['tree', 50, 8, 44], ['kite', 60, 54, 18]]],
+    ['meadow', 'The girl sees a giraffe. Can you help us, please?', 'Cô bé thấy bạn hươu cao cổ. Bạn giúp chúng tớ nhé?', [['girl', 14, 6, 24], ['giraffe', 52, 6, 38]]],
+    ['meadow', 'The giraffe has a long neck. He gets the kite for them.', 'Hươu cao cổ có cái cổ dài. Bạn ấy lấy diều xuống giúp.', [['tree', 56, 8, 42], ['giraffe', 26, 6, 38], ['kite', 50, 52, 18]]],
+    ['meadow', 'Now three friends play in the sun.', 'Giờ thì ba người bạn cùng chơi dưới nắng.', [['girl', 8, 6, 22], ['giraffe', 32, 6, 34], ['boy', 70, 6, 22], ['kite', 8, 58, 16], ['sun', 76, 66, 17]]],
+  ], ask: [
+    ['Where does the kite stop?', 'Cánh diều mắc ở đâu?', 'tree', ['house', 'car', 'sea']],
+    ['How does the boy feel?', 'Cậu bé cảm thấy thế nào?', 'sad', ['happy', 'sleepy', 'angry']],
+    ['Who gets the kite?', 'Ai lấy được cánh diều?', 'giraffe', ['monkey', 'elephant', 'bird']],
+  ] },
+  { id: 'ngay-mua-cua-mai', title: 'Ngày mưa của Mai', en: 'Mai and the Rainy Day', level: 3, cover: 'umbrella', hue: 200, pages: [
+    ['room', 'Mai wakes up early. She wants to go to the beach.', 'Mai dậy sớm. Bạn ấy muốn đi biển.', [['bed', 44, 4, 50], ['girl', 14, 6, 24]]],
+    ['room', 'She looks out of the window. It is raining!', 'Bạn ấy nhìn ra cửa sổ. Trời đang mưa!', [['window', 48, 34, 30], ['rain', 55, 44, 16], ['girl', 14, 6, 26]]],
+    ['room', 'Mai is sad, but her father has an idea.', 'Mai buồn, nhưng bố có một ý hay.', [['sad', 16, 6, 24], ['father', 50, 6, 30], ['ui-bulb', 78, 52, 12]]],
+    ['room', 'Today the sofa is a boat, and the room is the sea.', 'Hôm nay ghế sofa là con thuyền, căn phòng là biển.', [['sofa', 34, 4, 48], ['girl', 46, 32, 15], ['father', 60, 32, 15], ['boat', 6, 8, 20]]],
+    ['room', 'They eat watermelon and drink juice on the boat.', 'Hai bố con ăn dưa hấu và uống nước ép trên thuyền.', [['girl', 8, 6, 22], ['watermelon', 34, 6, 18], ['juice', 53, 6, 14], ['father', 70, 6, 24]]],
+    ['meadow', 'Then the rain stops. Look, a rainbow in the sky!', 'Rồi mưa tạnh. Nhìn kìa, cầu vồng trên trời!', [['rainbow', 50, 46, 32], ['girl', 10, 6, 22], ['father', 34, 6, 24]]],
+  ], ask: [
+    ['Where does Mai want to go?', 'Mai muốn đi đâu?', 'beach', ['school', 'mountain', 'shop']],
+    ['What is the boat in the story?', 'Trong truyện, cái gì làm con thuyền?', 'sofa', ['bed', 'table', 'chair']],
+    ['What do they eat?', 'Hai bố con ăn gì?', 'watermelon', ['banana', 'cake', 'pizza']],
+    ['What do they see in the sky?', 'Họ thấy gì trên trời?', 'rainbow', ['moon', 'kite', 'plane']],
+  ] },
 ];

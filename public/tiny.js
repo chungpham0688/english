@@ -35,6 +35,7 @@ const Tiny = (() => {
     return arm;
   }
 
+  let greeted = false;
   let rested = Date.now();
   function tired(then) {
     if (Date.now() - rested < 6e5) return false;
@@ -46,13 +47,16 @@ const Tiny = (() => {
   }
 
   function home() {
+    Pages.lock();
     if (tired(home)) return;
     const { done } = App.saved.tiny;
     const next = TODDLER.find(u => !u.acts.some(a => done[`${u.id}.${a}`])) || TODDLER.find(u => !u.acts.every(a => done[`${u.id}.${a}`]));
     const tile = (h, img, label, hue, cls = '') => `<li><a class="tile-big ${cls}" href="${h}" data-title="${label}" style="--h:${hue}">${pic(img)}<b>${label}</b></a></li>`;
     page(`<button type="button" class="hi" aria-label="Bíp chào bé">${bip('happy')}</button><ul class="tiny-home">${TODDLER.map(u => tile(`#be-${u.id}`, u.cover, u.title, u.hue, u === next ? 'now' : '')).join('')}${tile('#be-nhac', 'ui-note', GUIDE.songs, 235)}${App.saved.tinyVideo ? tile('#be-phim', 'ui-film', GUIDE.videos, 5) : ''}</ul>`, 'Bé 3–4 tuổi', { back: '' });
     $('.hi').addEventListener('click', e => { bounce(e.currentTarget); speak('hello'); });
-    guide('home');
+    if (!greeted) guide('home'); // chỉ chào một lần, để bé ra vào nhiều lần không phải nghe lại
+    greeted = true;
+    ['be-khen', 'loi-dan'].forEach(name => App.warmUnit(name));
   }
   const actName = a => a.split(':');
   function unitPage(u) {
@@ -61,6 +65,9 @@ const Tiny = (() => {
     page(`<div class="cover">${scene(u.scene, [[pic(u.cover), 34, 12, 32]])}</div>
       <ul class="acts">${u.acts.map((a, i) => { const [kind] = actName(a); return `<li><a class="act ${!done[`${u.id}.${a}`] && u.acts.findIndex(x => !done[`${u.id}.${x}`]) === i ? 'now' : ''}" href="#be-${u.id}.${a}" aria-label="${ACTS[kind][1]}">${pic(ACTS[kind][0])}${done[`${u.id}.${a}`] ? `<i>${pic('ui-star')}</i>` : ''}</a></li>`; }).join('')}</ul>`, u.title, { hue: u.hue, cls: 'unit-tiny' });
     speakVi(u.title);
+    App.warmUnit(`be-${u.id}`);
+    if (u.id === 'con-vat') App.warmUnit('tieng-keu');
+    u.acts.filter(a => a.startsWith('song:')).forEach(a => App.warmSong(a.slice(5)));
   }
 
   function finish(u, act) {
@@ -320,6 +327,7 @@ const Tiny = (() => {
   async function song(u, act) {
     const s = SONGS.find(x => x.id === actName(act)[1]);
     page(`<div class="film karaoke">${scene(s.scene)}<div class="actor"></div>${bip('cheer', 'LA LA')}</div><p class="lyric" lang="en"></p><div class="acts"><button type="button" class="act small" id="pause" aria-label="Tạm dừng">⏸</button></div>`, s.vi, { back: u ? `#be-${u.id}` : '#be-nhac', hue: u?.hue ?? 235 });
+    App.warmSong(s.id);
     const stage = $('.actor');
     const lyric = $('.lyric');
     const button = $('#pause');

@@ -37,10 +37,29 @@
     App.paintStats();
   }
 
+  // Quay lại một danh sách thì về đúng chỗ đang xem dở. Bấm thẳng vào mục trên thanh điều hướng thì về đầu trang.
+  history.scrollRestoration = 'manual';
+  const spots = new Map();
+  let here = location.hash;
+  let fromTab = false;
+  let top = 0;
+  addEventListener('scroll', () => { top = scrollY; }, { passive: true });
+  function move() {
+    spots.set(here, main.querySelector('.stage') ? 0 : top);
+    const from = here;
+    here = location.hash;
+    route();
+    const link = !fromTab && spots.get(here) && main.querySelector(`.page a[href="${from}"]`);
+    if (!fromTab && spots.get(here) && !main.querySelector('.stage')) scrollTo(0, spots.get(here));
+    fromTab = false;
+    if (link) link.focus({ preventScroll: true }); else focusHead();
+  }
+
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-say], [data-word], [data-fav], [data-repeat], [data-know], a[href^="#"]');
     if (!b) return;
     const d = b.dataset;
+    fromTab = !!b.closest('.tabs, .stats, .brand');
     if (d.say) speak(d.say, !!d.slow);
     else if (d.word) Pages.openWord(App.byEn.get(d.word));
     else if (d.repeat) Play.repeat(b);
@@ -75,6 +94,6 @@
     location.hash = 'lo-trinh';
   });
 
-  addEventListener('hashchange', () => { route(); focusHead(); });
+  addEventListener('hashchange', move);
   route();
 })();
