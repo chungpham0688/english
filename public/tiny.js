@@ -24,7 +24,7 @@ const Tiny = (() => {
   let timers = [];
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
   function page(html, title, { back = '#be', hue = 205, cls = '' } = {}) {
-    show(`<div class="stage tiny ${cls}" style="--h:${hue}"><div class="tiny-bar">${back ? `<a class="round" href="${back}" aria-label="Quay về">${pic('ui-home')}</a>` : `<button type="button" class="round hold" aria-label="Khu ba mẹ, giữ hai giây để mở">${pic('ui-family')}<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/></svg></button>`}
+    show(`<div class="stage tiny ${cls}" style="--h:${hue}"><div class="tiny-bar">${back ? `<a class="round ret" href="${back}" aria-label="Quay về"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M7.5 12H20"/></svg></a>` : `<a class="exit" href="#chon-tuoi">${pic('ui-home')}<span>Về trang chủ</span></a>`}
       <h1 class="sr">${title}</h1><a class="round" href="#be-dan" aria-label="Hình dán của bé">${pic('ui-gift')}</a></div>${html}</div>`, title, () => { timers.forEach(clearTimeout); timers = []; });
   }
   // Bé ngồi yên một lúc thì đọc lại câu hỏi và cho đáp án nhún nhảy.
@@ -52,20 +52,8 @@ const Tiny = (() => {
     const tile = (h, img, label, hue, cls = '') => `<li><a class="tile-big ${cls}" href="${h}" data-title="${label}" style="--h:${hue}">${pic(img)}<b>${label}</b></a></li>`;
     page(`<button type="button" class="hi" aria-label="Bíp chào bé">${bip('happy')}</button><ul class="tiny-home">${TODDLER.map(u => tile(`#be-${u.id}`, u.cover, u.title, u.hue, u === next ? 'now' : '')).join('')}${tile('#be-nhac', 'ui-note', GUIDE.songs, 235)}${App.saved.tinyVideo ? tile('#be-phim', 'ui-film', GUIDE.videos, 5) : ''}</ul>`, 'Bé 3–4 tuổi', { back: '' });
     $('.hi').addEventListener('click', e => { bounce(e.currentTarget); speak('hello'); });
-    hold($('.hold'));
     guide('home');
   }
-  // Giữ nút hai giây mới mở khu ba mẹ, để bé không chạm nhầm. Bàn phím thì nhấn Enter là được, sau đó vẫn có câu hỏi ở cổng.
-  function hold(b) {
-    let t = 0;
-    const go = () => { location.hash = 'phu-huynh'; };
-    const stop = () => { clearTimeout(t); b.classList.remove('press'); };
-    b.addEventListener('pointerdown', () => { b.classList.add('press'); t = later(go, 1800); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => b.addEventListener(n, stop));
-    b.addEventListener('contextmenu', e => e.preventDefault());
-    b.addEventListener('click', e => { if (!e.detail) go(); });
-  }
-
   const actName = a => a.split(':');
   function unitPage(u) {
     if (tired(() => unitPage(u))) return;

@@ -26,6 +26,7 @@
     else if (hash === 'truyen') Pages.storiesPage();
     else if (hash === 'on-tap') Pages.reviewPage();
     else if (hash === 'tu-vung') Pages.vocabPage();
+    else if (hash === 'chon-tuoi') Pages.switchPage();
     else if (hash === 'phu-huynh') Pages.parentPage();
     else Pages.home();
     if (![...document.querySelectorAll('.tabs a, .stats a')].some(a => a.hash === `#${tab}`)) tab = 'lo-trinh';

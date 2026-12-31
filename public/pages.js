@@ -18,16 +18,23 @@ const Pages = (() => {
     [5, '5–6 tuổi', 'Little Learner', 'ui-abc', 205, 'Chữ cái, từ vựng, nói và trò chơi dễ'],
     [7, '7–8 tuổi', 'Young English Explorer', 'rocket', 265, 'Đọc, đánh vần, xếp câu và hội thoại'],
   ];
+  // Cũng là lối ra của góc 3–4 tuổi, nên có thêm lựa chọn về trang chủ đầy đủ.
   function agePage() {
+    const { saved } = App;
+    const pick = (n, t, en, img, hue, about) => `<button type="button" data-age="${n}" style="--h:${hue}"${n === saved.age && (n || saved.all) ? ' aria-current="true"' : ''}>${pic(img)}<b>${t}</b><span lang="en">${en}</span><small>${about}</small></button>`;
     show(`<div class="page narrow ages-page"><div class="ages-head">${bip('cheer')}<div><h1>Bé mấy tuổi rồi?</h1><p>Ba mẹ chọn giúp bé nhé. Lúc nào cũng đổi lại được trong góc phụ huynh.</p></div></div>
-      <div class="ages">${AGES.map(([n, t, en, img, hue, about]) => `<button type="button" data-age="${n}" style="--h:${hue}">${pic(img)}<b>${t}</b><span lang="en">${en}</span><small>${about}</small></button>`).join('')}</div></div>`, 'Chọn tuổi');
-    $$('[data-age]').forEach(b => b.addEventListener('click', () => { App.saved.age = Number(b.dataset.age); App.save(); home(); focusHead(); }));
+      <div class="ages">${AGES.map(a => pick(...a)).join('')}${pick(0, 'Trang chủ đầy đủ', 'All lessons', 'ui-home', 150, 'Mọi bài học, trò chơi, video và truyện')}</div></div>`, 'Chọn tuổi');
+    $$('[data-age]').forEach(b => b.addEventListener('click', () => { saved.age = Number(b.dataset.age); saved.all = !saved.age; App.save(); if (['', '#lo-trinh'].includes(location.hash)) home(); else location.hash = 'lo-trinh'; focusHead(); }));
+  }
+
+  function switchPage() {
+    if (opened) agePage(); else gate(agePage, 'Về trang chủ', 'Ba mẹ trả lời một phép tính để ra khỏi góc của bé.');
   }
 
   function home() {
     const { saved } = App;
     if (saved.age === 3) { Tiny.open(''); return; }
-    if (!saved.age && !App.doneCount() && !saved.xp && !Object.keys(saved.words).length) { agePage(); return; }
+    if (!saved.age && !saved.all && !App.doneCount() && !saved.xp && !Object.keys(saved.words).length) { agePage(); return; }
     const path = App.path();
     const next = App.nextLesson();
     const n = due().length;
@@ -233,7 +240,7 @@ const Pages = (() => {
   const weakTopics = () => topicRates().filter(t => t.p < 75).map(t => t.u);
   let opened = false; // cổng phụ huynh chỉ hỏi một lần mỗi lần mở trang
   function parentPage() {
-    if (!opened) return gate();
+    if (!opened) return gate(parentPage, 'Góc phụ huynh', 'Khu này dành cho ba mẹ. Mời ba mẹ trả lời một phép tính.');
     const { saved } = App;
     const now = App.today();
     const week = Array.from({ length: 7 }, (_, i) => { const n = now - 6 + i; return { n, d: new Date(n * 864e5), ...App.dayLog(n) }; });
@@ -264,7 +271,7 @@ const Pages = (() => {
       ${saved.age === 3 || Object.keys(saved.tiny.done).length ? `<section class="panel"><h2>Góc bé 3–4 tuổi</h2><p>Đã nhận ${saved.tiny.stickers.length}/${Tiny.STICKERS.length} hình dán. Góc này không chấm điểm, chỉ ghi bé đã chơi gì.</p>
         <div class="scroll"><table><thead><tr><th>Chủ đề</th><th>Trò đã thử</th><th>Tổng lượt chơi</th></tr></thead><tbody>${TODDLER.map(u => { const n = u.acts.map(a => Number(saved.tiny.done[`${u.id}.${a}`]) || 0); return `<tr><th>${u.title}</th><td>${n.filter(Boolean).length}/${n.length}</td><td>${n.reduce((a, b) => a + b, 0)}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}
       <form class="panel" id="settings"><h2>Cài đặt</h2>
-        <fieldset><legend>Tuổi của bé</legend><div class="chips">${chips('age', [...(saved.age ? [] : [['0', 'Chưa chọn']]), ...AGES.map(([n, t, en]) => [String(n), `${t}, ${en}`])], String(saved.age))}</div><p class="mute">Trang chủ, bài gợi ý và trò chơi sẽ đổi theo tuổi. Tiến độ đã có vẫn giữ nguyên.</p></fieldset>
+        <fieldset><legend>Tuổi của bé</legend><div class="chips">${chips('age', [...AGES.map(([n, t, en]) => [String(n), `${t}, ${en}`]), ['0', 'Tất cả bài học']], String(saved.age))}</div><p class="mute">Trang chủ, bài gợi ý và trò chơi sẽ đổi theo tuổi. Tiến độ đã có vẫn giữ nguyên.</p></fieldset>
         <fieldset><legend>Mục tiêu mỗi ngày</legend><div class="chips">${chips('goal', [['15', '15 điểm, nhẹ nhàng'], ['30', '30 điểm, vừa sức'], ['50', '50 điểm, chăm chỉ'], ['80', '80 điểm, siêu tốc']], String(saved.goal))}</div><p class="mute">Một bài học được khoảng 10 đến 20 điểm.</p></fieldset>
         <label class="check"><input type="checkbox" name="fx" ${saved.mute ? '' : 'checked'}> Tiếng hiệu ứng khi trả lời</label>
         <label class="check"><input type="checkbox" name="mic" ${saved.mic ? 'checked' : ''}> Thu giọng bé ở nút “Bé nhắc lại” để bé nghe lại. Bản thu chỉ nằm trong máy và bị xóa ngay sau khi phát.</label>
@@ -279,20 +286,23 @@ const Pages = (() => {
       saved.mute = !f.fx.checked;
       saved.mic = f.mic.checked;
       saved.age = Number(f.age.value) || 0;
+      saved.all = !saved.age;
       saved.tinyVideo = f.tube.checked;
       App.save();
       $('#told').textContent = 'Đã lưu.';
     });
     $('#wipe').addEventListener('click', () => { document.getElementById('reset').returnValue = ''; document.getElementById('reset').showModal(); });
   }
-  function gate() {
+  // Bé 3–4 tuổi đang ở cổng thì giấu thanh điều hướng, chỉ có đường quay lại góc của bé.
+  function gate(then, title, text) {
+    const tiny = App.saved.age === 3;
     const a = 6 + Math.floor(Math.random() * 4);
     const b = 6 + Math.floor(Math.random() * 4);
-    show(`<div class="page narrow">${head('Góc phụ huynh', 'Khu này dành cho ba mẹ. Mời ba mẹ trả lời một phép tính.')}
-      <form><label for="sum">${a} × ${b} bằng bao nhiêu?</label><input class="field" id="sum" inputmode="numeric" autocomplete="off"><button class="btn">Mở</button><p role="status" id="told"></p></form></div>`, 'Góc phụ huynh');
+    show(`<div class="page narrow${tiny ? ' locked' : ''}">${head(title, text)}
+      <form><label for="sum">${a} × ${b} bằng bao nhiêu?</label><input class="field" id="sum" inputmode="numeric" autocomplete="off"><button class="btn">Mở</button><p role="status" id="told"></p></form>${tiny ? '<p><a href="#be">Quay lại góc của bé</a></p>' : ''}</div>`, title);
     $('form').addEventListener('submit', e => {
       e.preventDefault();
-      if (Number($('#sum').value) === a * b) { opened = true; parentPage(); focusHead(); } else { $('#told').textContent = 'Chưa đúng, ba mẹ thử lại nhé.'; $('#sum').select(); }
+      if (Number($('#sum').value) === a * b) { opened = true; then(); focusHead(); } else { $('#told').textContent = 'Chưa đúng, ba mẹ thử lại nhé.'; $('#sum').select(); }
     });
   }
 
@@ -305,5 +315,5 @@ const Pages = (() => {
     speak(w.en);
   }
 
-  return { home, unitPage, lessonPage, gamesPage, gamePage, videosPage, videoPage, storiesPage, storyPage, reviewPage, vocabPage, parentPage, openWord, unitBy };
+  return { home, unitPage, lessonPage, gamesPage, gamePage, videosPage, videoPage, storiesPage, storyPage, reviewPage, vocabPage, parentPage, switchPage, openWord, unitBy };
 })();

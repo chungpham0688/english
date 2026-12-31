@@ -436,8 +436,12 @@ body:has(.tiny) :is(.top, .tabs) { display: none; }
 .tiny > :nth-child(2) { margin-top: auto; }
 .tiny > :last-child { margin-bottom: auto; }
 .round { position: relative; display: grid; place-items: center; width: 72px; height: 72px; padding: 12px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 5px 0 var(--edge); }
-.hold svg { position: absolute; inset: -4px; width: 80px; height: 80px; fill: none; stroke: #17a35b; stroke-width: 3; stroke-dasharray: 126; stroke-dashoffset: 126; rotate: -90deg; }
-.hold.press svg { stroke-dashoffset: 0; transition: stroke-dashoffset 1.8s linear; }
+.ret svg { width: 44px; fill: none; stroke: var(--ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.exit { display: flex; align-items: center; gap: 8px; min-height: 72px; padding: 8px 20px 8px 14px; border-radius: 99px; background: #fff; box-shadow: 0 5px 0 var(--edge); color: var(--ink); font-weight: 700; line-height: 1.1; text-decoration: none; }
+.exit .pic { width: 44px; }
+.ages [aria-current] { outline: 6px solid var(--sun); }
+body:has(.locked) { padding-bottom: 0; }
+body:has(.locked) :is(.top, .tabs) { display: none; }
 .hi { width: 150px; margin-top: -76px; border: 0; background: none; padding: 0; }
 .tiny-home { display: grid; gap: 18px; width: 100%; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .tile-big { display: grid; justify-items: center; align-content: center; gap: 6px; height: 100%; padding: 20px 10px 12px; border-radius: 40px; background: hsl(var(--h) 90% 83%); box-shadow: 0 8px 0 hsl(var(--h) 60% 70%); color: var(--ink); text-decoration: none; font-size: 1.2rem; line-height: 1.2; }
@@ -471,7 +475,9 @@ body:has(.tiny) :is(.top, .tabs) { display: none; }
   .explore:has(.duck) .item { width: 32% !important; }
   .tiny-home { grid-template-columns: 1fr 1fr; gap: 14px; }
   .tile-big { border-radius: 30px; font-size: 1.05rem; }
-  .hi { width: 110px; margin-top: -66px; }
+  .hi { width: 100px; margin-top: -66px; }
+  .exit { font-size: .95rem; padding-inline: 10px 14px; max-width: 128px; }
+  .exit .pic { width: 36px; }
 }
 .pick { display: flex; justify-content: center; gap: 20px; width: 100%; }
 .pick .toy, .talker .toy, .model { width: min(270px, 44vw, 42dvh); padding: 22px; border-radius: 44px; background: #fff; box-shadow: 0 8px 0 var(--deep); aspect-ratio: 1; }
