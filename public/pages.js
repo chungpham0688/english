@@ -79,7 +79,7 @@ const Pages = (() => {
       <h2>Bài học</h2><ol class="lessons">${u.lessons.map((l, i) => `<li><a href="#bai-${l.key}" class="${l === next ? 'now' : ''}">${pic(lessonPic(l))}<div><b>${l.talk || l.letters ? l.title : `Bài ${i + 1}`}</b>
         <span lang="en">${l.letters ? l.letters.map(x => x.letter).join(' ') : l.words.slice(0, 4).map(w => w.en).join(', ')}</span></div>${isDone(l) ? starRow(stars(l)) : `<span class="tag">${l === next ? 'Học bài này' : 'Chưa học'}</span>`}</a></li>`).join('')}</ol>
       ${u.id === 'chu-cai' ? `<h2>Cả bảng chữ cái</h2><p>Chạm vào chữ để nghe tên chữ, âm và từ ví dụ.</p><ul class="letters">${LETTERS.map((l, i) => `<li><button type="button" data-letter="${i}" style="--h:${i * 47 % 360}"><b lang="en">${l.letter}${l.letter.toLowerCase()}</b>${pic(l.en)}<span lang="en">${l.en}</span></button></li>`).join('')}</ul><h2>Chơi với chữ và âm</h2><ul class="games mini">${Play.GAMES.filter(g => ['ghep-am', 'chu-thieu'].includes(g.id)).map(g => gameTile(g)).join('')}</ul>` : ''}
-      ${words ? `<h2>Thẻ từ</h2>${wordGrid(words)}<h2>Chơi với chủ đề này</h2><ul class="games mini">${Play.GAMES.filter(g => ['noi-hinh', 'nghe-chon', 'tim-hinh', 'lat-the', 'the-nhanh', u.id === 'dong-vat' ? 'doan-thu' : 'chu-thieu'].includes(g.id)).map(g => gameTile(g, u.id)).join('')}</ul>` : ''}
+      ${words ? `<h2>Thẻ từ</h2>${wordGrid(words)}<h2>Chơi với chủ đề này</h2><ul class="games mini">${Play.GAMES.filter(g => ['noi-hinh', 'nghe-chon', 'tim-hinh', 'lat-the', 'the-nhanh', 'cau-do', 'khac-nhom', u.id === 'dong-vat' ? 'doan-thu' : 'chu-thieu'].includes(g.id)).map(g => gameTile(g, u.id)).join('')}</ul>` : ''}
       ${videos.length ? `<h2>Video</h2><ul class="videos">${videos.map(videoTile).join('')}</ul>` : ''}</div>`, u.title);
     $$('[data-letter]').forEach(b => b.addEventListener('click', async () => {
       const l = LETTERS[b.dataset.letter];
@@ -106,17 +106,29 @@ const Pages = (() => {
 
   /* Trò chơi */
   const picks = { topic: '' };
-  const gameTile = (g, topic = '') => `<li><a class="game" href="#choi-${g.id}${topic ? `.${topic}` : ''}" style="--h:${g.hue}">${pic(g.img)}<b>${g.title}</b><span>${g.about}</span><small>${App.saved.best[g.id] ? `Kỷ lục ${App.saved.best[g.id]} điểm` : 'Chưa chơi'}</small></a></li>`;
+  const best = (g, topic) => App.saved.best[topic ? `${g.id}.${topic}` : g.id];
+  const gameTile = (g, topic = '') => `<li><a class="game" href="#choi-${g.id}${topic ? `.${topic}` : ''}" style="--h:${g.hue}">${pic(g.img)}<b>${g.title}</b><span>${g.about}</span><small>${best(g, topic) ? `Kỷ lục ${best(g, topic)} điểm` : 'Chưa chơi'}</small></a></li>`;
   function gamesPage() {
     show(`<div class="page">${head('Trò chơi', 'Chọn chủ đề rồi chọn trò bé thích. Từ nào nhầm sẽ được đưa vào phần ôn tập.', 'ui-game')}
-      <form class="chips" aria-label="Chủ đề">${chips('topic', [['', 'Tất cả'], ...TOPICS.map(t => [t.id, t.title])], picks.topic)}</form><div id="list"></div></div>`, 'Trò chơi');
+      <form class="chips topics" aria-label="Chủ đề">${chips('topic', [['', `${pic('ui-star')}Tất cả`], ...TOPICS.map(t => [t.id, pic(t.cover) + t.title])], picks.topic)}</form><p role="status" id="told" class="sr"></p><div id="list"></div></div>`, 'Trò chơi');
     const fit = App.path()?.games;
     const grid = list => `<ul class="games">${list.map(g => gameTile(g, picks.topic)).join('')}</ul>`;
-    const paint = () => {
-      $('#list').innerHTML = fit ? `<section><h2>Hợp với tuổi của bé</h2>${grid(Play.GAMES.filter(g => fit.includes(g.id)))}</section><section><h2>Trò khác</h2>${grid(Play.GAMES.filter(g => !fit.includes(g.id)))}</section>` : grid(Play.GAMES);
+    const banner = t => {
+      const words = TOPIC_WORDS.get(t.id);
+      return `<section class="chosen" style="--h:${t.hue}"><h2>${pic(t.cover)}<span>Đang chơi: ${t.title}</span></h2><p>Mọi trò bên dưới dùng ${words.length} từ này. Chạm vào hình để nghe.</p>
+        <div class="strip">${words.map(w => `<button type="button" data-say="${esc(w.en)}">${pic(w.en)}<span lang="en">${w.en}</span></button>`).join('')}</div></section>`;
     };
-    $('form').addEventListener('change', e => { picks.topic = e.target.value; paint(); });
+    const paint = () => {
+      const topic = TOPICS.find(t => t.id === picks.topic);
+      const games = Play.GAMES.filter(g => !g.only || g.only.includes(picks.topic));
+      if (topic) App.warmUnit(topic.id);
+      $('#list').innerHTML = (topic ? banner(topic) : '') + (fit ? `<section><h2>Hợp với tuổi của bé</h2>${grid(games.filter(g => fit.includes(g.id)))}</section><section><h2>Trò khác</h2>${grid(games.filter(g => !fit.includes(g.id)))}</section>` : grid(games));
+      return `${topic ? topic.title : 'Tất cả chủ đề'}: ${games.length} trò`;
+    };
+    $('form').addEventListener('change', e => { picks.topic = e.target.value; $('#told').textContent = paint(); });
     paint();
+    const row = $('.topics');
+    row.scrollLeft = $('input:checked').parentElement.offsetLeft - row.offsetLeft - 16;
   }
   function gamePage(rest) {
     const [id, topic] = rest.split('.');

@@ -22,7 +22,7 @@ const App = (() => {
   const WORDS = LESSONS.flatMap(talk =>
     talk.words.map(([en, ipa, vi, ex, exVi, order]) => ({ en, ipa, vi, ex, exVi, order: order !== 0, talk })));
   const byEn = new Map(WORDS.map(w => [w.en, w]));
-  const TOPIC_WORDS = new Map(TOPICS.map(topic => [topic.id, topic.words.map(row => {
+  const TOPIC_WORDS = new Map(TOPICS.map(topic => [topic.id, [...topic.words, ...(MORE[topic.id] || [])].map(row => {
     let w = byEn.get(Array.isArray(row) ? row[0] : row);
     if (!w) {
       const [en, ipa, vi, ex, exVi] = row;
@@ -48,7 +48,7 @@ const App = (() => {
     { id: 'chu-cai', title: 'Bảng chữ cái', en: 'Alphabet', level: 1, cover: 'ui-abc', hue: 265, scene: 'sky',
       lessons: chunk(LETTERS, 5).map((letters, i) => ({ key: `chu-cai-${i + 1}`, title: `Chữ ${letters[0].letter} đến ${letters.at(-1).letter}`, letters })) },
     talkUnit('loi-chao', 'Chào hỏi và giới thiệu', 'Greetings and introductions', 1, 'hello', 50, 'street', LESSONS.slice(0, 2)),
-    ...TOPICS.map(t => ({ ...t, lessons: chunk(TOPIC_WORDS.get(t.id), 5).map((words, i) => ({ key: `${t.id}-${i + 1}`, title: `Bài ${i + 1}`, words })) })),
+    ...TOPICS.map(t => ({ ...t, lessons: [...chunk(TOPIC_WORDS.get(t.id).slice(0, t.words.length), 5), ...chunk(TOPIC_WORDS.get(t.id).slice(t.words.length), 5)].map((words, i) => ({ key: `${t.id}-${i + 1}`, title: `Bài ${i + 1}`, words })) })),
     talkUnit('noi-chuyen', 'Hội thoại cơ bản', 'Basic conversations', 3, 'speak', 175, 'street', LESSONS.slice(2)),
   ];
   UNITS.forEach(u => u.lessons.forEach(l => { l.unit = u; }));
@@ -116,8 +116,8 @@ const App = (() => {
   const stars = lesson => (!isDone(lesson) ? 0 : saved.done[lesson.key] >= 90 ? 3 : saved.done[lesson.key] >= 70 ? 2 : 1);
   // Lộ trình theo tuổi: các chủ đề nên học trước, phần còn lại vẫn mở được.
   const PATHS = {
-    5: { name: 'Little Learner', title: 'Lộ trình 5–6 tuổi', about: 'Chữ cái, âm, từ vựng và trò chơi dễ', has: u => u.level < 3, games: ['noi-hinh', 'nghe-chon', 'tim-hinh', 'lat-the', 'chu-thieu', 'doan-thu'] },
-    7: { name: 'Young English Explorer', title: 'Lộ trình 7–8 tuổi', about: 'Đọc, đánh vần, xếp câu và hội thoại', has: u => u.level > 1 || u.id === 'loi-chao', games: ['xep-chu', 'danh-van', 'chu-thieu', 'do-vui', 'doan-thu', 'the-nhanh'] },
+    5: { name: 'Little Learner', title: 'Lộ trình 5–6 tuổi', about: 'Chữ cái, âm, từ vựng và trò chơi dễ', has: u => u.level < 3, games: ['noi-hinh', 'nghe-chon', 'tim-hinh', 'lat-the', 'chu-thieu', 'doan-thu', 'cau-do', 'khac-nhom', 'nghe-cau'] },
+    7: { name: 'Young English Explorer', title: 'Lộ trình 7–8 tuổi', about: 'Đọc, đánh vần, xếp câu và hội thoại', has: u => u.level > 1 || u.id === 'loi-chao', games: ['xep-chu', 'danh-van', 'chu-thieu', 'do-vui', 'xep-cau', 'cau-do', 'nghe-cau', 'the-nhanh'] },
   };
   const path = () => PATHS[saved.age] || null;
   const pathLessons = () => { const p = path(); return p ? [...LESSON_LIST.filter(l => p.has(l.unit)), ...LESSON_LIST.filter(l => !p.has(l.unit))] : LESSON_LIST; };
@@ -141,7 +141,7 @@ const App = (() => {
     saved.words[word.en] = [box, today() + GAPS[box]];
   }
   const SKILLS = { listen: 'Nghe', read: 'Nhận từ', spell: 'Ghép chữ' };
-  const SKILL_OF = { listen: 'listen', find: 'listen', hear: 'listen', sent: 'listen', lname: 'listen', lsound: 'listen', spell: 'spell', keys: 'spell', scramble: 'spell', fill: 'spell', order: 'spell', read: 'read', blend: 'listen', reply: 'read' };
+  const SKILL_OF = { listen: 'listen', find: 'listen', hear: 'listen', sent: 'listen', lname: 'listen', lsound: 'listen', spell: 'spell', keys: 'spell', scramble: 'spell', fill: 'spell', order: 'spell', read: 'read', blend: 'listen', riddle: 'listen', reply: 'read' };
   function track(type, unitId, right) {
     const add = (bag, key) => { const [r, t] = Array.isArray(bag[key]) ? bag[key] : [0, 0]; bag[key] = [r + (right ? 1 : 0), t + 1]; };
     add(saved.skill, SKILL_OF[type] || 'read');

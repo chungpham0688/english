@@ -1,9 +1,10 @@
 # Chung Pham English
 
-App web dạy tiếng Anh cho bé 3 đến 8 tuổi: góc 3–4 tuổi chỉ nhìn, nghe và chạm (12 chủ đề, 6 bài hát), 18 chủ đề cho bé 5–8, 290 từ có hình và giọng đọc, bảng chữ cái, video, 8 truyện tranh, đóng vai hội thoại, 11 trò chơi, góc phụ huynh. HTML, CSS và JavaScript thuần, không cần build.
+App web dạy tiếng Anh cho bé 3 đến 8 tuổi: góc 3–4 tuổi chỉ nhìn, nghe và chạm (12 chủ đề, 6 bài hát), 18 chủ đề cho bé 5–8, 346 từ có hình và giọng đọc, bảng chữ cái, video, 8 truyện tranh, đóng vai hội thoại, 15 trò chơi, góc phụ huynh. HTML, CSS và JavaScript thuần, không cần build.
 
 Nội dung (`public/`):
 
+- `more.js`: từ thêm cho từng chủ đề (thành bài mới nằm sau các bài cũ), câu đố cho mọi chủ đề, danh sách tránh nhầm của trò chơi.
 - `topics.js`: từ vựng theo chủ đề, bảng chữ cái, câu đố con vật. Mỗi chủ đề tự chia thành các bài khoảng 4 đến 5 từ.
 - `lessons.js`: 12 bài hội thoại.
 - `toddler.js`, `songs.js`: 12 chủ đề và lời dẫn của góc 3–4 tuổi, thời gian lời bài hát (`songs.js` do `tools/songs.py` tạo ra).
@@ -18,7 +19,7 @@ Chạy thử: `npx wrangler dev`. Đưa lên Cloudflare: `npx wrangler deploy` (
 
 Tiến độ học lưu trong `localStorage`, khóa `english-progress`. Không đổi `id` của bài và chủ đề, thứ tự từ trong chủ đề, hay chữ tiếng Anh của từ đã có, vì tiến độ gắn với chúng.
 
-Thêm từ mới: thêm dòng vào `topics.js`, thêm hình vào `img/` (`tools/draw.js`, `tools/images.py`), rồi chạy lại `tools/audio.py`.
+Thêm từ mới: thêm dòng vào cuối chủ đề trong `more.js` (thêm vào `topics.js` sẽ chia lại bài cũ), thêm hình vào `img/` (`tools/draw.js`, `tools/images.py`), rồi chạy lại `tools/audio.py`.
 
 Lộ trình theo tuổi nằm ở `PATHS` trong `core.js`; tuổi lưu trong tiến độ (`age`), đổi ở góc phụ huynh.
 

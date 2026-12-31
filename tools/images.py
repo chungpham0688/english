@@ -38,6 +38,9 @@ buy 🛒|price 🏷️|cheap 🏷️@0,0,190 👍@120,110,136|expensive 💎@0,0
 left ⬅️|right ➡️|straight ⬆️|street 🛣️|near 🏠@40,40,190 🧍@0,110,146|far 🏠@180,60,70 🧍@0,40,200|station 🚉|map 🗺️
 job 👮@0,50,160 🧑‍🚒@106,90,160|office 🏢|meeting 🧑‍💼@0,70,150 🧑‍💼@106,70,150 💬@70,0,116|email 📧|boss 🧑‍💼|busy 🧑‍💻@0,50,200 📚@140,0,116|finish 🏁|help 🤝
 airport 🏢@0,90,166 ✈️@100,0,156|ticket 🎫|passport 🛂|hotel 🏨|beach 🏖️|trip 🗺️@0,80,176 🧳@116,20,140|visit 🏡@50,0,206 🙋@0,120,136|luggage 🧳
+turtle 🐢|whale 🐋|owl 🦉|pear 🍐|cherry 🍒|cucumber 🥒|onion 🧅|mushroom 🍄|burger 🍔|sandwich 🥪|popcorn 🍿|donut 🍩|honey 🍯|farmer 🧑‍🌾|firefighter 🧑‍🚒|pilot 🧑‍✈️|astronaut 🧑‍🚀|police officer 👮
+brain 🧠|bone 🦴|thumb 👍|ring 💍|crown 👑|tie 👔|swimsuit 🩱|sandals 👡|trumpet 🎺|slide 🛝|bubbles 🫧|frisbee 🥏|roller skates 🛼|paper 📄|flag 🚩|magnet 🧲|microscope 🔬|calendar 📆|basket 🧺|broom 🧹|toilet 🚽|soap 🧼|phone 📱
+tractor 🚜|van 🚐|canoe 🛶|cable car 🚠|race car 🏎️|volcano 🌋|island 🏝️|fire 🔥|lightning ⚡|cactus 🌵|ride 🚴|climb 🧗|shower 🚿|cry 😭|laugh 😂
 @cup 🏆|@medal 🏅|@gift 🎁|@party 🎉|@brain 🧠|@books 📚|@film 🎬|@fire 🔥|@search 🔍|@target 🎯|@bulb 💡|@note 🎵|@abc 🔤|@paw 🐾|@family 👨‍👩‍👧‍👦|@home 🏡|@game 🎮|@chat 💬|@star ⭐|@heart ❤️|@crown 👑|@ear 👂|@clock ⏰
 '''
 

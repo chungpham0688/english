@@ -207,6 +207,17 @@ section > h2 { margin-bottom: 14px; }
 .letters b { font-size: 2.2rem; font-weight: 800; }
 .letters .pic { width: 64px; }
 
+.topics .chip span { display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 8px; white-space: nowrap; }
+.topics .pic { width: 34px; }
+.chosen { position: relative; min-width: 0; padding: 18px 20px; border-radius: 28px; background: hsl(var(--h) 90% 91%); }
+.chosen h2 { display: flex; align-items: center; gap: 12px; margin: 0; }
+.chosen h2 .pic { width: 56px; }
+.chosen p { margin: 6px 0 12px; }
+.strip { position: relative; display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 10px; }
+.strip button { flex: none; display: grid; justify-items: center; min-width: 88px; padding: 8px 10px; border: 0; border-radius: 18px; background: #fff; font-weight: 700; line-height: 1.2; }
+.strip .pic { width: 56px; }
+@media (max-width: 700px) { .topics { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 4px 16px 10px; } .topics .chip { flex: none; } }
+
 .games { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
 .game { display: grid; justify-items: center; align-content: start; height: 100%; gap: 4px; padding: 20px 16px 14px; border-radius: 28px; text-align: center; text-decoration: none; color: inherit; background: hsl(var(--h) 88% 86%); box-shadow: 0 6px 0 hsl(var(--h) 55% 72%); line-height: 1.25; }
 .game .pic { width: 104px; }

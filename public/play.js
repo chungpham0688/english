@@ -143,6 +143,20 @@ const Play = (() => {
   // Từ ngắn mà mỗi chữ đọc đúng một âm, dùng cho trò ghép âm.
   const BLEND = ['cat', 'hat', 'bag', 'dog', 'pig', 'six', 'bed', 'red', 'ten', 'pen', 'leg', 'bus', 'sun', 'run', 'cap'].map(en => App.byEn.get(en)).filter(Boolean);
 
+  const clueOf = w => CLUES[w.en] || RIDDLES[w.en];
+  // Mỗi câu: ba hình cùng chủ đề và một hình (w) từ nhóm khác hẳn.
+  function oddOnes(topicId, n) {
+    const clear = id => TOPIC_WORDS.get(id).filter(w => !MIXED.includes(w.en));
+    const used = new Set();
+    return Array.from({ length: n }, () => {
+      const id = topicId || shuffle(TOPICS)[0].id;
+      const far = KINDS.filter(kind => !kind.includes(id)).map(kind => shuffle(kind.filter(k => k !== 'moi-ngay'))[0]);
+      const w = shuffle(clear(shuffle(far)[0]).filter(o => !used.has(o)))[0];
+      used.add(w);
+      return { type: 'odd', w, from: clear(id) };
+    });
+  }
+
   function choices(q) {
     const { type, w, letter } = q;
     if (letter) {
@@ -167,7 +181,11 @@ const Play = (() => {
       return { ask: `<p class="line">${text(q.ask)}${speaker(q.ask)}</p><p class="mute">${q.vi}</p>`, options: shuffle([q.right, ...q.others]).map(o => ({ right: o === q.right, html: pic(o, o) })), pics: true, say: q.ask, answer: q.right, image: q.right };
     }
     const drawn = !!w.topic;
-    const near = shuffle((drawn ? TOPIC_WORDS.get(w.topic.id) : groupOf(w)).filter(o => o !== w && !(['sent', 'read'].includes(type) && has(w.ex, o.en)) && o.vi !== w.vi)).slice(0, 3);
+    if (type === 'odd') {
+      const group = shuffle(q.from).slice(0, 3);
+      return { ask: '', options: shuffle([w, ...group]).map(o => ({ right: o === w, html: pic(o.en, 'hình') })), pics: true, answer: `${w.en}: ${w.vi}. Ba hình kia thuộc nhóm ${group[0].topic.title}`, image: w.en, after: w.en };
+    }
+    const near = shuffle((drawn ? TOPIC_WORDS.get(w.topic.id) : groupOf(w)).filter(o => o !== w && !(['sent', 'read'].includes(type) && has(w.ex, o.en)) && !(['animal', 'riddle'].includes(type) && NOT_WITH[w.en]?.includes(o.en)) && o.vi !== w.vi)).slice(0, 3);
     const opts = shuffle([w, ...near]);
     const asPic = o => ({ right: o === w, html: pic(o.en, 'hình') });
     const asEn = o => ({ right: o === w, html: text(o.en) });
@@ -181,6 +199,7 @@ const Play = (() => {
     if (type === 'pic') return { ...base, ask: pic(w.en, w.vi, 'big'), options: opts.map(asEn) };
     if (type === 'word') return { ...base, ask: `${pic(w.en, '', 'big')}<p>${w.vi}</p>`, options: opts.map(asEn) };
     if (type === 'animal') return { ...base, ask: `<div class="shade">${pic(w.en, 'bóng của một con vật', 'big')}</div><p class="line">${text(CLUES[w.en][0])}${speaker(CLUES[w.en][0], 'Nghe câu đố')}</p><p class="mute">${CLUES[w.en][1]}</p>`, options: opts.map(asEn), say: CLUES[w.en][0] };
+    if (type === 'riddle') return { ...base, ask: `<p class="line">${text(clueOf(w)[0])}${speaker(clueOf(w)[0], 'Nghe câu đố')}</p><p class="mute">${clueOf(w)[1]}</p>`, options: opts.map(asPic), pics: true, say: clueOf(w)[0] };
     if (type === 'missing') {
       const i = 1 + Math.floor(Math.random() * (w.en.length - 1));
       const c = w.en[i].toLowerCase();
@@ -512,9 +531,13 @@ const Play = (() => {
     { id: 'lat-the', title: 'Lật thẻ trí nhớ', en: 'Memory Card Matching', img: 'ui-brain', hue: 325, about: 'Tìm cặp hình và từ giống nhau' },
     { id: 'chu-thieu', title: 'Chữ nào bị thiếu?', en: 'Fill in the Missing Letter', img: 'pencil', hue: 45, about: 'Chọn chữ đúng cho ô trống' },
     { id: 'do-vui', title: 'Đố vui', en: 'Multiple Choice Quiz', img: 'ui-bulb', hue: 50, about: 'Trả lời 10 câu hỏi nhanh' },
-    { id: 'doan-thu', title: 'Đoán con vật', en: 'Guess the Animal', img: 'ui-paw', hue: 20, about: 'Nghe câu đố, nhìn bóng' },
+    { id: 'cau-do', title: 'Câu đố bí ẩn', en: 'Riddles', img: 'ui-gift', hue: 285, about: 'Nghe câu đố, chọn hình' },
+    { id: 'khac-nhom', title: 'Tìm hình khác nhóm', en: 'Odd One Out', img: 'ui-target', hue: 340, about: 'Ba hình cùng nhóm, một hình lạc' },
+    { id: 'nghe-cau', title: 'Nghe câu chọn hình', en: 'Listen to the Sentence', img: 'ui-note', hue: 190, about: 'Nghe cả câu rồi chọn hình' },
+    { id: 'xep-cau', title: 'Xếp từ thành câu', en: 'Sentence Builder', img: 'write', hue: 150, about: 'Sắp các từ thành câu đúng' },
+    { id: 'doan-thu', only: ['', 'dong-vat'], title: 'Đoán con vật', en: 'Guess the Animal', img: 'ui-paw', hue: 20, about: 'Nghe câu đố, nhìn bóng' },
     { id: 'danh-van', title: 'Thử tài đánh vần', en: 'Spelling Challenge', img: 'ui-medal', hue: 175, about: 'Tự gõ cả từ bằng bàn phím' },
-    { id: 'ghep-am', title: 'Ghép âm', en: 'Sound Blending', img: 'ui-chat', hue: 95, about: 'Nghe từng âm, ghép lại thành từ' },
+    { id: 'ghep-am', only: [''], title: 'Ghép âm', en: 'Sound Blending', img: 'ui-chat', hue: 95, about: 'Nghe từng âm, ghép lại thành từ' },
     { id: 'the-nhanh', title: 'Thẻ hình siêu tốc', en: 'Flashcard Challenge', img: 'ui-clock', hue: 0, about: 'Đúng hay sai trong 60 giây' },
   ];
 
@@ -525,8 +548,11 @@ const Play = (() => {
     const over = ({ right, total, wrong = new Set(), points }) => {
       wrong.forEach(w => grade(w, false));
       const s = App.saved;
-      const old = Number(s.best[id]) || 0;
-      s.best[id] = Math.max(old, points);
+      // Kỷ lục chung giữ như cũ, kỷ lục riêng của chủ đề lưu thêm với khóa "trò.chủ-đề".
+      const key = topicId ? `${id}.${topicId}` : id;
+      const old = Number(s.best[key]) || 0;
+      s.best[key] = Math.max(old, points);
+      s.best[id] = Math.max(Number(s.best[id]) || 0, points);
       s.plays++;
       return { points, best: old, record: points > old, xp: 3 + Math.min(12, right), again };
     };
@@ -541,6 +567,10 @@ const Play = (() => {
       'lat-the': () => memory(pick(all, 6), board, exit),
       'chu-thieu': () => run('missing', pick(spellable, 10)),
       'do-vui': () => run(['meaning', 'pic', 'word', 'hear', 'find'], pick(all, 10)),
+      'cau-do': () => run('riddle', pick(all.filter(clueOf), 10)),
+      'khac-nhom': () => quiz(oddOnes(topicId, 10), { exit, game: true, finish: r => over(r) }),
+      'nghe-cau': () => run('sent', pick(all, 10)),
+      'xep-cau': () => run('order', pick(all.filter(orderable), 8)),
       'doan-thu': () => run('animal', pick(TOPIC_WORDS.get('dong-vat').filter(w => CLUES[w.en]), 10)),
       'danh-van': () => run('keys', pick(spellable.filter(w => w.en.length <= 7), 8)),
       'ghep-am': () => run('blend', pick(BLEND, 8)),

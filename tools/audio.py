@@ -23,11 +23,12 @@ COLLECT = '''
 const fs = require('fs');
 const load = (file, name) => eval(fs.readFileSync(process.argv[1] + '/' + file, 'utf8') + ';' + name);
 const [topics, alphabet, clues] = load('topics.js', '[TOPICS, ALPHABET, CLUES]');
+const [more, riddles] = load('more.js', '[MORE, RIDDLES]');
 const packs = {};
-for (const t of topics) packs[t.id] = t.words.filter(Array.isArray).flatMap(w => [w[0], w[3]]);
+for (const t of topics) packs[t.id] = [...t.words, ...(more[t.id] || [])].filter(Array.isArray).flatMap(w => [w[0], w[3]]);
 for (const l of load('lessons.js', 'LESSONS')) packs['bai-' + l.id] = [...l.words.flatMap(w => [w[0], w[3]]), ...l.talk.map(t => t[1])];
 packs['chu-cai'] = alphabet.flatMap(a => [a[0], 'sound:' + a[2], a[3]]);
-packs['cau-do'] = Object.values(clues).map(c => c[0]);
+packs['cau-do'] = [...Object.values(clues), ...Object.values(riddles)].map(c => c[0]);
 for (const s of load('stories.js', 'STORIES')) packs['truyen-' + s.id] = [...s.pages.map(p => p[1]), ...s.ask.map(a => a[0])];
 const [units, line, ask, yay, guide, says] = load('toddler.js', '[TODDLER, TODDLER_LINE, TODDLER_ASK, TODDLER_YAY, GUIDE, ANIMAL_SAYS]');
 const asks = load('play.js'.replace('play', 'asks'), 'ASKS');
@@ -53,6 +54,15 @@ RETAKES = {
     'peach': (1, '.', 'af_bella'), 'cook': (1, '.', 'af_bella'), 'cheap': (1, '.', 'af_bella'),
     'bath': (1, '!', 'af_bella'), 'doll': (1, '.', 'af_nova'), 'glove': (1, '.', 'af_nova'), 'cup': (1.05, '.'),
     'mouth': (1, '.', 'af_nova'),
+    'onion': (1, '.', 'af_bella'),
+    'thumb': (1, '.', 'af_nova'),
+    'cactus': (1.05, ','),
+    'ride': (1.05, '!'),
+    'canoe': (1, '.', 'af_bella'),
+    'cable car': (1.05, '!'),
+    'trumpet': (1, '!', 'af_nova'),
+    'You do this with a book.': (1, '.', 'af_bella'),
+    'I am in your head. You think with me.': (1, '.', 'af_bella'),
 }
 voice = None
 
