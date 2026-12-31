@@ -236,14 +236,19 @@ const NOT_WITH = {
 
 // Trò Tìm hình khác nhóm: các chủ đề cùng dòng dễ lẫn với nhau nên không ghép chung.
 const KINDS = [
-  ['mau-sac', 'hinh-khoi', 'so-dem', 'thu-thang'], ['dong-vat', 'hoang-da'], ['trai-cay', 'mon-an', 'thien-nhien', 'mon-ngon', 'trai-dat'], ['nguoi-than', 'co-the', 'moi-ngay', 'nghe-nghiep', 'suc-khoe', 'viec-lam', 'mieu-ta'],
-  ['quan-ao', 'do-choi', 'truong-hoc', 'ngoi-nha', 'the-thao', 'do-dung', 'noi-chon'], ['xe-co'],
+  ['mau-sac', 'hinh-khoi', 'so-dem', 'thu-thang', 'so-lon'], ['dong-vat', 'hoang-da', 'ban-nho'], ['trai-cay', 'mon-an', 'thien-nhien', 'mon-ngon', 'trai-dat', 'bua-an'], ['nguoi-than', 'co-the', 'moi-ngay', 'nghe-nghiep', 'suc-khoe', 'viec-lam', 'mieu-ta', 'moi-nguoi', 'tu-dau-den-chan', 'cu-dong'],
+  ['quan-ao', 'do-choi', 'truong-hoc', 'ngoi-nha', 'the-thao', 'do-dung', 'noi-chon', 'quanh-nha', 'trang-phuc', 'di-dau'], ['xe-co'],
 ];
 // Từ có hình dễ hiểu theo nhiều nhóm, bỏ qua trong trò này.
 const MIXED = ['star', 'crescent', 'heart', 'orange', 'gold', 'teddy bear', 'doll', 'robot', 'scooter', 'skateboard', 'roller skates', 'pilot', 'astronaut', 'firefighter', 'hot', 'cold', 'sunny', 'wind',
   'snow', 'globe', 'drink', 'eat', 'ride', 'swim', 'cook', 'brush', 'read', 'study', 'write', 'wake up', 'honey', 'bone', 'rainbow', 'picture', 'island', 'game', 'police officer', 'farmer', 'dinosaur', 'dragon', 'feather', 'farm', 'garden', 'tent', 'camping', 'fishing', 'trophy', 'painting', 'magic', 'teapot', 'shell', 'wood', 'trash', 'recycle',
-  'mask', 'medicine', 'bandage', 'thermometer', 'king', 'queen', 'fairy', 'compass', 'fan', 'gift'];
+  'mask', 'medicine', 'bandage', 'thermometer', 'king', 'queen', 'fairy', 'compass', 'fan', 'gift', 'healthy', 'fly', 'nest', 'fever', 'toothache', 'dentist', 'vet', 'driver', 'market', 'bakery', 'pharmacy', 'fruit', 'pan', 'jam', 'field', 'stop', 'subway', 'handbag', 'road'];
 // Hình gần giống nhau hoặc nghĩa gần nhau, không đặt cạnh nhau trong một câu hỏi.
 const SIMILAR = [['tired', 'sleepy', 'bored'], ['happy', 'excited', 'proud'], ['sad', 'worried', 'sick', 'headache'], ['scared', 'surprised'], ['big', 'tall', 'heavy', 'strong'], ['small', 'short'], ['loud', 'shout'], ['new', 'clean', 'bright'], ['old', 'dirty'],
   ['shout', 'call'], ['hug', 'kiss'], ['rope', 'yarn'], ['gift', 'box'], ['radio', 'headphones'], ['wood', 'palm tree'], ['mouse', 'squirrel', 'hedgehog'], ['wolf', 'fox'], ['goat', 'deer'], ['rooster', 'chick'], ['tornado', 'storm', 'fog'], ['earth', 'planet'],
-  ['bowl', 'plate', 'salad'], ['cute', 'beautiful'], ['builder', 'worker', 'mechanic'], ['desert', 'forest'], ['king', 'queen'], ['cup', 'bottle', 'teapot'], ['grass', 'seed'], ['stadium', 'playground', 'park']];
+  ['bowl', 'plate', 'salad'], ['cute', 'beautiful'], ['builder', 'worker', 'mechanic'], ['desert', 'forest'], ['king', 'queen'], ['cup', 'bottle', 'teapot'], ['grass', 'seed'], ['stadium', 'playground', 'park'],
+  ['man', 'father', 'uncle', 'husband', 'grandfather', 'boy', 'cousin'], ['woman', 'mother', 'aunt', 'wife', 'grandmother', 'girl'], ['parents', 'family', 'mother', 'father'], ['nurse', 'doctor', 'dentist', 'vet'], ['driver', 'pilot'], ['neck', 'head', 'shoulder', 'hair'], ['tummy', 'stomachache'],
+  ['push', 'pull', 'carry'], ['ask', 'answer', 'question'], ['love', 'kind', 'smile', 'happy'], ['learn', 'study', 'read'], ['good', 'smile', 'happy', 'kind'], ['bad', 'angry'], ['funny', 'laugh', 'happy'], ['taste', 'delicious'], ['see', 'look'], ['hear', 'listen'],
+  ['puppy', 'dog'], ['kitten', 'cat'], ['hen', 'chick', 'rooster', 'chicken'], ['goose', 'duck'], ['donkey', 'horse'], ['evening', 'night', 'good night'], ['morning', 'good morning', 'afternoon'], ['hour', 'minute', 'clock', 'watch'], ['dinner', 'lunch', 'plate'], ['tea', 'cup', 'teapot'], ['birthday', 'cake', 'party'],
+  ['New Year', 'fireworks', 'party'], ['supermarket', 'market', 'bakery', 'pharmacy', 'shop'], ['apartment', 'hotel', 'office', 'city'], ['subway', 'train'], ['hill', 'field', 'lake', 'mountain'], ['clothes', 'shirt', 'dress', 'pants', 'skirt'], ['sunglasses', 'glasses'], ['helmet', 'cap', 'hat'], ['slippers', 'sandals'], ['desk', 'table'], ['handbag', 'purse', 'bag'],
+  ['Vietnam', 'country'], ['classroom', 'school', 'teacher'], ['song', 'music'], ['same', 'different'], ['first', 'second', 'third'], ['homework', 'test', 'write'], ['thirsty', 'drink', 'hungry']];

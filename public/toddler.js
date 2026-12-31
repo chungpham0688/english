@@ -28,7 +28,7 @@ const TODDLER_LINE = (unit, w) => ({
   'do-an': () => `Yummy ${w}!`,
   'gia-dinh': () => (w === 'baby' ? 'Hello, baby!' : `I love my ${w}.`),
   'co-the': () => `Touch your ${w}!`,
-  'do-vat': () => `This is a ${w}.`,
+  'do-vat': () => `This is ${['sun', 'moon', 'rain'].includes(w) ? 'the' : /^[aeiou]/.test(w) ? 'an' : 'a'} ${w}.`,
   'do-choi': () => `Play with the ${w}!`,
   'hanh-dong': () => `I can ${w}!`,
   'cam-xuc': () => `I am ${w}.`,

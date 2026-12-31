@@ -16,6 +16,7 @@ const Plan = (() => {
   const lessonsOf = p => p.items.filter(it => !it.test);
   const place = it => `Học phần ${it.m?.n ?? 1}: ${it.m?.title ?? it.p.title}`;
   const doneStars = p => p.items.filter(isDone).length;
+  const allOf = x => Course.counted(x.items).length; // số bài tính vào tiến độ của chương trình hay học phần
   // Bé 3–4 tuổi có góc riêng, nên các trang này ở phía sau cổng của ba mẹ.
   const forParent = then => (App.saved.age === 3 ? guard(then, 'Lịch học của bé', 'Khu này dành cho ba mẹ. Mời ba mẹ trả lời một phép tính.') : then());
 
@@ -89,18 +90,18 @@ const Plan = (() => {
     const row = it => {
       const open = Course.isOpen(it);
       const n = it.need.filter(i => doneDay(it.id, i)).length;
-      const say = isDone(it) ? '✓ Xong' : it === next ? (n ? `${n}/${it.need.length}` : 'Học bài này') : open ? 'Mở' : 'Chờ bài trước';
+      const say = isDone(it) ? '✓ Xong' : it === next ? (n ? `${n}/${it.need.length}` : 'Học bài này') : Course.isExtra(it) ? 'Bài học thêm' : open ? 'Mở' : 'Chờ bài trước';
       return `<li><a href="#mo-${it.id}" class="${it === next ? 'now' : ''}${open ? '' : ' shut'}">${pic(imgOf(it))}<div><b>${it.title}</b><span${it.words.length ? ' lang="en"' : ''}>${it.words.length ? it.words.map(w => w.en ?? w).join(', ') : `khoảng ${it.min} phút`}</span></div><span class="tag${isDone(it) ? ' ok' : ''}">${say}</span></a></li>`;
     };
     show(`<div class="page" style="--h:${p.hue}">${head(p.title, `<span lang="en">${p.en}</span> · ${p.level}`, p.cover)}${links('#chuong-trinh')}
       <nav class="chips" aria-label="Chọn chương trình">${PROGRAMS.map(x => `<a href="#chuong-trinh-${x.id}"${x === p ? ' aria-current="true"' : ''}>${x.title.replace('Chương trình ', '')}</a>`).join('')}</nav>
-      <section class="panel"><div class="day-meter">${meter(doneStars(p), p.items.length, `Xong ${doneStars(p)} trên ${p.items.length} bài`)}<span>Xong ${doneStars(p)}/${p.items.length} bài · ${lessonsOf(p).length} bài học, ${words.size} ${p.id === 'A' ? 'từ và chữ cái' : 'từ'}</span></div>
+      <section class="panel"><div class="day-meter">${meter(doneStars(p), allOf(p), `Xong ${doneStars(p)} trên ${allOf(p)} bài`)}<span>Xong ${doneStars(p)}/${allOf(p)} bài · ${lessonsOf(p).length} bài học, ${words.size} ${p.id === 'A' ? 'từ và chữ cái' : 'từ'}</span></div>
         <p>${p.advice}</p><h2>Học xong bé có thể</h2><ul class="dots">${p.goals.map(g => `<li>${g}</li>`).join('')}</ul>
         <p class="mute">Mục tiêu để theo dõi, không phải điều kiện để qua bài. Chương trình do app tự soạn, không phải chứng chỉ hay chuẩn của tổ chức nào.</p>
         <div class="row start">${p === mine ? '' : `<button type="button" class="btn" id="pick">Chọn chương trình này</button>`}<a class="btn line" href="#mo-${p.start.id}">${Course.lastTest(p.start.id) ? 'Làm lại bài xếp chỗ' : 'Xem bé đang ở đâu'}</a></div></section>
       ${p.phases.map((name, k) => `<section><h2>Chặng ${k + 1}: ${name}</h2><div class="modules">${p.modules.slice(k * 4, k * 4 + 4).map(m => {
         const n = m.items.filter(isDone).length;
-        return `<details class="panel module"${m.items.includes(next) ? ' open' : ''}><summary>${pic(m.cover)}<span><b>${m.n}. ${m.title}</b><span lang="en">${m.en}</span>${meter(n, m.items.length, `Xong ${n} trên ${m.items.length} bài`)}<small>${n === m.items.length ? '✓ Đã xong' : `${n}/${m.items.length} bài`}${ends.has(m) ? ` · dự kiến xong ${dm(ends.get(m))}` : ''}</small></span></summary>
+        return `<details class="panel module"${m.items.includes(next) ? ' open' : ''}><summary>${pic(m.cover)}<span><b>${m.n}. ${m.title}</b><span lang="en">${m.en}</span>${meter(n, allOf(m), `Xong ${n} trên ${allOf(m)} bài`)}<small>${n === allOf(m) ? '✓ Đã xong' : `${n}/${allOf(m)} bài`}${ends.has(m) ? ` · dự kiến xong ${dm(ends.get(m))}` : ''}</small></span></summary>
           <ul class="dots">${m.goals.map(g => `<li>${g}</li>`).join('')}</ul><ol class="lessons">${m.items.map(row).join('')}</ol></details>`;
       }).join('')}</div></section>`).join('')}</div>`, p.title);
     $('#pick')?.addEventListener('click', () => { pick(p.id); location.hash = 'dat-lich'; });
@@ -369,7 +370,7 @@ const Plan = (() => {
     if (s.k === 'test') { tinyTest(it); return; }
     const base = it.mix ? { id: 'on', title: it.title, scene: 'meadow', hue: 45 } : TODDLER.find(u => u.id === it.u);
     let u = { ...base, ...unitOf(it) };
-    if (s.k === 'count') u = base;
+    if (s.k === 'count') u = TODDLER.find(x => x.id === 'so');
     // Trò nghe và ghép có thêm vài từ của bài trước, để bé gặp lại từ cũ.
     if (['find', 'same', 'pop'].includes(s.k) && !it.mix && it.u !== 'abc') {
       const need = Math.max(0, (s.k === 'pop' ? 6 : 5) - (it.words.length || 5));
@@ -382,7 +383,7 @@ const Plan = (() => {
     tinyRun(u, s.k === 'song' ? `song:${s.arg}` : s.k, done, next);
   }
   function tinyTest(it) {
-    const rounds = shuffle(it.mods.flatMap(m => m.lessons.map((_, k) => m.items[k]).filter(l => l.u && l.words.length).flatMap(l => tinyItems(l).map(x => ({ x, m, u: l.u })))));
+    const rounds = shuffle(it.mods.flatMap(m => Course.counted(m.items).filter(l => l.u && l.words.length).flatMap(l => tinyItems(l).map(x => ({ x, m, u: l.u })))));
     const per = it.start ? 1 : Math.max(1, Math.ceil((it.mods.length > 4 ? 12 : 8) / it.mods.length));
     const mods = it.mods.filter(m => rounds.some(r => r.m === m));
     const list = mods.flatMap(m => rounds.filter(r => r.m === m).slice(0, Math.min(per, it.mods.length === 1 ? 6 : per))).slice(0, 12).map((r, k) => {
@@ -412,8 +413,8 @@ const Plan = (() => {
   const LEVEL = n => (n >= .8 ? 'Rất vững' : n >= .5 ? 'Đang tiến bộ' : 'Cần chơi thêm');
   function questionsOf(it) {
     const { p } = it;
-    const letterOf = m => m.items.flatMap(l => l.letters || []);
-    const args = (m, k) => m.items.flatMap(l => l.steps.filter(s => s.k === k).map(s => s.arg));
+    const letterOf = m => Course.counted(m.items).flatMap(l => l.letters || []);
+    const args = (m, k) => Course.counted(m.items).flatMap(l => l.steps.filter(s => s.k === k).map(s => s.arg));
     const make = (m, n, big) => {
       const out = [];
       const words = shuffle(withPic([...new Set(Course.moduleWords(m))]));
@@ -510,7 +511,7 @@ const Plan = (() => {
     const words = new Set(items.flatMap(Course.vocab)).size;
     const finished = items.filter(isDone).length;
     const ends = [...Course.milestones(p)].filter(([, n]) => n >= first && n <= last);
-    const past = p.modules.filter(m => m.items.every(isDone)).map(m => [m, Math.max(...m.items.map(Course.finishedOn))]).filter(([, n]) => n >= first && n <= last);
+    const past = p.modules.filter(m => Course.counted(m.items).every(isDone)).map(m => [m, Math.max(...m.items.filter(it => !it.plus).map(Course.finishedOn))]).filter(([, n]) => n >= first && n <= last);
     const goal = items.length ? `<section class="panel"><h2>${look.view === 'thang' ? 'Mục tiêu tháng' : look.view === 'tuan' ? 'Mục tiêu tuần' : 'Mục tiêu trong ngày'}</h2><p>${items.length} bài${words ? `, ${words} ${p.id === 'A' ? 'từ và chữ cái' : 'từ'} mới` : ''}. Đã xong ${finished} bài.</p>${look.view === 'ngay' ? `<ul class="dots">${[...new Set(items.flatMap(Course.goalsOf))].map(g => `<li>${g}</li>`).join('')}</ul>` : ''}
       ${past.length || ends.length ? `<h2>Cột mốc</h2><ul class="dots">${past.map(([m, n]) => `<li>✓ ${dm(n)}: xong học phần ${m.n}, ${m.title}</li>`).join('')}${ends.map(([m, n]) => `<li>Khoảng ${dm(n)}: xong học phần ${m.n}, ${m.title}</li>`).join('')}</ul>` : ''}</section>` : '';
     show(`<div class="page">${head('Lịch học', p.title, 'ui-clock')}${links('#lich')}
@@ -703,7 +704,7 @@ const Plan = (() => {
   function parentPanel() {
     const p = Course.program();
     const it = p && Course.nextItem(p);
-    return `<section class="panel"><h2>Chương trình và lịch học</h2><p>${p ? `${p.title}, ${it ? place(it).toLowerCase() : 'đã học hết'}. Xong ${doneStars(p)}/${p.items.length} bài.` : 'Chưa chọn chương trình. Mỗi độ tuổi có 12 học phần, học theo lịch ba mẹ đặt.'}</p><div class="row start">${[['#bao-cao', 'Báo cáo tuần'], ['#lich', 'Lịch học'], ['#dat-lich', 'Đặt lịch'], ['#chuong-trinh', 'Chương trình']].map(([h, t], k) => `<a class="btn small${k ? ' line' : ''}" href="${h}">${t}</a>`).join('')}</div></section>`;
+    return `<section class="panel"><h2>Chương trình và lịch học</h2><p>${p ? `${p.title}, ${it ? place(it).toLowerCase() : 'đã học hết'}. Xong ${doneStars(p)}/${allOf(p)} bài.` : 'Chưa chọn chương trình. Mỗi độ tuổi có 12 học phần, học theo lịch ba mẹ đặt.'}</p><div class="row start">${[['#bao-cao', 'Báo cáo tuần'], ['#lich', 'Lịch học'], ['#dat-lich', 'Đặt lịch'], ['#chuong-trinh', 'Chương trình']].map(([h, t], k) => `<a class="btn small${k ? ' line' : ''}" href="${h}">${t}</a>`).join('')}</div></section>`;
   }
 
   // Trả về true nếu địa chỉ thuộc phần chương trình học.

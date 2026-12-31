@@ -707,6 +707,11 @@ fieldset > .mute { margin-top: 10px; }
 .place.under .pic:first-child { bottom: 24%; }
 .place.under .pic + .pic { bottom: 0; }
 .place.in .pic + .pic { bottom: 22%; width: 34%; }
+.place.next .pic:first-child { width: 58%; margin-inline: 0 auto; }
+.place.next .pic + .pic { margin-inline: auto 0; }
+.place.behind .pic + .pic { bottom: 34%; z-index: 0; margin-inline: auto 4%; width: 46%; }
+.place.behind .pic:first-child { z-index: 1; width: 66%; margin-inline: 4% auto; }
+.place.front .pic:first-child { bottom: 22%; }
 .today-cover { display: flex; align-items: flex-end; justify-content: center; gap: 24px; }
 .today-cover .pic, .today-cover .bip { width: min(210px, 36vw, 32dvh); }
 .first { outline: 6px solid #fff; }

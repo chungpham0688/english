@@ -52,8 +52,9 @@ const Course = (() => {
         item.letters = l.x?.[0].startsWith('letters:') ? lettersOf(Number(l.x[0].split(':')[1])) : null;
         item.sounds = [...new Set((l.x || []).filter(x => x.startsWith('phonics:')).flatMap(x => split(PHONICS[x.slice(8)].words)))].map(en => byEn.get(en)); // từ của bài âm và chữ
         item.steps = p.id === 'A' ? tinySteps(l, li) : bigSteps(item, before);
-        item.before = [...before]; // từ đã học trước bài này, để ôn lại
-        if (p.id !== 'A') before.push(...item.words, ...item.sounds);
+        const seen = [...before];
+        Object.defineProperty(item, 'before', { get: () => seen.filter(([, from]) => !isExtra(from)).map(([w]) => w) }); // từ đã học trước bài này, để ôn lại
+        if (p.id !== 'A') before.push(...[...item.words, ...item.sounds].map(w => [w, item]));
         return item;
       });
       const test = (id, title, mods, img = 'ui-medal') => ({ id, p, m, title, test: true, mods, img, words: [], old: [], before: [], steps: [{ ...step('test'), title }] });
@@ -111,9 +112,16 @@ const Course = (() => {
   const begun = p => p.items.some(it => data().steps[it.id]) || !!data().tests[p.start.id];
   // Bài ở trước học phần bắt đầu (do ba mẹ chọn sau bài xếp chỗ) là tùy thích.
   const fromIndex = p => { const n = Math.min(12, Math.max(1, Number(data().from[p.id]) || 1)); return p.modules[n - 1].items[0].at; };
-  const pending = p => p.items.slice(fromIndex(p)).filter(it => !isDone(it));
+  // Bài thêm sau (plus) trong học phần bé đã kiểm tra xong: không bắt quay lại, không trừ vào tiến độ. Học hết chương trình rồi mới tới lượt.
+  function isExtra(it) { return !!it.plus && !isDone(it) && isDone(it.m.items.find(x => x.test)); }
+  const counted = list => list.filter(it => !isExtra(it));
+  function pending(p) {
+    const left = p.items.slice(fromIndex(p)).filter(it => !isDone(it));
+    const main = counted(left);
+    return main.length ? main : left;
+  }
   const nextItem = p => pending(p)[0] || null;
-  const isOpen = it => it.start || !!data().free || isDone(it) || it.at <= (nextItem(it.p)?.at ?? Infinity);
+  const isOpen = it => it.start || !!data().free || isDone(it) || isExtra(it) || it.at <= (nextItem(it.p)?.at ?? Infinity);
 
   /* Lịch */
   const dow = n => new Date(n * 864e5).getUTCDay(); // 0 là Chủ nhật
@@ -228,7 +236,7 @@ const Course = (() => {
     if (!data().plan || data().plan.pause) return ends;
     for (const e of data().book[today()] || []) if (!e.r) last.set(e.l, today());
     for (const [d, day] of forecast(today() + 400)) for (const e of day) if (!e.r) last.set(e.l, d);
-    p.modules.forEach(m => { const ds = m.items.filter(it => !isDone(it)).map(it => last.get(it.id)); if (ds.length && ds.every(Boolean)) ends.set(m, Math.max(...ds)); });
+    p.modules.forEach(m => { const ds = counted(m.items).filter(it => !isDone(it)).map(it => last.get(it.id)); if (ds.length && ds.every(Boolean)) ends.set(m, Math.max(...ds)); });
     return ends;
   }
 
@@ -278,8 +286,8 @@ const Course = (() => {
     [p.start, ...p.items.filter(it => it.test)].forEach(it => Object.entries(lastTest(it.id)?.s || {}).forEach(([k, [r, t]]) => { sum[k] = [(sum[k]?.[0] || 0) + r, (sum[k]?.[1] || 0) + t]; }));
     return sum;
   }
-  const moduleWords = m => m.items.flatMap(it => [...it.words, ...it.old, ...(it.sounds || [])]);
+  const moduleWords = m => counted(m.items).flatMap(it => [...it.words, ...it.old, ...(it.sounds || [])]);
   const recentWords = p => { const list = p.items.filter(it => it.words.length && isDone(it)).flatMap(it => it.words); return list.slice(-30); };
 
-  return { ALL, KINDS, LOADS, SKILLS, data, program, isDone, doneDay, finishedOn, begun, isOpen, nextItem, pending, fromIndex, imgOf, vocab, goalsOf, dow, monday, week, suggest, sync, calendar, movedTo, milestones, todayTasks, nextTask, hrefOf, mark, saveTest, lastTest, skillSum, moduleWords, recentWords, simulate };
+  return { ALL, KINDS, LOADS, SKILLS, data, program, isDone, isExtra, counted, doneDay, finishedOn, begun, isOpen, nextItem, pending, fromIndex, imgOf, vocab, goalsOf, dow, monday, week, suggest, sync, calendar, movedTo, milestones, todayTasks, nextTask, hrefOf, mark, saveTest, lastTest, skillSum, moduleWords, recentWords, simulate };
 })();

@@ -23,7 +23,7 @@ COLLECT = r'''
 const fs = require('fs');
 const load = (file, name) => eval(fs.readFileSync(process.argv[1] + '/' + file, 'utf8') + ';' + name);
 const [topics, alphabet, clues] = load('topics.js', '[TOPICS, ALPHABET, CLUES]');
-new Function('TOPICS', fs.readFileSync(process.argv[1] + '/topics2.js', 'utf8'))(topics);
+for (const f of ['topics2.js', 'topics3.js']) new Function('TOPICS', fs.readFileSync(process.argv[1] + '/' + f, 'utf8'))(topics);
 const [more, riddles] = load('more.js', '[MORE, RIDDLES]');
 const packs = {};
 for (const t of topics) packs[t.id] = [...t.words, ...(more[t.id] || [])].filter(Array.isArray).flatMap(w => [w[0], w[3]]);
@@ -57,6 +57,9 @@ SOUNDS = {'æ': 'æː', 'b': 'bə', 'k': 'kʰə', 'd': 'də', 'e': 'ɛː', 'f': 
 # Giữ speed gần 1: chậm hơn thì từ ngắn bị dính một tiếng thừa ở đầu, nên làm chậm bằng atempo của ffmpeg.
 # Từ nào nghe chưa rõ thì ghi cách đọc lại ở đây: (speed, dấu câu cuối, giọng nếu khác).
 RETAKES = {
+    'uncle': (1.05, '.'), 'toe': (1.05, ','), 'fix': (1.05, '.'), 'touch': (1, '.', 'af_bella'), 'hen': (1.05, '!'), 'stomachache': (1.05, '.'),
+    'kick': (1.05, '.'), 'push': (1, '.', 'af_bella'), 'carry': (1.05, '.'), 'mooncake': (1, '!', 'af_nova'), 'circus': (1.05, '.'), 'hill': (1.05, '.'),
+    'Vietnam': (1.05, '.'), 'give': (1, '.', 'af_bella'), 'love': (1, '.', 'af_bella'),
     'six': (1.05, '.'), 'oval': (1.05, ','), 'fish': (1.05, '.'), 'cake': (1.05, ','), 'cheese': (1.05, '!'),
     'scarf': (1.05, '.'), 'shorts': (1.05, '.'), 'school': (1.05, '.'), 'truck': (1.05, '.'), 'live': (1.05, '.'),
     'wife': (1.05, '.'), 'half': (0.95, '.'), 'coat': (1.1, '!'), 'fox': (1.05, '.'), 'N': (1.05, ','),
@@ -167,7 +170,11 @@ def clip(job):
         wave, rate = voice.create(SOUNDS[text[6:].strip('/')], voice='af_heart', speed=1, lang='en-us', is_phonemes=True)
     else:
         speed, end, *other = RETAKES.get(text, (1, '.'))
-        wave, rate = voice.create(text if text[-1] in '.!?' else text + end, voice=other[0] if other else 'af_heart', speed=speed, lang='en-us')
+        line = text if text[-1] in '.!?' else text + end
+        # Kokoro ghi âm "oi" bằng ký hiệu Y. Để nguyên ɔɪ thì boy nghe thành bye.
+        sounds = voice.tokenizer.phonemize(line, 'en-us')
+        oi = 'ɔɪ' in sounds
+        wave, rate = voice.create(sounds.replace('ɔɪ', 'Y') if oi else line, voice=other[0] if other else 'af_heart', speed=speed, lang='en-us', is_phonemes=oi)
     pad = np.zeros(int(rate * .06), dtype=np.float32)
     wave = np.concatenate([pad, wave / max(abs(wave).max(), .01) * .85, pad]).astype(np.float32)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(rate), '-ac', '1', '-i', '-', '-af', 'atempo=' + tempo, '-ar', '24000', '-b:a', '48k',

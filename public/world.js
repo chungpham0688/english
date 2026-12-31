@@ -81,24 +81,28 @@ const World = (() => {
   // Bạn đi kèm từng cảnh, dành cho bài kiểm tra và bài không có từ dễ vẽ.
   const LOCALS = { street: 'bus, taxi, cat, dog, bike, balloon, bird, tree', sky: 'bird, rainbow, plane, helicopter, kite, butterfly, sun, eagle', meadow: 'butterfly, flower, rabbit, ladybug, bee, tree, snail, sunflower', snow: 'penguin, snow, snowflake, bear, deer, seal, wolf, fox', farm: 'cow, tractor, chick, goat, rooster, sheep, horse, corn',
     beach: 'crab, palm tree, shell, boat, turtle, dolphin, coconut, parrot', castle: 'dragon, king, queen, unicorn, crown, fairy, wizard, horse', forest: 'owl, squirrel, deer, mushroom, hedgehog, fox, bear, tree', room: 'teddy bear, robot, cat, plant, ball, clock, doll, drum', sea: 'octopus, fish, dolphin, whale, turtle, crab, shark, shell, seal', night: 'owl, moon, star, bat, fox, hedgehog, mouse, wolf', desert: 'camel, cactus, snake, sun, eagle, rock, spider, ant', space: 'rocket, planet, astronaut, moon, star, robot, earth, telescope' };
-  const DULL = new Set('Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December left right straight near far always usually never half late time today tomorrow week month size cheap expensive from name live this that sick headache scared angry sad cry gray empty dirty dangerous dark sour'.split(' '));
+  const DULL = new Set('Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December left right straight near far always usually never half late time today tomorrow week month size cheap expensive from name live this that sick headache scared angry sad cry gray empty dirty dangerous dark sour bad same different broken thirsty good twenty eighty fever toothache stomachache yesterday year hour minute question answer test'.split(' '));
   const TODDLER_WORDS = new Set(TODDLER.flatMap(u => (u.words || []).map(w => (Array.isArray(w) ? w[0] : w))));
   const lands = new Map();
   function landsOf(p) {
     if (!lands.has(p)) lands.set(p, p.modules.map((m, k) => {
       const [name, view] = PLACES[p.id][k];
-      const here = { id: m.id, m, p, name, view, n: k + 1, friends: [] };
+      // Bạn của bài học thêm đứng sau cùng, chưa học thì chưa có mặt: vùng đất bé đã thắp sáng vẫn sáng đủ.
+      const all = [];
+      const here = { id: m.id, m, p, name, view, n: k + 1, get friends() { return all.filter(f => !Course.isExtra(f.it)); } };
       const used = new Set();
-      const add = (it, list, most) => list.filter(w => !used.has(w.img)).slice(0, most).forEach(w => { used.add(w.img); here.friends.push({ ...w, it, land: here }); });
+      const add = (it, list, most) => list.filter(w => !used.has(w.img)).slice(0, most).forEach(w => { used.add(w.img); all.push({ ...w, it, land: here }); });
       const locals = LOCALS[view].split(', ').map(w => ({ img: w, say: w }));
-      m.items.forEach(it => {
-        const words = Course.vocab(it).map(w => (it.u === 'abc' ? App.LETTERS.find(l => l.letter === w)?.en : w)).filter(w => w && !DULL.has(w) && (byEn.get(w)?.topic || TODDLER_WORDS.has(w))).map(w => ({ img: w, say: w, word: w }));
-        const most = m.items.length > 7 ? 1 : 2;
-        const had = here.friends.length;
+      const most = m.items.filter(it => !it.plus).length > 7 ? 1 : 2;
+      const drawn = it => Course.vocab(it).map(w => (it.u === 'abc' ? App.LETTERS.find(l => l.letter === w)?.en : w)).filter(w => w && !DULL.has(w) && (byEn.get(w)?.topic || TODDLER_WORDS.has(w))).map(w => ({ img: w, say: w, word: w }));
+      m.items.filter(it => !it.plus).forEach(it => {
+        const words = drawn(it);
+        const had = all.length;
         if (!it.test) add(it, words, most);
-        if (here.friends.length === had) add(it, locals, 1);
-        if (here.friends.length === had && words.length) add(it, words, 1);
+        if (all.length === had) add(it, locals, 1);
+        if (all.length === had && words.length) add(it, words, 1);
       });
+      m.items.filter(it => it.plus).forEach(it => { if (all.length < SPOTS.length) add(it, drawn(it), 1); });
       return here;
     }));
     return lands.get(p);
@@ -107,8 +111,8 @@ const World = (() => {
   function awake(f) {
     const { it } = f;
     if (Course.isDone(it) || (f.word && App.saved.words[f.word])) return true;
-    if (!it.u) return false;
-    const same = it.p.items.filter(x => x.u === it.u);
+    if (!it.u || it.plus) return false;
+    const same = it.p.items.filter(x => x.u === it.u && !x.plus);
     return TODDLER.find(u => u.id === it.u).acts.filter(a => App.saved.tiny.done[`${it.u}.${a}`]).length > same.indexOf(it);
   }
   const lit = l => l.friends.filter(awake).length;
@@ -146,7 +150,7 @@ const World = (() => {
     if (!p) { location.hash = 'ban-do'; return; }
     const l = landsOf(p).find(x => x.id === id);
     const own = Course.program();
-    const it = l.m.items.find(x => !Course.isDone(x));
+    const it = Course.counted(l.m.items).find(x => !Course.isDone(x));
     const canGo = it && own === p && Course.isOpen(it);
     const step = canGo && it.need.find(i => !Course.doneDay(it.id, i));
     const over = own === p && dayOver();

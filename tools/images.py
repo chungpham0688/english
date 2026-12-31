@@ -56,6 +56,21 @@ win 🏆@20,0,200 🎉@130,130,120|dream 😴@0,60,190 💭@120,0,136|call 📞|
 dirty 👢@0,0,190 🪰@130,130,116|empty 🪹|full 🪺|loud 🔊|quiet 🤫|dark 🌑|bright 🔆|heavy 🏋️‍♂️|strong 💪@0,0,200 🦍@120,110,140|sweet 🍬@0,0,160 😋@90,90,166|sour 🍋@0,0,160 😖@90,90,166|wet 👕@0,0,190 💦@120,110,140|beautiful 💐|cute 🐶@20,30,216 💕@0,0,110|dangerous ⚠️
 ribbon 🎀|top hat 🎩|graduation cap 🎓|sunglasses 🕶️|helmet ⛑️|plant 🪴|lantern 🏮|fountain ⛲|carousel 🎠|Ferris wheel 🎡|unicorn 🦄|pumpkin 🎃|Christmas tree 🎄|medal 🎖️
 @cup 🏆|@medal 🏅|@gift 🎁|@party 🎉|@brain 🧠|@books 📚|@film 🎬|@fire 🔥|@search 🔍|@target 🎯|@bulb 💡|@note 🎵|@abc 🔤|@paw 🐾|@family 👨‍👩‍👧‍👦|@home 🏡|@game 🎮|@chat 💬|@star ⭐|@heart ❤️|@crown 👑|@ear 👂|@clock ⏰
+man 🧔|woman 👩‍🦰|parents 👨@0,40,160 👩@100,44,156|uncle 👨‍🦰|aunt 👩‍🦱|cousin 🧒|nurse 👩‍⚕️|dentist 🧑‍⚕️@0,0,220 🦷@136,130,120|driver 🧑‍✈️@0,0,190 🚌@106,112,144|vet 🧑‍⚕️@0,0,220 🐕@116,120,136
+fever 🤒|toothache 😣@0,0,210 🦷@136,130,120|stomachache 🤢|healthy 💪@80,0,176 🥦@0,110,146
+stop 🛑@0,0,256 ✋@58,56,140|point 👉|fly 🕊️|love 🥰|smile 😊|share 🧒@0,0,150 🧒@106,0,150 🍪@70,130,116|give 🤲@20,96,160 🎁@58,0,130|ask 🙋@0,40,200 ❓@146,0,110|answer 🙋@0,40,200 💡@146,0,110|learn 🧒@40,0,176 📖@50,120,150|count 🔢|wait 🧍@0,30,210 ⏳@136,110,120|feed 🐈@80,90,166 🥣@0,120,120|fix 🔧@0,70,186 🚲@100,0,156|build 🏠@70,0,186 🔨@0,110,146
+see 👀@0,0,170 🌳@110,110,146|hear 👂@0,0,190 🔔@130,120,126|smell 👃@0,0,176 🌸@120,120,136|taste 👅@0,0,176 🍰@116,116,140|touch 👆@0,60,196 🐱@130,0,126
+comb 🪮|shampoo 🧴|pan 🥘|handbag 👜
+lunch 🍱|dinner 🍽️|fruit 🍎@0,70,150 🍌@110,60,146 🍇@60,0,120|tea 🍵@0,80,170 🫖@100,0,156|ice 🧊|jam 🫙@40,0,216 🍓@0,140,116|cereal 🥣@0,40,210 🥛@150,0,106|beans 🫘|pumpkin 🎃
+puppy 🐕|kitten 🐈|hen 🐔|goose 🪿|donkey 🫏|nest 🪺|lizard 🦎|worm 🪱|mosquito 🦟|jellyfish 🪼
+clothes 👕@0,0,150 👖@106,20,150 👗@50,116,140|sunglasses 🕶️|helmet ⛑️|necklace 📿|slippers 🩴@0,0,190 🩴@76,50,190
+classroom 🏫@0,0,190 🧑‍🏫@106,106,150|music 🎵|art 🎨|math 🧮|science 🧪|English 🔤|homework 📝@80,60,176 🏠@0,0,136|test 📝@0,40,200 💯@136,0,120|question ❓|story 📖@0,60,190 🐉@120,0,136
+morning 🌄|afternoon ☀️@0,0,190 🕒@130,126,126|evening 🌇|night 🌃|hour 🕐|minute ⏱️|yesterday 📅@60,40,180 ⬅️@0,120,116|year 🗓️@0,50,190 🎆@136,0,120
+birthday 🎂|party 🎉|card 💌|New Year 🥳@0,60,180 🎆@130,0,126|lucky money 🧧|fireworks 🎆|lantern 🏮|mooncake 🥮|Christmas tree 🎄|Santa 🎅
+supermarket 🏪@0,0,190 🛒@110,106,146|market ⛱️@20,0,200 🥬@120,130,126 🐟@0,146,110|bakery 🏪@0,0,190 🥐@120,120,136|pharmacy 🏪@0,0,190 💊@120,120,136|museum 🏛️|circus 🎪|apartment 🏬|subway 🚇
+Ferris wheel 🎡|roller coaster 🎢|movie 🎬|song 🎶|microphone 🎤
+good 😇|bad 👎|young 👶@0,60,180 🍼@150,0,106|kind 🧒@0,0,176 ❤️@120,110,136|funny 🤣|smart 🤓|careful ⚠️|thirsty 😛@0,30,196 💧@150,0,106|soft 🧸@60,0,196 ☁️@0,120,136|broken 🏺@0,0,200 💔@130,130,126|same 🍎@0,60,140 🍎@116,60,140|different 🍎@0,60,140 🍌@116,60,140
+first 🥇|second 🥈|third 🥉|Vietnam 🇻🇳|America 🇺🇸|Australia 🇦🇺|Japan 🇯🇵|Korea 🇰🇷
 '''
 
 

@@ -157,12 +157,13 @@ const Play = (() => {
   }
   const clueOf = w => CLUES[w.en] || RIDDLES[w.en];
   // Mỗi câu: ba hình cùng chủ đề và một hình (w) từ nhóm khác hẳn.
+  const ODD_TOPICS = TOPICS.filter(t => KINDS.some(kind => kind.includes(t.id)) && !['viec-lam', 'mieu-ta'].includes(t.id));
   function oddOnes(topicId, n) {
     const clear = id => TOPIC_WORDS.get(id).filter(w => !MIXED.includes(w.en));
     const used = new Set();
     return Array.from({ length: n }, () => {
-      const id = topicId || shuffle(TOPICS.filter(t => !['viec-lam', 'mieu-ta'].includes(t.id)))[0].id;
-      const far = KINDS.filter(kind => !kind.includes(id)).map(kind => shuffle(kind.filter(k => !['moi-ngay', 'viec-lam', 'mieu-ta'].includes(k)))[0]);
+      const id = topicId || shuffle(ODD_TOPICS)[0].id;
+      const far = KINDS.filter(kind => !kind.includes(id)).map(kind => shuffle(kind.filter(k => !['moi-ngay', 'viec-lam', 'mieu-ta', 'cu-dong'].includes(k)))[0]);
       const w = shuffle(clear(shuffle(far)[0]).filter(o => !used.has(o)))[0];
       used.add(w);
       return { type: 'odd', w, from: clear(id) };
@@ -566,7 +567,7 @@ const Play = (() => {
     { id: 'chu-thieu', title: 'Chữ nào bị thiếu?', en: 'Fill in the Missing Letter', img: 'pencil', hue: 45, about: 'Chọn chữ đúng cho ô trống' },
     { id: 'do-vui', title: 'Đố vui', en: 'Multiple Choice Quiz', img: 'ui-bulb', hue: 50, about: 'Trả lời 10 câu hỏi nhanh' },
     { id: 'cau-do', only: ['', ...TOPICS.filter(t => TOPIC_WORDS.get(t.id).filter(w => CLUES[w.en] || RIDDLES[w.en]).length >= 5).map(t => t.id)], title: 'Câu đố bí ẩn', en: 'Riddles', img: 'ui-gift', hue: 285, about: 'Nghe câu đố, chọn hình' },
-    { id: 'khac-nhom', only: ['', ...TOPICS.filter(t => !['viec-lam', 'mieu-ta'].includes(t.id)).map(t => t.id)], title: 'Tìm hình khác nhóm', en: 'Odd One Out', img: 'ui-target', hue: 340, about: 'Ba hình cùng nhóm, một hình lạc' },
+    { id: 'khac-nhom', only: ['', ...ODD_TOPICS.map(t => t.id)], title: 'Tìm hình khác nhóm', en: 'Odd One Out', img: 'ui-target', hue: 340, about: 'Ba hình cùng nhóm, một hình lạc' },
     { id: 'nghe-cau', title: 'Nghe câu chọn hình', en: 'Listen to the Sentence', img: 'ui-note', hue: 190, about: 'Nghe cả câu rồi chọn hình' },
     { id: 'xep-cau', title: 'Xếp từ thành câu', en: 'Sentence Builder', img: 'write', hue: 150, about: 'Sắp các từ thành câu đúng' },
     { id: 'doan-thu', only: ['', 'dong-vat'], title: 'Đoán con vật', en: 'Guess the Animal', img: 'ui-paw', hue: 20, about: 'Nghe câu đố, nhìn bóng' },
