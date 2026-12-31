@@ -22,6 +22,9 @@
     else if (rest('choi-')) { Pages.gamePage(rest('choi-')); tab = 'tro-choi'; }
     else if (video) { Pages.videoPage(video); tab = 'video'; }
     else if (story) { Pages.storyPage(story); tab = 'truyen'; }
+    else if (hash === 'nha-ha-phuong') World.house();
+    else if (hash === 'ban-do' || rest('ban-do-')) World.map(rest('ban-do-'));
+    else if (rest('vung-')) World.land(rest('vung-'));
     else if (hash === 'be' || rest('be-')) Tiny.open(rest('be-') || '');
     else if (hash === 'tro-choi') Pages.gamesPage();
     else if (hash === 'video') Pages.videosPage();

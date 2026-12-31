@@ -170,7 +170,7 @@ const RIDDLES = {
   ball: ['Kick me and I go fast.', 'Đá tôi thì tôi lăn thật nhanh.'],
   kite: ['I fly in the wind. You hold my string.', 'Tôi bay trong gió. Bạn cầm dây của tôi.'],
   'teddy bear': ['I am soft. Hug me at night.', 'Tôi mềm mại. Hãy ôm tôi khi ngủ.'],
-  robot: ['I am a toy made of metal. Beep, beep!', 'Tôi là đồ chơi bằng kim loại. Bíp bíp!'],
+  robot: ['I am a toy made of metal. Beep, beep!', 'Tôi là đồ chơi bằng kim loại. Hà Phương bíp!'],
   drum: ['Hit me and I go boom, boom!', 'Gõ vào tôi thì tôi kêu bùm bùm!'],
   balloon: ['I am full of air. I can pop!', 'Tôi chứa đầy hơi. Tôi có thể nổ!'],
   piano: ['I have black and white keys.', 'Tôi có những phím đen và trắng.'],

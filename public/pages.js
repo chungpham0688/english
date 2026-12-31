@@ -44,7 +44,7 @@ const Pages = (() => {
     const fresh = !App.doneCount() && !saved.xp;
     const weakest = weakTopics()[0];
     const got = BADGES.filter(b => saved.badges[b.id]);
-    const [hello, line, act, link] = Plan.hero() || [fresh ? 'Chào bé, mình là Bíp!' : day.xp >= saved.goal ? 'Bé giỏi quá, đủ điểm hôm nay rồi!' : 'Bíp chờ bé mãi đấy!',
+    const [hello, line, act, link] = Plan.hero() || [fresh ? 'Chào bé, mình là Hà Phương!' : day.xp >= saved.goal ? `${World.child(true)} giỏi quá, đủ điểm hôm nay rồi!` : World.hello(),
       next ? `Bài tiếp theo: <b>${lessonName(next)}</b>` : 'Bé đã học hết các bài. Mình cùng ôn lại nhé!', fresh ? 'Bắt đầu học' : next ? 'Học tiếp' : 'Ôn tập', next ? `#bai-${next.key}` : '#on-tap'];
     show(`<section class="hero">${scene('street')}<div class="hero-in">
         <div class="bubble"><h1>${hello}</h1>
@@ -52,12 +52,13 @@ const Pages = (() => {
           <a class="btn big" href="${link}">${act}</a></div>${bip(day.xp >= saved.goal ? 'cheer' : 'happy')}</div></section>
       <div class="page">
       ${App.canSave ? '' : '<p class="warn">Trình duyệt đang chặn lưu dữ liệu nên tiến độ sẽ mất khi đóng trang. Ba mẹ thử tắt chế độ ẩn danh nhé.</p>'}
+      ${World.doors()}
       <section class="today" aria-label="Hôm nay">
         <a class="goal" href="#hoc">${pic('ui-clock')}<div>${(([t, s]) => `<b>${t}</b><span>${s}</span>`)(Plan.homeCard())}</div></a>
         <div class="goal">${pic('ui-target')}<div><b>Mục tiêu hôm nay</b>${meter(day.xp, saved.goal, `${day.xp} trên ${saved.goal} điểm`)}<span>${day.xp}/${saved.goal} điểm</span></div></div>
         <a class="goal" href="#on-tap">${pic('ui-brain')}<div><b>${n ? `Ôn ${n} từ` : 'Ôn tập'}</b><span>${n ? 'Đến lúc ôn lại rồi' : 'Hôm nay chưa có từ cần ôn'}</span></div></a>
         ${weakest ? `<a class="goal" href="${href(weakest)}">${pic(weakest.cover)}<div><b>Luyện thêm ${weakest.title}</b><span>Chủ đề này bé hay nhầm</span></div></a>`
-          : `<a class="goal" href="#truyen">${pic('ui-books')}<div><b>Đọc truyện cùng Bíp</b><span>Truyện tranh có giọng đọc</span></div></a>`}
+          : `<a class="goal" href="#truyen">${pic('ui-books')}<div><b>Đọc truyện cùng Hà Phương</b><span>Truyện tranh có giọng đọc</span></div></a>`}
         <a class="goal" href="#chon-tuoi">${pic('teddy bear')}<div>${saved.age ? `<b>Bé ${AGES.find(a => a[0] === saved.age)[1]}</b><span>Ba mẹ bấm để đổi tuổi</span>` : '<b>Bé mấy tuổi rồi?</b><span>Ba mẹ chọn tuổi để có lộ trình 3–4, 5–6 hoặc 7–8</span>'}</div></a>
       </section>
       <nav class="doors" aria-label="Khu vui học">${[['#tro-choi', 'ui-game', 'Trò chơi', 265], ['#video', 'ui-film', 'Video', 0], ['#truyen', 'read', 'Truyện tranh', 130], ['#tu-vung', 'ui-books', 'Từ vựng', 35]].map(([h, i, t, hue]) => `<a href="${h}" style="--h:${hue}">${pic(i)}<b>${t}</b></a>`).join('')}</nav>
@@ -96,11 +97,11 @@ const Pages = (() => {
     const exit = () => lessonPage(l);
     App.warmUnit(l.talk ? l.talk.id : u.id);
     show(`<div class="page narrow" style="--h:${u.hue}"><a class="back" href="${href(u)}">${u.title}</a>
-      ${head(lessonName(l), l.talk ? `<span lang="en">${l.talk.en}</span>` : `Hôm nay bé học ${l.letters ? `${l.letters.length} chữ cái` : `${l.words.length} từ`} cùng Bíp.`, lessonPic(l))}
+      ${head(lessonName(l), l.talk ? `<span lang="en">${l.talk.en}</span>` : `Hôm nay bé học ${l.letters ? `${l.letters.length} chữ cái` : `${l.words.length} từ`} cùng Hà Phương.`, lessonPic(l))}
       ${isDone(l) ? `<p>${starRow(stars(l))} Điểm cao nhất: ${l.key in App.saved.done ? App.saved.done[l.key] : 0}%</p>` : ''}
       <div class="row start"><button type="button" class="btn big" id="start">Bắt đầu</button><button type="button" class="btn line" id="direct">Luyện tập luôn</button></div>
       ${l.letters ? `<div class="related">${l.letters.map(x => `<button type="button" data-say="${x.letter}">${pic(x.en)}<span lang="en">${x.letter}${x.letter.toLowerCase()}</span></button>`).join('')}</div>` : wordGrid(l.words)}
-      ${l.talk ? `<h2>Hội thoại</h2><p><button type="button" class="btn" id="act">Đóng vai cùng Bíp</button></p><ul class="talk">${l.talk.talk.map(([who, en, vi], i) => `<li class="${who === l.talk.talk[0][0] ? '' : 'other'}">${Play.face(who)}<div><b>${who}</b><p>${speaker(en)}<span lang="en">${en}</span></p><p class="mute">${vi}</p></div></li>`).join('')}</ul>
+      ${l.talk ? `<h2>Hội thoại</h2><p><button type="button" class="btn" id="act">Đóng vai cùng Hà Phương</button></p><ul class="talk">${l.talk.talk.map(([who, en, vi], i) => `<li class="${who === l.talk.talk[0][0] ? '' : 'other'}">${Play.face(who)}<div><b>${who}</b><p>${speaker(en)}<span lang="en">${en}</span></p><p class="mute">${vi}</p></div></li>`).join('')}</ul>
         <div class="note"><h2>${l.talk.note.title}</h2><p>${l.talk.note.body}</p></div>` : ''}</div>`, lessonName(l));
     $('#start').addEventListener('click', () => Play.startLesson(l, exit));
     $('#direct').addEventListener('click', () => Play.startLesson(l, exit, true));
@@ -189,7 +190,7 @@ const Pages = (() => {
   const storyList = () => { const { age } = App.saved; return age === 7 ? [...STORIES].sort((a, b) => b.level - a.level) : [...STORIES].sort((a, b) => a.level - b.level); };
   const storyScene = page => scene(page[0], page[3].map(([img, x, y, w, flip]) => [pic(img, '', flip ? 'mirror' : ''), x, y, w]));
   function storiesPage() {
-    show(`<div class="page">${head('Truyện tranh', 'Nghe Bíp đọc, xem tranh rồi trả lời câu hỏi.', 'read')}
+    show(`<div class="page">${head('Truyện tranh', 'Nghe Hà Phương đọc, xem tranh rồi trả lời câu hỏi.', 'read')}
       <ul class="stories">${storyList().map(s => `<li><a href="#truyen-${s.id}" style="--h:${s.hue}">${storyScene(s.pages[0])}<b>${s.title}</b><span lang="en">${s.en}</span><small>${LEVELS[s.level]}, ${s.pages.length} trang</small>${App.saved.stories[s.id] ? starRow(App.saved.stories[s.id] >= 90 ? 3 : App.saved.stories[s.id] >= 70 ? 2 : 1) : ''}</a></li>`).join('')}</ul></div>`, 'Truyện tranh');
   }
   function storyPage(s, course = null) {
@@ -283,7 +284,7 @@ const Pages = (() => {
     const weak = App.weak().slice(0, 12);
     const list = (items, none) => (items.length ? `<ul class="rates">${items.map(({ u, p }) => `<li><a href="${href(u)}">${pic(u.cover)}${u.title}</a><span>đúng ${p}%</span></li>`).join('')}</ul>` : `<p class="mute">${none}</p>`);
     const done = LESSON_LIST.filter(isDone);
-    show(`<div class="page parent">${head('Góc phụ huynh', 'Tiến độ lưu trên trình duyệt này của máy này. App không hỏi tên hay thông tin cá nhân của bé.')}
+    show(`<div class="page parent">${head('Góc phụ huynh', 'Tiến độ lưu trên trình duyệt này của máy này. Tên ở nhà để Hà Phương gọi bé là tùy thích và cũng chỉ nằm ở đây, app không gửi đi đâu.')}
       <dl class="tiles-row">${[['Bài đã học', `${done.length}/${LESSON_LIST.length}`], ['Từ đã thuộc', `${App.knownCount()}/${WORDS.length}`], ['Học hôm nay', `${mins(App.dayLog().sec)} phút`], ['Chuỗi ngày học', `${App.streak()} ngày`]].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
       ${Plan.parentPanel()}
       <section class="panel"><h2>Thời gian học 7 ngày qua</h2>
@@ -299,17 +300,19 @@ const Pages = (() => {
         <div class="scroll"><table><thead><tr><th>Chủ đề</th><th>Trò đã thử</th><th>Tổng lượt chơi</th></tr></thead><tbody>${TODDLER.map(u => { const n = u.acts.map(a => Number(saved.tiny.done[`${u.id}.${a}`]) || 0); return `<tr><th>${u.title}</th><td>${n.filter(Boolean).length}/${n.length}</td><td>${n.reduce((a, b) => a + b, 0)}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}
       <form class="panel" id="settings"><h2>Cài đặt</h2>
         <fieldset><legend>Tuổi của bé</legend><div class="chips">${chips('age', [...AGES.map(([n, t, en]) => [String(n), `${t}, ${en}`]), ['0', 'Tất cả bài học']], String(saved.age))}</div><p class="mute">Trang chủ, bài gợi ý và trò chơi sẽ đổi theo tuổi. Tiến độ đã có vẫn giữ nguyên.</p></fieldset>
+        <label for="called">Hà Phương gọi bé là</label><input class="field" id="called" name="called" maxlength="20" autocomplete="off" placeholder="Tên ở nhà, không bắt buộc" value="${esc(World.data().name)}">
         <fieldset><legend>Mục tiêu mỗi ngày</legend><div class="chips">${chips('goal', [['15', '15 điểm, nhẹ nhàng'], ['30', '30 điểm, vừa sức'], ['50', '50 điểm, chăm chỉ'], ['80', '80 điểm, siêu tốc']], String(saved.goal))}</div><p class="mute">Một bài học được khoảng 10 đến 20 điểm.</p></fieldset>
         <label class="check"><input type="checkbox" name="fx" ${saved.mute ? '' : 'checked'}> Tiếng hiệu ứng khi trả lời</label>
         <label class="check"><input type="checkbox" name="mic" ${saved.mic ? 'checked' : ''}> Thu giọng bé ở nút “Bé nhắc lại” để bé nghe lại. Bản thu chỉ nằm trong máy và bị xóa ngay sau khi phát.</label>
         <label class="check"><input type="checkbox" name="tube" ${saved.tinyVideo ? 'checked' : ''}> Cho xem bài hát trên YouTube trong góc 3–4 tuổi. YouTube có thể chèn quảng cáo mà app không tắt được, ba mẹ nên ngồi xem cùng bé.</label>
         <p role="status" id="told"></p></form>
-      <section class="panel"><h2>Nguồn hình, giọng đọc và video</h2><p>Phần lớn hình minh họa: Fluent Emoji của Microsoft, giấy phép MIT. Màu sắc, hình khối, số, phong cảnh và nhân vật Bíp là hình vẽ riêng. Giọng Anh và bài hát do máy tạo bằng Kokoro-82M (Apache 2.0) trên nhạc đồng dao đã hết bản quyền. Giọng Việt: Piper, dữ liệu VAIS-1000 (CC BY 4.0). Tiếng con vật: OpenGameArt và Freesound (CC0). Phông chữ Baloo 2 (SIL OFL). Video thuộc về từng kênh và phát qua YouTube; khi bấm xem, YouTube nhận được địa chỉ mạng của máy. <a href="licenses.txt">Xem đầy đủ giấy phép</a>.</p></section>
+      <section class="panel"><h2>Nguồn hình, giọng đọc và video</h2><p>Phần lớn hình minh họa: Fluent Emoji của Microsoft, giấy phép MIT. Màu sắc, hình khối, số, phong cảnh và nhân vật Hà Phương là hình vẽ riêng. Giọng Anh và bài hát do máy tạo bằng Kokoro-82M (Apache 2.0) trên nhạc đồng dao đã hết bản quyền. Giọng Việt: Piper, dữ liệu VAIS-1000 (CC BY 4.0). Tiếng con vật: OpenGameArt và Freesound (CC0). Phông chữ Baloo 2 (SIL OFL). Video thuộc về từng kênh và phát qua YouTube; khi bấm xem, YouTube nhận được địa chỉ mạng của máy. <a href="licenses.txt">Xem đầy đủ giấy phép</a>.</p></section>
       <button type="button" class="btn line danger" id="wipe">Xóa toàn bộ tiến độ</button></div>`, 'Góc phụ huynh');
     if (!saved.age) $('#settings').scrollIntoView(); // ba mẹ tới đây để chọn tuổi
     $('#settings').addEventListener('change', e => {
       const f = e.currentTarget.elements;
       saved.goal = Number(f.goal.value) || saved.goal;
+      World.data().name = f.called.value.trim().slice(0, 20);
       saved.mute = !f.fx.checked;
       saved.mic = f.mic.checked;
       saved.age = Number(f.age.value) || 0;

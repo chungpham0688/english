@@ -54,6 +54,7 @@ headphones 🎧|battery 🔋|candle 🕯️|flashlight 🔦|hammer 🔨|ladder �
 sponge 🧽|bucket 🪣|fan 🪭|needle 🪡|yarn 🧶|toothbrush 🪥@30,0,200 🦷@0,130,120|vase 🏺|think 🤔|look 👀|listen 👂@0,0,190 🎶@120,110,136|stand 🧍|throw 🤾|lift 🏋️|row 🚣|juggle 🤹|hug 🤗|kiss 😘|shout 📢
 win 🏆@20,0,200 🎉@130,130,120|dream 😴@0,60,190 💭@120,0,136|call 📞|open 📖@0,40,210 👐@120,120,130|cut ✂️@0,0,180 📄@100,100,156|wash 🧼@0,0,160 🤲@80,90,176|play 🛝@0,0,190 🧒@130,120,130|watch TV 📺@0,0,200 🧒@130,120,130|big 🐘@0,0,256|small 🐁@90,150,76|tall 🦒|short ✏️@80,100,96|long 🐍|fast 🐇@30,30,220 💨@0,150,90|slow 🐢@0,30,200 🐌@140,140,110|new 👟@0,60,196 ✨@130,0,126|old 🏚️|clean 🛏️@0,60,190 ✨@130,0,126
 dirty 👢@0,0,190 🪰@130,130,116|empty 🪹|full 🪺|loud 🔊|quiet 🤫|dark 🌑|bright 🔆|heavy 🏋️‍♂️|strong 💪@0,0,200 🦍@120,110,140|sweet 🍬@0,0,160 😋@90,90,166|sour 🍋@0,0,160 😖@90,90,166|wet 👕@0,0,190 💦@120,110,140|beautiful 💐|cute 🐶@20,30,216 💕@0,0,110|dangerous ⚠️
+ribbon 🎀|top hat 🎩|graduation cap 🎓|sunglasses 🕶️|helmet ⛑️|plant 🪴|lantern 🏮|fountain ⛲|carousel 🎠|Ferris wheel 🎡|unicorn 🦄|pumpkin 🎃|Christmas tree 🎄|medal 🎖️
 @cup 🏆|@medal 🏅|@gift 🎁|@party 🎉|@brain 🧠|@books 📚|@film 🎬|@fire 🔥|@search 🔍|@target 🎯|@bulb 💡|@note 🎵|@abc 🔤|@paw 🐾|@family 👨‍👩‍👧‍👦|@home 🏡|@game 🎮|@chat 💬|@star ⭐|@heart ❤️|@crown 👑|@ear 👂|@clock ⏰
 '''
 

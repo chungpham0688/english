@@ -45,6 +45,8 @@ for (const [id, g] of Object.entries(grammar)) packs['mau-cau-' + id] = [...g.sa
 for (const [id, t] of Object.entries(texts)) packs['doan-doc-' + id] = [...t.lines.map(l => l[0]), ...t.ask.flatMap(([q, , a, no]) => [q, whole(q, a), a, ...no])];
 packs['tieng-keu'] = Object.keys(says).map(a => 'keu:' + a);
 packs['loi-dan'] = [...Object.values(guide), ...units.map(u => u.title)].map(t => 'vi:' + t);
+// Tên quà và cảnh ở nhà của Hà Phương chưa có trong chủ đề nào.
+packs['nha'] = [...fs.readFileSync(process.argv[1] + '/world.js', 'utf8').match(/const NEW = \{(.*?)\};/)[1].matchAll(/(?:'([^']+)'|(\w+)): '/g)].map(m => m[1] || m[2]).concat(['room', 'meadow', 'night', 'space']);
 packs['cau-hoi'] = Object.values(asks).map(t => 'vi:' + t);
 console.log(JSON.stringify(packs));
 '''

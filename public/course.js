@@ -8,10 +8,10 @@ const Course = (() => {
 
   /* Dựng bài: mỗi bài là một chuỗi hoạt động { k: loại, arg, title, img, min, opt }. */
   const KINDS = {
-    review: ['Ôn từ cũ', 'ui-brain', 2], cards: ['Thẻ từ mới', 'ui-books', 3], say: ['Nói theo Bíp', 'speak', 2], guide: ['Luyện cùng Bíp', 'ui-bulb', 3], game: ['Trò chơi', 'ui-game', 3], work: ['Bài tập', 'pencil', 3],
-    video: ['Video', 'ui-film', 3], letters: ['Thẻ chữ cái', 'ui-abc', 4], lwork: ['Tìm chữ và âm', 'ui-ear', 4], lsay: ['Nói âm theo Bíp', 'speak', 3], phonics: ['Âm và chữ', 'ui-ear', 4], grammar: ['Mẫu câu', 'speak', 4], text: ['Đọc hiểu', 'read', 4], hear: ['Nghe hiểu', 'ui-ear', 4], talk: ['Hội thoại đóng vai', 'friend', 4],
+    review: ['Ôn từ cũ', 'ui-brain', 2], cards: ['Thẻ từ mới', 'ui-books', 3], say: ['Nói theo Hà Phương', 'speak', 2], guide: ['Luyện cùng Hà Phương', 'ui-bulb', 3], game: ['Trò chơi', 'ui-game', 3], work: ['Bài tập', 'pencil', 3],
+    video: ['Video', 'ui-film', 3], letters: ['Thẻ chữ cái', 'ui-abc', 4], lwork: ['Tìm chữ và âm', 'ui-ear', 4], lsay: ['Nói âm theo Hà Phương', 'speak', 3], phonics: ['Âm và chữ', 'ui-ear', 4], grammar: ['Mẫu câu', 'speak', 4], text: ['Đọc hiểu', 'read', 4], hear: ['Nghe hiểu', 'ui-ear', 4], talk: ['Hội thoại đóng vai', 'friend', 4],
     story: ['Truyện tranh', 'read', 4], frame: ['Viết theo mẫu', 'write', 5], blend: ['Ghép âm', 'ui-chat', 2], sounds: ['Đọc từ có âm vừa học', 'ui-abc', 4], line: ['Luyện câu', 'write', 4], test: ['Kiểm tra vui', 'ui-medal', 6],
-    song: ['Hát cùng Bíp', 'ui-note', 2], film: ['Xem phim ngắn', 'ui-film', 2], book: ['Khám phá tranh', 'ui-search', 2], find: ['Nghe và tìm', 'ui-ear', 2], same: ['Hình giống nhau', 'puzzle', 2], pop: ['Bong bóng', 'balloon', 2], count: ['Đếm vịt', 'duck', 2],
+    song: ['Hát cùng Hà Phương', 'ui-note', 2], film: ['Xem phim ngắn', 'ui-film', 2], book: ['Khám phá tranh', 'ui-search', 2], find: ['Nghe và tìm', 'ui-ear', 2], same: ['Hình giống nhau', 'puzzle', 2], pop: ['Bong bóng', 'balloon', 2], count: ['Đếm vịt', 'duck', 2],
   };
   const NAME_OF = {
     phonics: id => `Âm và chữ: ${PHONICS[id].title}`, grammar: id => `Mẫu câu: ${GRAMMAR[id].title}`, text: id => `Đọc: ${TEXTS[id].title}`, hear: id => `Nghe: ${TEXTS[id].title}`, story: id => `Truyện: ${STORIES.find(s => s.id === id).title}`,

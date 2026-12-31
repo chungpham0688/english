@@ -95,6 +95,8 @@ const App = (() => {
       age: [3, 5, 7].includes(s.age) ? s.age : 0, // 0: chưa chọn tuổi, hiện đủ mọi bài như trước
       tiny: isObj(s.tiny) ? { done: isObj(s.tiny.done) ? s.tiny.done : {}, stickers: Array.isArray(s.tiny.stickers) ? s.tiny.stickers : [] } : { done: {}, stickers: [] },
       tinyVideo: !!s.tinyVideo,
+      house: obj('house'), // nhà của Hà Phương: tên bé, đồ đang mặc, đồ trang trí (world.js)
+      total: Number(s.total) || Math.max(Number(s.streak) || 0, Object.values(obj('days')).filter(d => d?.xp > 0).length), // số ngày đã học, chỉ tăng
       course: obj('course'), // chương trình học, lịch học và kết quả đánh giá (course.js)
     };
   }
@@ -171,6 +173,7 @@ const App = (() => {
     if (saved.last !== today()) {
       saved.streak = streak() + 1;
       saved.last = today();
+      saved.total += 1;
     }
     saved.xp += xp;
     log('xp', xp);
@@ -192,7 +195,7 @@ const App = (() => {
 
   function paintStats() {
     const set = (id, text) => { document.getElementById(id).textContent = text; };
-    set('stat-streak', streak());
+    set('stat-days', saved.total);
     set('stat-xp', saved.xp);
     const n = due().length;
     set('due', n);
@@ -365,8 +368,14 @@ const App = (() => {
   const starRow = n => `<span class="stars" role="img" aria-label="${n} trên 3 sao">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
   const meter = (value, max, label) => `<span class="meter" role="img" aria-label="${esc(label)}"><i style="width:${max ? Math.min(100, value / max * 100) : 0}%"></i></span>`;
 
-  // Bíp, nhân vật dẫn đường: xe buýt hai tầng đỏ có mặt cười.
+  // Hà Phương, nhân vật dẫn đường: xe buýt hai tầng đỏ có mặt cười.
+  // Đồ Hà Phương mặc được: tên hình, chỗ mặc, vị trí trên khung vẽ (x, y, cỡ).
+  const WEAR = { cap: ['head', 72, -78, 156], hat: ['head', 66, -84, 168], crown: ['head', 76, -88, 148], helmet: ['head', 72, -82, 156], 'top hat': ['head', 70, -108, 160], 'graduation cap': ['head', 62, -92, 176],
+    sunglasses: ['face', 64, 106, 172], glasses: ['face', 64, 106, 172], ribbon: ['neck', 100, 212, 100], medal: ['neck', 104, 218, 92], bell: ['neck', 110, 224, 80],
+    balloon: ['hand', 216, -20, 130], flag: ['hand', 236, 34, 104], magic: ['hand', 222, 24, 116], sunflower: ['hand', 230, 24, 116], umbrella: ['hand', 212, -2, 132], trumpet: ['hand', 222, 40, 112], 'ice cream': ['hand', 232, 28, 104], guitar: ['hand', 206, 44, 136] };
   function bip(mood = 'happy', sign = 'HELLO') {
+    const worn = isObj(saved.house.wear) ? Object.entries(saved.house.wear).filter(([slot, name]) => Object.hasOwn(WEAR, name) && WEAR[name][0] === slot) : [];
+    const top = Math.min(0, ...worn.map(([, name]) => WEAR[name][2] + 14)); // đội mũ thì khung vẽ cao thêm
     const eyes = { happy: '<circle cx="-34" r="17"/><circle cx="34" r="17"/><circle cx="-28" cy="-6" r="6" fill="#fff"/><circle cx="40" cy="-6" r="6" fill="#fff"/>',
       cheer: '<path d="M-52 6q18-28 36 0M16 6q18-28 36 0" fill="none" stroke="#231a4a" stroke-width="9" stroke-linecap="round"/>',
       sleepy: '<path d="M-52-2q18 18 36 0M16-2q18 18 36 0" fill="none" stroke="#231a4a" stroke-width="8" stroke-linecap="round"/>',
@@ -375,7 +384,7 @@ const App = (() => {
       cheer: '<path d="M-28-4h56q-4 34-28 34T-28-4z" fill="#231a4a"/><path d="M-14 20q14-12 28 0-6 10-14 10t-14-10z" fill="#ff7d9c"/>',
       sleepy: '<circle cy="6" r="8" fill="#231a4a"/>',
       think: '<path d="M-12 6q14-10 26 0" fill="none" stroke="#231a4a" stroke-width="8" stroke-linecap="round"/>' }[mood];
-    return `<svg class="bip ${mood}" viewBox="0 0 300 330" role="img" aria-label="Bíp, bạn xe buýt">
+    return `<svg class="bip ${mood}" viewBox="0 ${top} 300 ${330 - top}" role="img" aria-label="Hà Phương, bạn xe buýt">
       <ellipse class="shadow" cx="150" cy="318" rx="118" ry="10" fill="#0b2a57" opacity=".18"/>
       <g class="body">
         <rect x="56" y="276" width="46" height="42" rx="14" fill="#231a4a"/><rect x="198" y="276" width="46" height="42" rx="14" fill="#231a4a"/>
@@ -390,6 +399,7 @@ const App = (() => {
         <g transform="translate(150 194)"><g fill="#231a4a" class="eyes">${eyes}</g></g><g transform="translate(150 ${mood === 'cheer' ? 212 : 216})">${mouth}</g>
         <circle cx="72" cy="219" r="11" fill="#ff7d9c" opacity=".6"/><circle cx="228" cy="219" r="11" fill="#ff7d9c" opacity=".6"/>
         <circle cx="70" cy="264" r="14" fill="#ffe89a"/><circle cx="230" cy="264" r="14" fill="#ffe89a"/><rect x="104" y="256" width="92" height="18" rx="9" fill="#a50a1b"/>
+        ${worn.map(([, name]) => { const [, x, y, w] = WEAR[name]; return `<image href="${src(name)}" x="${x}" y="${y}" width="${w}" height="${w}"/>`; }).join('')}
       </g></svg>`;
   }
 
@@ -403,6 +413,12 @@ const App = (() => {
     night: `<path fill="#27307f" d="M0 0h800v450H0z"/><g fill="#ffe89a">${[[70, 60], [160, 130], [270, 50], [380, 110], [470, 40], [720, 190], [600, 230], [120, 220]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>${hills('#36469f', '#46589f')}`,
     room: `<path fill="#ffe4c4" d="M0 0h800v330H0z"/><path d="M0 330h800v120H0z" fill="#e3a368"/><path d="M0 322h800v14H0z" fill="#fff"/><rect x="560" y="60" width="150" height="150" rx="12" fill="#fff"/><rect x="574" y="74" width="122" height="122" fill="#8fdcff"/><path d="M574 160q40-30 122 0v36H574z" fill="#8fdc6c"/><path d="M635 74v122M574 135h122" stroke="#fff" stroke-width="10"/><rect x="90" y="70" width="120" height="90" rx="8" fill="#ff9f43"/><rect x="102" y="82" width="96" height="66" fill="#fff"/><path d="M102 148l36-40 26 24 14-12 20 28z" fill="#5fc352"/><ellipse cx="400" cy="400" rx="250" ry="34" fill="#ff7f8f"/><ellipse cx="400" cy="400" rx="190" ry="24" fill="#ffb3bc"/>`,
     street: `<path fill="#a5e4ff" d="M0 0h800v450H0z"/>${puff(420, 70, .9)}<path d="M40 340V150h130v190z" fill="#ffb347"/><path d="M190 340V90h120v250z" fill="#7c6cf0"/><path d="M330 340V180h140v160z" fill="#ff7f8f"/><path d="M490 340V120h120v220z" fill="#36c2a8"/><path d="M630 340V170h130v170z" fill="#ffd23f"/><g fill="#fff" opacity=".85">${[60, 115, 212, 262, 350, 410, 512, 562, 652, 708].map(x => `<rect x="${x}" y="200" width="34" height="38" rx="5"/><rect x="${x}" y="262" width="34" height="38" rx="5"/>`).join('')}</g><path d="M0 334h800v116H0z" fill="#59617f"/><path d="M0 334h800v16H0z" fill="#c9cfe3"/><path d="M20 402h760" stroke="#fff" stroke-width="9" stroke-dasharray="60 40"/>`,
+    forest: `<path fill="#bdeeff" d="M0 0h800v450H0z"/>${puff(600, 70, .8)}<path d="M0 250q200-70 400-30t400-20v250H0z" fill="#6cc06a"/>${[[60, 270, 1], [170, 240, .8], [300, 255, .9], [470, 235, .8], [600, 260, 1], [740, 245, .9]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-9" y="20" width="18" height="50" fill="#9a6238"/><path d="M0-150l62 90H-62z" fill="#3fa35b"/><path d="M0-100l72 100H-72z" fill="#35934f"/><path d="M0-50l82 90H-82z" fill="#2b8145"/></g>`).join('')}<path d="M0 330q220-50 430-12t370-16v148H0z" fill="#8ad76a"/>`,
+    snow: `<path fill="#a9dcff" d="M0 0h800v450H0z"/><path d="M90 300L240 90l150 210zM380 300L560 60l190 240z" fill="#7fa8d6"/><path d="M240 90l46 64-46-14-44 12zM560 60l58 74-58-18-52 16z" fill="#fff"/><path d="M0 280q190-60 400-20t400-20v210H0z" fill="#e8f6ff"/><path d="M0 350q220-50 430-10t370-20v130H0z" fill="#fff"/><g fill="#fff">${[[60, 60], [160, 150], [330, 50], [450, 170], [690, 60], [760, 190], [40, 230]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7"/>`).join('')}</g>`,
+    sea: `<path fill="#2aa7e0" d="M0 0h800v450H0z"/><path fill="#56c4ef" d="M0 0h800v110q-60 30-130 0t-140 10-140-10-130 10-130-10T0 100z"/><path d="M0 370q180-40 400-10t400-10v100H0z" fill="#ffe2a0"/><g fill="none" stroke-width="16" stroke-linecap="round"><path d="M70 390q-30-50 0-100t0-90M110 394q24-46 0-90" stroke="#28b487"/><path d="M730 386q30-50 0-100t0-80" stroke="#28b487"/><path d="M640 390v-70m0 30l-34-34m34 20l30-34" stroke="#ff7d9c"/></g><g fill="#fff" opacity=".6"><circle cx="200" cy="180" r="10"/><circle cx="222" cy="140" r="6"/><circle cx="560" cy="200" r="9"/><circle cx="544" cy="160" r="5"/></g>`,
+    castle: `<path fill="#c9b8ff" d="M0 0h800v450H0z"/>${puff(90, 80, .9)}${puff(610, 100, .9)}<path d="M0 290q160-80 330-20t470-30v210H0z" fill="#8fdc6c"/><g transform="translate(400 300)"><path d="M-130 20v-130h260V20z" fill="#ffd3e4"/><path d="M-170 20v-190h70V20zM100 20v-190h70V20zM-36 20v-220h72V20z" fill="#ffb3d1"/><path d="M-182-170l47-72 47 72zM88-170l47-72 47 72zM-50-200L0-286l50 86z" fill="#7c6cf0"/><path d="M-26 20v-44a26 26 0 0 1 52 0v44z" fill="#8a4b6d"/><g fill="#fff"><circle cx="-135" cy="-110" r="12"/><circle cx="135" cy="-110" r="12"/><circle cy="-140" r="14"/></g></g><path d="M0 350q220-60 430-10t370-20v130H0z" fill="#6cc95a"/>`,
+    desert: `<path fill="#ffdf9e" d="M0 0h800v450H0z"/><circle cx="640" cy="90" r="50" fill="#fff3b0"/><path d="M130 290l120-150 120 150z" fill="#e9a95c"/><path d="M250 140l120 150h-70z" fill="#d08f45"/><path d="M0 280q200-60 410-10t390-30v210H0z" fill="#f7bf6a"/><path d="M0 350q220-50 430-10t370-20v130H0z" fill="#f0ab4c"/><g fill="none" stroke="#3fa35b" stroke-width="22" stroke-linecap="round"><path d="M560 300V190M560 260h-34v-30M560 240h34v-34"/></g>`,
+    space: `<path fill="#241a5e" d="M0 0h800v450H0z"/><g fill="#fff">${[[50, 60], [150, 160], [250, 70], [330, 200], [430, 60], [520, 170], [740, 70], [690, 230], [90, 260], [600, 40]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${3 + i % 3}"/>`).join('')}</g><circle cx="640" cy="130" r="52" fill="#ff9f6b"/><path d="M560 160q90 20 170-66" fill="none" stroke="#ffe08a" stroke-width="12" stroke-linecap="round"/><circle cx="130" cy="110" r="30" fill="#6fd3ff"/><path d="M0 350q200-60 400-30t400-10v140H0z" fill="#b8a9e8"/><g fill="#9c8bd6"><ellipse cx="150" cy="400" rx="50" ry="13"/><ellipse cx="420" cy="380" rx="36" ry="10"/><ellipse cx="660" cy="410" rx="56" ry="14"/></g>`,
     sky: `<path fill="#7ccbff" d="M0 0h800v450H0z"/>${puff(90, 110, 1.2)}${puff(560, 90, 1)}${puff(330, 200, .8)}<path d="M0 390q60-50 130-20t130-10 150 10 140-10 130 10 120-10v100H0z" fill="#fff"/>`,
   };
   // items: [nội dung html, trái %, dưới %, rộng %]
@@ -427,7 +443,7 @@ const App = (() => {
     document.onkeydown = null;
     // Trong bài luyện và trò chơi mọi hình đều cần ngay, không tải chậm.
     main.innerHTML = html.includes('class="stage') ? html.replaceAll(' loading="lazy"', '') : html;
-    document.title = title ? `${title} | Chung Pham English` : 'Chung Pham English';
+    document.title = title ? `${title} | Hà Phương English` : 'Hà Phương English';
     scrollTo(0, 0);
   }
   // Tải trước các gói âm thanh sắp dùng để lần chạm đầu tiên có tiếng ngay.
@@ -446,6 +462,6 @@ const App = (() => {
     $, $$, main, esc, plain, shuffle, WORDS, byEn, TOPIC_WORDS, PICTURED, LETTERS, groupOf, UNITS, LESSON_LIST, LEVELS, SKILLS, BADGES,
     get saved() { return saved; }, get canSave() { return canSave; },
     save, reset, today, streak, met, knows, due, weak, isDone, stars, nextLesson, path, pathLessons, PATHS, level, dayLog, log, grade, track, doneCount, knownCount, reward, paintStats,
-    speak, speakVi, sing, pauseSong, tube, hush, warm, warmUnit, warmSong, sfx, src, pic, icon, speaker, starRow, meter, bip, scene, confetti, show, focusHead,
+    speak, speakVi, sing, pauseSong, tube, hush, warm, warmUnit, warmSong, sfx, src, pic, icon, speaker, starRow, meter, WEAR, bip, scene, confetti, show, focusHead,
   };
 })();

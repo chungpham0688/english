@@ -710,4 +710,99 @@ fieldset > .mute { margin-top: 10px; }
 .today-cover { display: flex; align-items: flex-end; justify-content: center; gap: 24px; }
 .today-cover .pic, .today-cover .bip { width: min(210px, 36vw, 32dvh); }
 .first { outline: 6px solid #fff; }
+
+/* Nhà của Hà Phương và bản đồ phiêu lưu */
+.worlds { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+.worlds a { position: relative; display: flex; align-items: flex-end; min-height: 200px; overflow: hidden; border-radius: 32px; color: var(--ink); text-decoration: none; box-shadow: 0 6px 0 rgb(35 26 74 / .16); }
+.worlds a > span { position: relative; margin: 0 12px 12px; padding: 8px 18px; border-radius: 20px; background: #fff; line-height: 1.25; }
+.worlds b { display: block; font-size: 1.3rem; }
+.to-house { background: linear-gradient(#ffe4c4 72%, #e3a368 72%); }
+.to-house .bip { position: absolute; inset-inline-end: 22%; bottom: 14px; height: 172px; width: auto; }
+.to-house > span { max-width: 62%; }
+.to-house .peek { position: absolute; inset-inline-end: 14px; bottom: 14px; width: 74px; animation: beckon 1.6s ease-in-out infinite; }
+.to-map .scene, .to-map .land-art { position: absolute; inset: 0; border-radius: 0; aspect-ratio: auto; height: 100%; }
+
+.note { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 480px; padding: 10px 18px; border-radius: 22px; background: #fff2c2; color: var(--ink); text-align: start; text-decoration: none; line-height: 1.25; box-shadow: 0 5px 0 #f0d98a; }
+.note b { display: block; font-size: 1.12rem; }
+.note > .pic { width: 58px; flex: none; animation: beckon 1.6s ease-in-out infinite; }
+.woke { display: flex; flex: none; }
+.woke .pic { width: 46px; animation: hop .7s backwards; }
+.woke .pic + .pic { margin-inline-start: -8px; }
+.woke .pic:nth-child(2) { animation-delay: .25s; }
+.woke .pic:nth-child(3) { animation-delay: .5s; }
+.woke .pic:nth-child(4) { animation-delay: .75s; }
+.won-food { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.won-food .pic { width: 38px; }
+
+/* Vùng đất: càng nhiều bạn thức thì cảnh càng rực rỡ. */
+.land-art .scene > svg { filter: saturate(calc(.3 + .7 * var(--p))) brightness(calc(1.08 - .08 * var(--p))); }
+.friend { display: block; width: 100%; padding: 0; border: 0; background: none; }
+.friend .pic { filter: brightness(0); opacity: .2; }
+.friend.on .pic { filter: none; opacity: 1; transform-origin: 50% 100%; animation: sway 3.6s ease-in-out infinite; }
+.item:nth-child(3n) .friend.on .pic { animation: float 3.2s ease-in-out -1s infinite; }
+.item:nth-child(3n + 1) .friend.on .pic { animation-delay: -2s; }
+.friend.hop, .thing.hop, .me.hop { animation: hop .5s; }
+.map { position: relative; display: grid; gap: 58px; padding: 26px 4px 60px; border-radius: 36px; background: #8fdcf7; background-image: radial-gradient(#ffffff55 12%, transparent 13%), radial-gradient(#ffffff40 10%, transparent 11%); background-size: 90px 60px, 130px 84px; background-position: 0 0, 40px 30px; width: 100%; }
+.map li { position: relative; width: 64%; margin-inline: 4%; }
+.map li:nth-child(even) { justify-self: end; }
+.map li:not(:last-child)::after { content: ''; position: absolute; top: 62%; inset-inline-start: 100%; width: 40%; height: 72%; border: 0 dashed #fff; border-top-width: 8px; border-inline-end-width: 8px; border-start-end-radius: 60px; }
+.map li:nth-child(even)::after { inset-inline: auto 100%; border-inline-end-width: 0; border-inline-start-width: 8px; border-start-end-radius: 0; border-start-start-radius: 60px; }
+.map a { position: relative; z-index: 1; display: block; border-radius: 70px 90px 64px 84px; border: 9px solid #ffe2a0; background: #ffe2a0; color: var(--ink); text-decoration: none; box-shadow: 0 9px 0 #e2bd70; }
+.map .scene { border-radius: 60px 80px 54px 74px; }
+.sign { position: absolute; bottom: -38px; inset-inline: 0; width: fit-content; max-width: 96%; margin-inline: auto; padding: 4px 18px; border-radius: 18px; background: #fff; text-align: center; line-height: 1.2; box-shadow: 0 4px 0 rgb(35 26 74 / .18); }
+.sign b { display: block; }
+.sign small { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: .9rem; }
+.sign .pic { width: 20px; }
+.map .now a { outline: 7px solid var(--sun); outline-offset: 2px; }
+.map .now .bip { position: absolute; z-index: 2; inset-inline-start: 82%; bottom: -4px; width: 26%; pointer-events: none; }
+.map .now:nth-child(even) .bip { inset-inline: auto 82%; }
+.told, .says { min-height: 1.6em; font-size: 1.2rem; font-weight: 600; text-align: center; }
+.told:empty, .tiny .says { display: none; }
+.world .land-art { width: 100%; }
+.tiny.world .land-art:has(.land-big) { max-width: calc((100dvh - 260px) * 1.78); min-width: min(100%, 320px); }
+@media (max-width: 600px) {
+  .map { gap: 54px; }
+  .map li { width: 78%; margin-inline: 3%; }
+  .map li:not(:last-child)::after { width: 14%; }
+  .map .now .bip { width: 30%; inset-inline-start: 86%; }
+  .map .now:nth-child(even) .bip { inset-inline-end: 86%; }
+  .map a { border-radius: 48px 60px 44px 56px; border-width: 7px; }
+  .map .scene { border-radius: 40px 52px 36px 48px; }
+  .sign { padding: 3px 12px; font-size: .95rem; }
+  .land-big { aspect-ratio: 1; }
+  .land-big .item { min-width: 19%; }
+}
+
+.nest { width: 100%; user-select: none; -webkit-user-select: none; }
+.tiny .home { width: 100%; max-width: calc((100dvh - 330px) * 1.78); min-width: min(100%, 340px); }
+.thing, .me, .present { position: absolute; padding: 0; border: 0; background: none; }
+.thing { width: 15%; touch-action: none; cursor: grab; }
+.thing:active { cursor: grabbing; }
+.me { inset-inline: 0; bottom: 2%; z-index: 1; width: 24%; margin-inline: auto; }
+.world .bip, .hero .bip, .worlds .bip { overflow: visible; }
+.me .bip { width: 100%; height: auto; max-height: none; }
+.present { z-index: 2; top: 5%; inset-inline-end: 4%; width: max(16%, 72px); animation: beckon 1.6s ease-in-out infinite; }
+.present b { position: absolute; top: -4px; inset-inline-end: -4px; min-width: 32px; padding: 0 6px; border-radius: 99px; background: var(--red); color: #fff; line-height: 32px; }
+.fly { position: fixed; height: auto; z-index: 30; pointer-events: none; animation: feed .65s ease-in forwards; }
+@keyframes feed { 40% { transform: translate(calc(var(--x) * .4), calc(var(--y) * .4 - 60px)) scale(1.3); } to { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; } }
+.bye-box { display: flex; justify-content: center; }
+.bye-box:empty { display: none; }
+.world form.callme { display: flex; width: 100%; max-width: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 16px; border-radius: 24px; background: #fff; }
+.callme label { font-weight: 700; }
+.callme .field { flex: 1 1 180px; max-width: 260px; }
+.callme small { width: 100%; text-align: center; }
+.cupboard { display: grid; gap: 14px; width: 100%; padding: 14px; border-radius: 28px; background: #fff; }
+.cupboard:empty { display: none; }
+.shelf-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.shelf-tabs button { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border: 0; border-radius: 18px; background: var(--bg); font-weight: 700; font-size: .95rem; line-height: 1.2; }
+.shelf-tabs [aria-pressed='true'] { background: var(--sun); }
+.shelf-tabs .pic { width: 44px; }
+.tiny .shelf-tabs span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.shelf button { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 10px; border: 4px solid transparent; border-radius: 22px; background: #fff6e3; }
+.shelf [aria-pressed='true'] { border-color: var(--ok); background: var(--ok-bg); }
+.shelf i { position: absolute; top: -4px; inset-inline-end: -4px; min-width: 28px; padding: 0 6px; border-radius: 99px; background: var(--ink); color: #fff; font-size: .9rem; font-style: normal; font-weight: 700; line-height: 28px; }
+.shelf.none { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px; }
+.shelf.none .pic { width: 64px; filter: grayscale(.4); opacity: .6; }
+@media (max-width: 600px) { .nest { aspect-ratio: 1; } .thing { width: 20%; } .me { width: 36%; } }
 @media print { .top, .tabs, .plan-nav, .noprint, .skip { display: none !important; } body { background: #fff; padding: 0; } .page { padding: 0; } .panel, .tiles-row div { border: 1px solid #ccc; break-inside: avoid; } }

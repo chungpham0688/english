@@ -6,7 +6,7 @@ const Tiny = (() => {
   const wait = ms => new Promise(done => { setTimeout(done, ms); });
   const any = list => list[Math.floor(Math.random() * list.length)];
   const guide = key => speakVi(GUIDE[key]);
-  const ACTS = { book: ['ui-search', 'Khám phá'], film: ['ui-film', 'Xem phim'], find: ['ui-ear', 'Nghe và tìm'], same: ['puzzle', 'Hình giống nhau'], pop: ['balloon', 'Bong bóng'], count: ['duck', 'Đếm vịt'], say: ['speak', 'Nói theo Bíp'], song: ['ui-note', 'Hát'] };
+  const ACTS = { book: ['ui-search', 'Khám phá'], film: ['ui-film', 'Xem phim'], find: ['ui-ear', 'Nghe và tìm'], same: ['puzzle', 'Hình giống nhau'], pop: ['balloon', 'Bong bóng'], count: ['duck', 'Đếm vịt'], say: ['speak', 'Nói theo Hà Phương'], song: ['ui-note', 'Hát'] };
   const STICKERS = ['cat', 'dog', 'rabbit', 'lion', 'elephant', 'penguin', 'butterfly', 'giraffe', 'monkey', 'octopus', 'fox', 'zebra', 'rocket', 'train', 'boat', 'helicopter', 'fire truck', 'plane', 'ice cream', 'cake', 'strawberry', 'watermelon', 'pizza', 'cookie', 'rainbow', 'star', 'sun', 'moon', 'flower', 'snow', 'robot', 'teddy bear', 'kite', 'guitar', 'balloon', 'queen'];
 
   // Mỗi món: hình (face), tiếng Anh, câu ngắn, câu hỏi.
@@ -54,7 +54,7 @@ const Tiny = (() => {
     const { done } = App.saved.tiny;
     const next = TODDLER.find(u => !u.acts.some(a => done[`${u.id}.${a}`])) || TODDLER.find(u => !u.acts.every(a => done[`${u.id}.${a}`]));
     const tile = (h, img, label, hue, cls = '') => `<li><a class="tile-big ${cls}" href="${h}" data-title="${label}" style="--h:${hue}">${pic(img)}<b>${label}</b></a></li>`;
-    page(`<button type="button" class="hi" aria-label="Bíp chào bé">${bip('happy')}</button><ul class="tiny-home">${tile('#be-hoc', 'ui-target', GUIDE.today, 50, 'first')}${TODDLER.map(u => tile(`#be-${u.id}`, u.cover, u.title, u.hue, u === next ? 'now' : '')).join('')}${tile('#be-nhac', 'ui-note', GUIDE.songs, 235)}${App.saved.tinyVideo ? tile('#be-phim', 'ui-film', GUIDE.videos, 5) : ''}</ul>`, 'Bé 3–4 tuổi', { back: '' });
+    page(`<button type="button" class="hi" aria-label="Hà Phương chào bé">${bip('happy')}</button><ul class="tiny-home">${tile('#be-hoc', 'ui-target', GUIDE.today, 50, 'first')}${tile('#nha-ha-phuong', 'house', 'Nhà của Hà Phương', 20, World.waiting() ? 'now' : '')}${tile('#ban-do', 'map', 'Bản đồ', 160)}${TODDLER.map(u => tile(`#be-${u.id}`, u.cover, u.title, u.hue, u === next ? 'now' : '')).join('')}${tile('#be-nhac', 'ui-note', GUIDE.songs, 235)}${App.saved.tinyVideo ? tile('#be-phim', 'ui-film', GUIDE.videos, 5) : ''}</ul>`, 'Bé 3–4 tuổi', { back: '' });
     $('.hi').addEventListener('click', e => { bounce(e.currentTarget); speak('hello'); });
     if (!greeted) guide('home'); // chỉ chào một lần, để bé ra vào nhiều lần không phải nghe lại
     greeted = true;
@@ -83,8 +83,9 @@ const Tiny = (() => {
     const next = u && !course && (u.acts.find((a, i) => i > u.acts.indexOf(act) && !tiny.done[`${u.id}.${a}`]) || u.acts[(u.acts.indexOf(act) + 1) % u.acts.length]);
     const up = u ? u.back || `#be-${u.id}` : '#be-nhac';
     const go = course?.next();
+    const { gift } = World.gain();
     page(`<div class="won">${bip('cheer', 'YAY!')}<button type="button" class="sticker" data-say="${esc(fresh)}" aria-label="Hình dán ${esc(byEn.get(fresh)?.vi ?? fresh)}">${pic(fresh)}</button></div>
-      <div class="acts">${act ? '<button type="button" class="act" id="again" aria-label="Chơi lại">↻</button>' : ''}${go ? `<a class="act now" href="${go.href}" aria-label="Hoạt động tiếp theo">${go.img ? pic(go.img) : '▶'}</a>` : ''}${next ? `<a class="act now" href="${up}.${next}" aria-label="Trò tiếp theo">${pic(ACTS[actName(next)[0]][0])}</a>` : ''}<a class="act" href="${up}" aria-label="Chọn trò khác">${pic(u ? u.cover : 'ui-note')}</a></div>`, 'Bé giỏi quá', { back: up, hue: u?.hue ?? 235 });
+      <div class="acts">${act ? '<button type="button" class="act" id="again" aria-label="Chơi lại">↻</button>' : ''}${go ? `<a class="act now" href="${go.href}" aria-label="Hoạt động tiếp theo">${go.img ? pic(go.img) : '▶'}</a>` : ''}${gift && go?.href !== '#nha-ha-phuong' ? `<a class="act" href="#nha-ha-phuong" aria-label="Quà mới">${pic('ui-gift')}</a>` : ''}${next ? `<a class="act now" href="${up}.${next}" aria-label="Trò tiếp theo">${pic(ACTS[actName(next)[0]][0])}</a>` : ''}<a class="act" href="${up}" aria-label="Chọn trò khác">${pic(u ? u.cover : 'ui-note')}</a></div>`, 'Bé giỏi quá', { back: up, hue: u?.hue ?? 235 });
     $('#again')?.addEventListener('click', () => play(u, act));
     App.confetti();
     sfx.win();
@@ -323,12 +324,12 @@ const Tiny = (() => {
     round(1);
   }
 
-  /* Nói theo Bíp: không chấm, chỉ khen. */
+  /* Nói theo Hà Phương: không chấm, chỉ khen. */
   async function say(u, act) {
     const set = itemsOf(u).slice(0, 5);
     for (let i = 0; i < set.length; i++) {
       const it = set[i];
-      page(`<div class="talker">${bip('happy', 'HI!')}<button type="button" class="toy" aria-label="${esc(it.vi)}">${it.face}</button></div><div class="mic" aria-hidden="true"><i></i><i></i><i></i></div><div class="acts"><button type="button" class="act small" id="skip-say" aria-label="Từ tiếp theo">▶</button></div>`, `${u.title}: nói theo Bíp`, { back: u.back || `#be-${u.id}`, hue: u.hue });
+      page(`<div class="talker">${bip('happy', 'HI!')}<button type="button" class="toy" aria-label="${esc(it.vi)}">${it.face}</button></div><div class="mic" aria-hidden="true"><i></i><i></i><i></i></div><div class="acts"><button type="button" class="act small" id="skip-say" aria-label="Từ tiếp theo">▶</button></div>`, `${u.title}: nói theo Hà Phương`, { back: u.back || `#be-${u.id}`, hue: u.hue });
       const root = $('.talker');
       let skip = null;
       const skipped = new Promise(done => { skip = done; });

@@ -1,4 +1,4 @@
-# Chung Pham English
+# Hà Phương English
 
 App web dạy tiếng Anh cho bé 3 đến 8 tuổi: góc 3–4 tuổi chỉ nhìn, nghe và chạm (13 chủ đề, 6 bài hát), 29 chủ đề cho bé 5–8, 609 từ có hình và giọng đọc, bảng chữ cái, video, 8 truyện tranh, đóng vai hội thoại, 15 trò chơi, chương trình học theo tuổi có lịch học, bài đánh giá và báo cáo tuần, góc phụ huynh. HTML, CSS và JavaScript thuần, không cần build.
 
@@ -16,11 +16,13 @@ Nội dung (`public/`):
 - `img/<từ>.webp`: hình của từng từ, tên file là chữ tiếng Anh viết thường, dấu cách đổi thành `-`.
 - `audio/`, `audio.js`: giọng đọc thu sẵn, do `tools/audio.py` tạo ra. Câu chưa có đoạn thu thì trình duyệt tự đọc.
 
-Mã chạy: `core.js` (tiến độ, âm thanh, mảnh giao diện), `play.js` (bài luyện và trò chơi), `tiny.js` (góc 3–4 tuổi), `course.js` (dựng bài từ `curriculum.js`, xếp lịch, dời bài lỡ, lưu kết quả đánh giá), `pages.js` (các trang), `plan.js` (các trang của chương trình và lịch học), `app.js` (điều hướng).
+Mã chạy: `core.js` (tiến độ, âm thanh, mảnh giao diện), `play.js` (bài luyện và trò chơi), `tiny.js` (góc 3–4 tuổi), `course.js` (dựng bài từ `curriculum.js`, xếp lịch, dời bài lỡ, lưu kết quả đánh giá), `world.js` (nhà của Hà Phương và bản đồ), `pages.js` (các trang), `plan.js` (các trang của chương trình và lịch học), `app.js` (điều hướng).
 
 Chạy thử: `npx wrangler dev`. Đưa lên Cloudflare: `npx wrangler deploy` (mỗi lần đẩy lên `main` cũng tự deploy).
 
 Tiến độ học lưu trong `localStorage`, khóa `english-progress`. Không đổi `id` của bài và chủ đề, thứ tự từ trong chủ đề, hay chữ tiếng Anh của từ đã có, vì tiến độ gắn với chúng. Chương trình học lưu trong mục `course` theo mã bài như `B3.2` (chương trình B, học phần 3, bài 2) và số thứ tự hoạt động, nên không đổi thứ tự bài, học phần hay hoạt động đã có; bài mới thêm vào cuối học phần.
+
+Nhà của Hà Phương và bản đồ (`world.js`): số quà, đồ ăn và cảnh sống dậy đều tính từ bài đã học, không lưu riêng. Mục `house` chỉ lưu tên ở nhà của bé, số hộp đã mở, món đã ăn, đồ đang mặc và chỗ bày. Quà mới thêm vào cuối `GIFTS`, đừng đổi thứ tự.
 
 Thêm từ mới: thêm dòng vào cuối chủ đề trong `more.js` (thêm vào `topics.js` sẽ chia lại bài cũ), thêm hình vào `img/` (`tools/draw.js`, `tools/images.py`), rồi chạy lại `tools/audio.py`.
 

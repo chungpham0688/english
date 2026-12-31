@@ -128,7 +128,7 @@ const Plan = (() => {
     const t = Course.nextTask();
     return t ? { href: Course.hrefOf(t), text: t.step.title, img: t.step.img } : null;
   }
-  const HOME = { href: '#hoc', text: 'Xem buổi hôm nay' };
+  const HOME = { href: '#nha-ha-phuong', text: 'Về nhà Hà Phương' }; // hết việc hôm nay thì về chào Hà Phương
   function runPage(rest) {
     const cut = rest.lastIndexOf('.');
     const id = rest.slice(0, cut);
@@ -149,7 +149,7 @@ const Plan = (() => {
     now.done();
     reward(xp);
     const next = now.next();
-    show(`<div class="stage end">${bip('cheer', 'GOOD!')}<h1>${text}</h1><p>Bé được cộng ${xp} điểm.</p>${isDone(now.it) ? `<p><b>Xong cả bài “${now.it.title}” rồi!</b></p>` : ''}
+    show(`<div class="stage end">${bip('cheer', 'GOOD!')}<h1>${text}</h1><p>Bé được cộng ${xp} điểm.</p>${isDone(now.it) ? `<p><b>Xong cả bài “${now.it.title}” rồi!</b></p>` : ''}${World.note()}
       <div class="row foot"><a class="btn" href="${next.href}">${next.text}</a><button type="button" class="btn line" id="exit">Nghỉ một chút</button></div></div>`, now.step.title);
     $('#exit').addEventListener('click', () => { now.exit(); focusHead(); });
     App.confetti();
@@ -359,7 +359,7 @@ const Plan = (() => {
   }
   const fix = u => (u.mix ? { ...u, mix: u.mix.map(fix) } : u.letters ? u : { ...u, words: u.words.map(w => (Array.isArray(w) ? w : TODDLER.find(x => x.id === u.id).words.find(b => Array.isArray(b) && b[0] === w) || w)) });
   function tinyRun(u, act, done, next) {
-    Tiny.run({ ...fix(u), cover: 'ui-target', back: '#be-hoc', course: { done, next: () => next?.() || { href: '#be-hoc', img: '' } } }, act);
+    Tiny.run({ ...fix(u), cover: 'ui-target', back: '#be-hoc', course: { done, next: () => next?.() || { href: '#nha-ha-phuong', img: 'house' } } }, act);
   }
   const tinyItems = l => Tiny.itemsOf(fix(unitOf(l)));
   function runTiny(it, i) {
@@ -394,7 +394,7 @@ const Plan = (() => {
       tinyFinish(it, () => Course.saveTest(it, tally, { w: done.filter(r => !r.ok).map(r => r.it.id), ...(it.start ? { m: lost ? lost.m.n : 12 } : {}) }));
     });
   }
-  const tinyFinish = (it, done) => Tiny.finish({ id: 'on', cover: 'ui-target', back: '#be-hoc', hue: 45, course: { done, next: () => onward(it, 0) || { href: '#be-hoc', img: '' } } }, '');
+  const tinyFinish = (it, done) => Tiny.finish({ id: 'on', cover: 'ui-target', back: '#be-hoc', hue: 45, course: { done, next: () => onward(it, 0) || { href: '#nha-ha-phuong', img: 'house' } } }, '');
   function tinyToday() {
     if (Course.program()?.id !== 'A') { location.hash = 'be'; return; }
     const { tasks } = Course.todayTasks();
@@ -613,7 +613,7 @@ const Plan = (() => {
       let d = Math.max(plan.start, today());
       while (!plan.days.includes(Course.dow(d))) d++;
       const stamp = `${iso(d).replace(/-/g, '')}T${plan.time.replace(':', '')}00`;
-      const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chung Pham English//VI', 'BEGIN:VEVENT', `UID:chung-pham-english-${p.id}@english`, `DTSTAMP:${iso(today()).replace(/-/g, '')}T000000Z`, `DTSTART:${stamp}`, `DURATION:PT${plan.mins}M`, `RRULE:FREQ=WEEKLY;BYDAY=${Course.week(plan).map(n => ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][n]).join(',')}`, 'SUMMARY:Giờ học tiếng Anh', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Giờ học tiếng Anh', 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+      const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hà Phương English//VI', 'BEGIN:VEVENT', `UID:chung-pham-english-${p.id}@english`, `DTSTAMP:${iso(today()).replace(/-/g, '')}T000000Z`, `DTSTART:${stamp}`, `DURATION:PT${plan.mins}M`, `RRULE:FREQ=WEEKLY;BYDAY=${Course.week(plan).map(n => ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][n]).join(',')}`, 'SUMMARY:Giờ học tiếng Anh', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Giờ học tiếng Anh', 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
       a.download = 'lich-hoc-tieng-anh.ics';
@@ -690,14 +690,15 @@ const Plan = (() => {
   // Có lịch thì nút lớn ở trang chủ mở đúng buổi học trong lịch: [lời chào, dòng dưới, chữ trên nút, liên kết]
   function hero() {
     const { plan } = data();
-    if (!Course.program() || !plan || plan.pause || plan.start > today()) return null;
+    const p = Course.program();
+    if (!p || (plan ? plan.pause || plan.start > today() : !Course.begun(p))) return null;
     const { tasks, planned } = Course.todayTasks();
     const next = tasks.find(t => !t.done);
     if (!tasks.length) return null;
-    if (!next) return ['Bé học xong buổi hôm nay rồi!', 'Giờ mình chơi một chút nhé.', 'Chơi trò chơi', '#tro-choi'];
-    if (!planned) return ['Hôm nay là ngày nghỉ!', 'Bé chơi thoải mái, hoặc xem trước bài kế tiếp.', 'Xem bài kế tiếp', '#hoc'];
+    if (!next) return ['Bé học xong buổi hôm nay rồi!', 'Mình về nhà chào Hà Phương nhé.', 'Về nhà Hà Phương', '#nha-ha-phuong'];
+    if (plan && !planned) return ['Hôm nay là ngày nghỉ!', 'Bé chơi thoải mái, hoặc xem trước bài kế tiếp.', 'Xem bài kế tiếp', '#hoc'];
     const more = tasks.some(t => t.done);
-    return [more ? 'Mình học tiếp nào!' : 'Đến giờ học cùng Bíp rồi!', `${more ? 'Tiếp theo' : 'Bài hôm nay'}: <b>${more || !next.item ? next.step.title : next.item.title}</b>`, more ? 'Học tiếp' : 'Bắt đầu học', Course.hrefOf(next)];
+    return [more ? 'Mình học tiếp nào!' : World.hello(), `${more ? 'Tiếp theo' : 'Bài hôm nay'}: <b>${more || !next.item ? next.step.title : next.item.title}</b>`, more ? 'Học tiếp' : 'Bắt đầu học', Course.hrefOf(next)];
   }
   function parentPanel() {
     const p = Course.program();

@@ -7,5 +7,5 @@ const ASKS = {
   choose: 'Chọn câu trả lời đúng', gap: 'Chọn từ đúng cho chỗ trống', pattern: 'Từ này viết thế nào?', write: 'Nghe rồi viết lại câu',
   blend: 'Ghép các âm lại, rồi chọn hình đúng', reply: 'Chọn câu trả lời hợp nhất',
   animal: 'Đoán xem tôi là con gì?', riddle: 'Đoán xem tôi là gì?', odd: 'Hình nào khác nhóm?', story: 'Bé nhớ truyện không?',
-  match: 'Chạm vào hình, rồi chạm vào từ của hình đó', hide: 'Tìm giúp Bíp hình này nhé', memory: 'Lật hai thẻ để tìm một cặp hình và từ', race: 'Từ này có đúng với hình không?',
+  match: 'Chạm vào hình, rồi chạm vào từ của hình đó', hide: 'Tìm giúp Hà Phương hình này nhé', memory: 'Lật hai thẻ để tìm một cặp hình và từ', race: 'Từ này có đúng với hình không?',
 };

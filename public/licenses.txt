@@ -1,4 +1,4 @@
-Chung Pham English: giấy phép của các thành phần bên ngoài / third-party notices
+Hà Phương English: giấy phép của các thành phần bên ngoài / third-party notices
 
 1. Illustrations (img/): most are made from Fluent Emoji, https://github.com/microsoft/fluentui-emoji
 MIT License

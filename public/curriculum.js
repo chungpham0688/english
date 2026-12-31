@@ -15,7 +15,7 @@ const PROGRAMS = [
         { t: 'Chữ A đến E', u: 'abc', w: 'A, B, C, D, E', x: ['song:abc'] }, { t: 'Chữ F đến J', u: 'abc', w: 'F, G, H, I, J' }, { t: 'Chữ K đến O', u: 'abc', w: 'K, L, M, N, O', x: ['song:abc'] },
         { t: 'Chữ P đến T', u: 'abc', w: 'P, Q, R, S, T' }, { t: 'Chữ U đến Z', u: 'abc', w: 'U, V, W, X, Y, Z', x: ['song:abc'] }] },
       { title: 'Đếm từ 1 đến 5', en: 'Numbers 1–5', cover: 'three', goals: ['Đếm theo từ 1 đến 5', 'Chọn đúng số khi nghe'], lessons: [
-        { t: 'Một và hai', u: 'so', w: 'one, two' }, { t: 'Ba, bốn, năm', u: 'so', w: 'three, four, five' }, { t: 'Đếm vịt cùng Bíp', u: 'so', w: '', x: ['count'] }] },
+        { t: 'Một và hai', u: 'so', w: 'one, two' }, { t: 'Ba, bốn, năm', u: 'so', w: 'three, four, five' }, { t: 'Đếm vịt cùng Hà Phương', u: 'so', w: '', x: ['count'] }] },
       { title: 'Màu sắc', en: 'Basic Colors', cover: 'rainbow', goals: ['Chỉ đúng 8 màu khi nghe tên'], lessons: [
         { t: 'Đỏ và xanh dương', u: 'mau', w: 'red, blue' }, { t: 'Vàng và xanh lá', u: 'mau', w: 'yellow, green' }, { t: 'Cam và hồng', u: 'mau', w: 'orange, pink' }, { t: 'Đen và trắng', u: 'mau', w: 'black, white' }] },
       { title: 'Con vật và tiếng kêu', en: 'Animals & Animal Sounds', cover: 'cow', goals: ['Nhận ra 10 con vật', 'Đoán con vật qua tiếng kêu'], lessons: [

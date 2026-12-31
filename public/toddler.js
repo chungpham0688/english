@@ -41,8 +41,11 @@ const TODDLER_YAY = ['Good job!', 'Well done!', 'You did it!'];
 // Lời dẫn tiếng Việt, thu sẵn trong audio/loi-dan.mp3.
 const GUIDE = {
   home: 'Chào con! Hôm nay mình chơi gì nào?', book: 'Con chạm vào hình để nghe nhé!', film: 'Mình cùng xem phim nào!', find: 'Con nghe rồi chạm vào hình đúng nhé!',
-  same: 'Con tìm hình giống hình này nhé!', pop: 'Con chạm cho bong bóng nổ nhé!', count: 'Con chạm vào từng con vịt, mình cùng đếm nào!', say: 'Con nói theo Bíp nhé!',
+  same: 'Con tìm hình giống hình này nhé!', pop: 'Con chạm cho bong bóng nổ nhé!', count: 'Con chạm vào từng con vịt, mình cùng đếm nào!', say: 'Con nói theo Hà Phương nhé!',
   turn: 'Đến lượt con nào!', song: 'Mình cùng hát nào!', yay1: 'Con giỏi quá!', yay2: 'Hoan hô!', yay3: 'Tuyệt vời!', sticker: 'Con được một hình dán mới này!',
   stickers: 'Hình dán của con đây!', rest: 'Mình nghỉ mắt một chút rồi chơi tiếp nhé!', songs: 'Bài hát', videos: 'Phim hoạt hình',
+  // Nhà của Hà Phương và bản đồ: nói bằng "mình", không nhắc tên.
+  nest: 'Đây là nhà của mình! Con cho mình ăn nhé!', gift: 'Con có quà mới này! Con chạm vào hộp quà nhé!', full: 'Mình no rồi! Cảm ơn con!', back: 'Con về rồi! Mình vui quá!',
+  bye: 'Hôm nay con học xong rồi! Hẹn gặp lại con nhé!', atlas: 'Bản đồ phiêu lưu đây! Con muốn đến đâu nào?', land: 'Con chạm vào từng bạn để nghe nhé!', asleep: 'Bạn này đang ngủ. Con học bài để gọi bạn dậy nhé!',
   today: 'Bài hôm nay', done: 'Con học xong bài hôm nay rồi! Giỏi quá!',
 };

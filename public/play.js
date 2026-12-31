@@ -481,9 +481,10 @@ const Play = (() => {
     show(`<div class="stage end">${bip('cheer', n === 3 ? 'WOW!' : 'GOOD!')}
       <h1>${percent === 100 ? 'Hoàn hảo, bé đúng hết!' : n > 1 ? 'Bé làm tốt lắm!' : 'Xong rồi, cố thêm chút nhé!'}</h1>${starRow(n)}
       ${record === undefined ? '' : `<p class="score">${points} điểm${record ? ' <b>Kỷ lục mới!</b>' : ` <span class="mute">Kỷ lục: ${best}</span>`}</p>`}
-      <div class="facts"><div>${pic('ui-target')}<b>${right}/${total}</b><span>câu đúng</span></div><div>${pic('ui-star')}<b>+${xp}</b><span>điểm sao</span></div><div>${pic('ui-fire')}<b>${App.streak()}</b><span>ngày liền</span></div></div>
+      <div class="facts"><div>${pic('ui-target')}<b>${right}/${total}</b><span>câu đúng</span></div><div>${pic('ui-star')}<b>+${xp}</b><span>điểm sao</span></div><div>${pic('ui-fire')}<b>${App.saved.total}</b><span>ngày đã học</span></div></div>
       <p>${day.xp >= goal ? 'Bé đã đạt mục tiêu hôm nay!' : `Còn ${goal - day.xp} điểm nữa là đạt mục tiêu hôm nay.`}</p>${meter(day.xp, goal, `Mục tiêu hôm nay: ${day.xp} trên ${goal} điểm`)}
       ${fresh.map(b => `<div class="new-badge">${pic(b.img)}<p><b>Huy hiệu mới: ${b.title}</b><br>${b.about}</p></div>`).join('')}
+      ${World.note()}
       ${wrong.size ? `<h2>Từ cần xem lại</h2><div class="related">${[...wrong].map(w => `<button type="button" data-word="${esc(w.en)}">${pic(w.en)}<span lang="en">${w.en}</span></button>`).join('')}</div>` : ''}
       <div class="row foot">${next ? `<a class="btn" href="${next.href}">${next.text}</a>` : ''}${again ? `<button type="button" class="btn ${next ? 'line' : ''}" id="again">Chơi lại</button>` : ''}<button type="button" class="btn line" id="exit">Quay về</button></div></div>`, 'Kết quả');
     $('#again')?.addEventListener('click', again);
@@ -495,13 +496,13 @@ const Play = (() => {
 
   const face = who => pic(/^(Lan|Anna|Mai|Lucy|Hoa|Linh|Thu|Emma|Vy|Woman|Kate|Phương)$/.test(who) ? 'girl' : 'boy');
 
-  /* Đóng vai: Bíp nói câu của bạn, bé chọn câu đáp lại. Chọn chưa hợp thì thử lại, không trừ gì. */
+  /* Đóng vai: Hà Phương nói câu của bạn, bé chọn câu đáp lại. Chọn chưa hợp thì thử lại, không trừ gì. */
   async function actOut(talk, exit, after = null) {
     const [bip1] = talk.talk[0];
     const mine = talk.talk.filter(([who]) => who !== bip1);
     const others = LESSONS.filter(l => l !== talk).flatMap(l => l.talk.map(t => t[1])).filter(t => t.split(' ').length > 3);
     let first = 0;
-    show(`<div class="stage roleplay"><div class="bar"><button type="button" class="close" id="exit" aria-label="Thoát">✕</button><span class="mute">Bíp là ${bip1}, bé là ${mine[0][0]}</span></div>
+    show(`<div class="stage roleplay"><div class="bar"><button type="button" class="close" id="exit" aria-label="Thoát">✕</button><span class="mute">Hà Phương là ${bip1}, bé là ${mine[0][0]}</span></div>
       <h1>Đóng vai: ${talk.title}</h1><ul class="talk" aria-live="polite"></ul><div id="turn"></div></div>`, `Đóng vai: ${talk.title}`);
     $('#exit').addEventListener('click', () => { exit(); focusHead(); });
     focusHead();
@@ -527,7 +528,7 @@ const Play = (() => {
           b.disabled = true;
           b.classList.add('no');
           sfx.tap();
-          turn.querySelector('[role=status]').textContent = 'Câu này chưa hợp. Bé nghe lại câu của Bíp rồi thử câu khác nhé.';
+          turn.querySelector('[role=status]').textContent = 'Câu này chưa hợp. Bé nghe lại câu của Hà Phương rồi thử câu khác nhé.';
         }));
       });
       if (clean) first++;
