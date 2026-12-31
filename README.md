@@ -1,12 +1,21 @@
-# Chuyến xe tiếng Anh
+# Chung Pham English
 
-App web dạy tiếng Anh cơ bản cho bé và người mới học. HTML, CSS và JavaScript thuần, không cần build.
+App web dạy tiếng Anh cho bé 4 đến 8 tuổi: 18 chủ đề, 290 từ có hình và giọng đọc, bảng chữ cái, video, truyện tranh, 10 trò chơi, góc phụ huynh. HTML, CSS và JavaScript thuần, không cần build.
 
-- `public/lessons.js`: nội dung bài học. Muốn thêm bài thì thêm một phần tử vào `LESSONS`.
-- `public/topics.js`: thẻ hình theo chủ đề và bảng chữ cái.
-- `public/app.js`: điều hướng, thẻ hình, trò chơi, bài luyện tập, lịch ôn từ.
-- `wrangler.jsonc`: cấu hình Cloudflare Worker `english` (chỉ phục vụ file tĩnh).
+Nội dung (`public/`):
 
-Chạy thử: `npx wrangler dev`. Đưa lên Cloudflare: `npx wrangler deploy`.
+- `topics.js`: từ vựng theo chủ đề, bảng chữ cái, câu đố con vật. Mỗi chủ đề tự chia thành các bài khoảng 4 đến 5 từ.
+- `lessons.js`: 12 bài hội thoại.
+- `stories.js`, `videos.js`: truyện tranh và danh sách video YouTube.
+- `img/<từ>.webp`: hình của từng từ, tên file là chữ tiếng Anh viết thường, dấu cách đổi thành `-`.
+- `audio/`, `audio.js`: giọng đọc thu sẵn, do `tools/audio.py` tạo ra. Câu chưa có đoạn thu thì trình duyệt tự đọc.
 
-Tiến độ học lưu trong `localStorage` của trình duyệt. Không đổi `id` của bài hay chữ tiếng Anh của từ đã có, vì tiến độ gắn với chúng.
+Mã chạy: `core.js` (tiến độ, âm thanh, mảnh giao diện), `play.js` (bài luyện và trò chơi), `pages.js` (các trang), `app.js` (điều hướng).
+
+Chạy thử: `npx wrangler dev`. Đưa lên Cloudflare: `npx wrangler deploy` (mỗi lần đẩy lên `main` cũng tự deploy).
+
+Tiến độ học lưu trong `localStorage`, khóa `english-progress`. Không đổi `id` của bài và chủ đề, thứ tự từ trong chủ đề, hay chữ tiếng Anh của từ đã có, vì tiến độ gắn với chúng.
+
+Thêm từ mới: thêm dòng vào `topics.js`, thêm hình vào `img/` (`tools/draw.js`, `tools/images.py`), rồi chạy lại `tools/audio.py`.
+
+Nguồn: hình Fluent Emoji của Microsoft (MIT), giọng đọc tạo bằng Kokoro-82M (Apache-2.0), phông Baloo 2 (SIL OFL).

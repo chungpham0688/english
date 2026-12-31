@@ -3,29 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chuyến xe tiếng Anh</title>
-<meta name="description" content="Học tiếng Anh cơ bản cho bé và người mới học: thẻ từ có hình, đố vui, điền chữ, 12 bài giao tiếp và lịch ôn từ mỗi ngày.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='3' width='24' height='24' rx='4' fill='%23d5121e'/%3E%3Cpath d='M7 7h18v6H7zM7 16h18v5H7z' fill='%23fff'/%3E%3Ccircle cx='10' cy='27' r='3'/%3E%3Ccircle cx='22' cy='27' r='3'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<title>Chung Pham English</title>
+<meta name="description" content="Học tiếng Anh cho bé 4 đến 8 tuổi: 18 chủ đề có hình minh họa, giọng đọc, video, truyện tranh, 10 trò chơi và góc theo dõi cho phụ huynh.">
+<meta name="theme-color" content="#d81e35">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='2' width='24' height='26' rx='6' fill='%23d81e35'/%3E%3Crect x='7' y='6' width='18' height='6' rx='2' fill='%23cdeeff'/%3E%3Crect x='6' y='14' width='20' height='9' rx='4' fill='%23fff'/%3E%3Ccircle cx='12' cy='18' r='2'/%3E%3Ccircle cx='20' cy='18' r='2'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/baloo-2-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/baloo-2-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main" id="skip">Đến nội dung chính</a>
 <header class="top">
-  <a class="brand" href="#lo-trinh">Chuyến xe tiếng Anh</a>
-  <nav aria-label="Chính">
-    <a href="#lo-trinh">Trang chủ</a>
-    <a href="#tro-choi">Trò chơi</a>
-    <a href="#on-tap">Ôn tập <span id="due" class="count" hidden></span></a>
-    <a href="#tu-vung">Từ vựng</a>
+  <a class="brand" href="#lo-trinh"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="26" width="5" height="5" rx="2" fill="#231a4a"/><rect x="20" y="26" width="5" height="5" rx="2" fill="#231a4a"/><rect x="3" y="1" width="26" height="28" rx="6" fill="#fff"/><rect x="5" y="3" width="22" height="24" rx="5" fill="#f0263c"/><rect x="7" y="6" width="18" height="6" rx="2" fill="#cdeeff"/><rect x="6" y="14" width="20" height="9" rx="4" fill="#fff"/><g fill="#231a4a"><circle cx="12" cy="18" r="2"/><circle cx="20" cy="18" r="2"/></g></svg><span>Chung Pham English</span></a>
+  <nav class="tabs" aria-label="Chính">
+    <a href="#lo-trinh"><img src="img/ui-home.webp" alt="" width="256" height="256">Học</a>
+    <a href="#tro-choi"><img src="img/ui-game.webp" alt="" width="256" height="256">Trò chơi</a>
+    <a href="#on-tap"><img src="img/ui-brain.webp" alt="" width="256" height="256">Ôn tập<span id="due" class="count" hidden></span></a>
+    <a href="#video"><img src="img/ui-film.webp" alt="" width="256" height="256">Video</a>
+    <a href="#truyen"><img src="img/read.webp" alt="" width="256" height="256">Truyện</a>
+    <a href="#tu-vung"><img src="img/ui-books.webp" alt="" width="256" height="256">Từ vựng</a>
   </nav>
+  <div class="stats"><span title="Số ngày học liền"><img src="img/ui-fire.webp" alt="Chuỗi ngày" width="256" height="256"><b id="stat-streak">0</b></span><span title="Điểm sao"><img src="img/ui-star.webp" alt="Điểm sao" width="256" height="256"><b id="stat-xp">0</b></span>
+    <a href="#phu-huynh"><img src="img/ui-family.webp" alt="" width="256" height="256"><span>Phụ huynh</span></a></div>
 </header>
 <main id="main" tabindex="-1"><noscript><p class="page">App cần bật JavaScript để chạy.</p></noscript></main>
+<dialog id="word" aria-label="Thẻ từ"></dialog>
 <dialog id="reset" aria-labelledby="reset-title">
   <h2 id="reset-title">Xóa toàn bộ tiến độ?</h2>
-  <p>Các bài đã học, chuỗi ngày và lịch ôn từ trên trình duyệt này sẽ mất, không lấy lại được.</p>
+  <p>Các bài đã học, điểm, huy hiệu, chuỗi ngày và lịch ôn từ trên trình duyệt này sẽ mất, không lấy lại được.</p>
   <form method="dialog" class="row">
     <button class="btn line" value="no">Giữ lại</button>
     <button class="btn" value="yes">Xóa tiến độ</button>
@@ -33,6 +38,12 @@
 </dialog>
 <script src="lessons.js"></script>
 <script src="topics.js"></script>
+<script src="stories.js"></script>
+<script src="videos.js"></script>
+<script src="audio.js"></script>
+<script src="core.js"></script>
+<script src="play.js"></script>
+<script src="pages.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
