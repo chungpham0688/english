@@ -33,6 +33,7 @@ vegetable 🥦@0,60,170 🥕@100,20,156|breakfast 🍳@0,60,180 🥛@130,20,126|
 work 🧑‍💻|always ✅@0,0,130 ✅@120,60,130 ✅@20,126,130|usually ✅@0,0,130 ✅@120,60,130 ❌@20,126,120|never ❌
 kitchen 🍳@0,90,166 🫖@110,20,146|bedroom 🛏️@0,80,176 🪟@130,0,126|bathroom 🛁@0,60,196 🪥@150,0,106
 weather 🌤️
+good night 🌛@0,0,190 💤@130,110,120|cup 🍵|spoon 🥄|clap 👏|happy 😄|sad 😢|angry 😠|scared 😱|surprised 😮|sleepy 😴
 buy 🛒|price 🏷️|cheap 🏷️@0,0,190 👍@120,110,136|expensive 💎@0,0,170 💰@100,100,156|size 👕@0,130,110 👕@90,30,166|money 💰|pay 💳|shop 🏪
 left ⬅️|right ➡️|straight ⬆️|street 🛣️|near 🏠@40,40,190 🧍@0,110,146|far 🏠@180,60,70 🧍@0,40,200|station 🚉|map 🗺️
 job 👮@0,50,160 🧑‍🚒@106,90,160|office 🏢|meeting 🧑‍💼@0,70,150 🧑‍💼@106,70,150 💬@70,0,116|email 📧|boss 🧑‍💼|busy 🧑‍💻@0,50,200 📚@140,0,116|finish 🏁|help 🤝

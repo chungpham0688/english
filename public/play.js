@@ -2,7 +2,7 @@
 const Play = (() => {
   'use strict';
 
-  const { $, $$, main, esc, shuffle, pic, icon, speaker, starRow, meter, bip, scene, speak, sfx, show, focusHead, reward, grade, track, knows, groupOf, UNITS, TOPIC_WORDS, PICTURED, LETTERS, LESSON_LIST } = App;
+  const { $, $$, main, esc, shuffle, pic, icon, speaker, starRow, meter, bip, scene, speak, sfx, show, focusHead, reward, grade, track, knows, groupOf, UNITS, TOPIC_WORDS, PICTURED, LETTERS } = App;
   const unitOf = w => w.topic?.id || UNITS.find(u => u.lessons.some(l => l.talk === w.talk))?.id;
   const has = (text, word) => new RegExp(`\\b${word}\\b`, 'i').test(text);
   const wait = ms => new Promise(done => { setTimeout(done, ms); });
@@ -97,7 +97,8 @@ const Play = (() => {
           const s = App.saved;
           s.done[lesson.key] = Math.max(Number(s.done[lesson.key]) || 0, percent);
           App.log('lessons', 1);
-          const next = LESSON_LIST[LESSON_LIST.indexOf(lesson) + 1];
+          const path = App.pathLessons();
+          const next = path[path.indexOf(lesson) + 1];
           return { xp: 5 + right, again: train, next: next && { href: `#bai-${next.key}`, text: next.unit === lesson.unit ? 'Bài tiếp theo' : `Sang chủ đề ${next.unit.title}` } };
         },
       });
@@ -108,16 +109,25 @@ const Play = (() => {
   }
 
   const simple = w => /^[a-z]{3,8}$/i.test(w.en);
-  function wordQuestions(words, level) {
+  // Bé 5–6 tuổi không phải viết cả từ, bé 7–8 tuổi thêm đọc câu, đánh vần và xếp câu.
+  const orderable = w => !/[,;]/.test(w.ex) && w.ex.split(' ').length > 2 && w.ex.split(' ').length < 7 && new Set(w.ex.split(' ')).size === w.ex.split(' ').length;
+  function wordQuestions(words, unitLevel) {
+    const { age } = App.saved;
+    const level = age === 5 ? Math.min(unitLevel, 2) : age === 7 ? 3 : unitLevel;
+    if (age === 7) {
+      const list = shuffle(words);
+      return [...list.map((w, i) => ({ type: ['read', 'sent', 'meaning'][i % 3], w })), ...shuffle(words).map((w, i) => ({ type: i % 2 && orderable(w) ? 'order' : simple(w) ? 'spell' : 'hear', w }))];
+    }
     const first = ['listen', 'pic', 'listen', 'meaning', 'find'];
     const second = level === 1 ? ['meaning', 'sent', 'missing', 'hear', 'pic'] : level === 2 ? ['missing', 'sent', 'hear', 'missing', 'sent'] : ['spell', 'sent', 'hear', 'spell', 'missing'];
     const fit = (type, w) => (['spell', 'missing'].includes(type) && !simple(w) ? 'hear' : type);
     return [...shuffle(words).map((w, i) => ({ type: first[i % 5], w })), ...shuffle(words).map((w, i) => ({ type: fit(second[i % 5], w), w }))];
   }
   function talkQuestions(words) {
-    const types = ['meaning', 'listen', 'word', 'fill'];
+    const young = App.saved.age === 5;
+    const types = ['meaning', 'listen', 'word', young ? 'hear' : 'fill'];
     const mixed = shuffle(words);
-    return [...mixed.map((w, i) => ({ type: types[i % 4], w })), ...mixed.filter(w => w.order).slice(0, 4).map(w => ({ type: 'order', w }))];
+    return [...mixed.map((w, i) => ({ type: types[i % 4], w })), ...(young ? [] : mixed.filter(w => w.order).slice(0, 4)).map(w => ({ type: 'order', w }))];
   }
   function letterQuestions(letters) {
     const pass = kinds => shuffle(letters).map((letter, i) => ({ type: kinds[i % kinds.length] === 'lfirst' && letter.letter === 'X' ? 'lcase' : kinds[i % kinds.length], letter }));
@@ -127,13 +137,6 @@ const Play = (() => {
     .map(q => (q.type === 'missing' && !simple(q.w) ? { ...q, type: 'hear' } : q));
 
   /* Câu hỏi. Kiểu chọn đáp án trả về { ask, options, pics, say, auto } */
-  const ASKS = {
-    listen: 'Nghe rồi chọn hình đúng', pic: 'Hình này là từ nào?', meaning: 'Từ này nghĩa là gì?', word: 'Từ này trong tiếng Anh là gì?',
-    hear: 'Bé nghe thấy từ nào?', find: 'Tìm hình đúng', sent: 'Nghe câu rồi chọn hình đúng', fill: 'Điền từ còn thiếu', order: 'Xếp thành câu đúng',
-    spell: 'Điền chữ còn thiếu', missing: 'Chọn chữ còn thiếu', scramble: 'Xếp chữ thành từ đúng', keys: 'Nghe và đánh vần từ này',
-    lname: 'Nghe tên rồi chọn chữ', lsound: 'Nghe âm rồi chọn chữ', lfirst: 'Từ này bắt đầu bằng chữ nào?', lcase: 'Chữ thường nào là bạn của chữ này?',
-    animal: 'Đoán xem tôi là con gì?', story: 'Bé nhớ truyện không?',
-  };
   const text = (html, en = true) => `<span ${en ? 'lang="en"' : ''}>${html}</span>`;
   const bigSay = say => `<div class="row">${speaker(say, 'Nghe lại').replace('class="say', 'class="say big')}${speaker(say, 'Nghe chậm', true)}</div>`;
 
@@ -153,7 +156,7 @@ const Play = (() => {
       return { ask: `<p class="line">${text(q.ask)}${speaker(q.ask)}</p><p class="mute">${q.vi}</p>`, options: shuffle([q.right, ...q.others]).map(o => ({ right: o === q.right, html: pic(o, o) })), pics: true, say: q.ask, answer: q.right, image: q.right };
     }
     const drawn = !!w.topic;
-    const near = shuffle((drawn ? TOPIC_WORDS.get(w.topic.id) : groupOf(w)).filter(o => o !== w && !(type === 'sent' && has(w.ex, o.en)) && o.vi !== w.vi)).slice(0, 3);
+    const near = shuffle((drawn ? TOPIC_WORDS.get(w.topic.id) : groupOf(w)).filter(o => o !== w && !(['sent', 'read'].includes(type) && has(w.ex, o.en)) && o.vi !== w.vi)).slice(0, 3);
     const opts = shuffle([w, ...near]);
     const asPic = o => ({ right: o === w, html: pic(o.en, 'hình') });
     const asEn = o => ({ right: o === w, html: text(o.en) });
@@ -162,6 +165,7 @@ const Play = (() => {
     if (type === 'listen' && drawn) return { ...base, ask: bigSay(w.en), options: opts.map(asPic), pics: true, say: w.en };
     if (type === 'listen' || type === 'hear') return { ...base, ask: bigSay(w.en), options: opts.map(asEn), say: w.en };
     if (type === 'sent') return { ...base, ask: bigSay(w.ex), options: opts.map(asPic), pics: true, say: w.ex, answer: `${w.ex} ${w.exVi}` };
+    if (type === 'read') return { ...base, ask: `<p class="line">${text(w.ex)}</p>`, options: opts.map(asPic), pics: true, answer: `${w.ex} ${w.exVi}`, after: w.ex };
     if (type === 'find') return { ...base, ask: `<div class="row">${text(w.en)}${speaker(w.en)}</div>`, options: opts.map(asPic), pics: true };
     if (type === 'pic') return { ...base, ask: pic(w.en, w.vi, 'big'), options: opts.map(asEn) };
     if (type === 'word') return { ...base, ask: `${pic(w.en, '', 'big')}<p>${w.vi}</p>`, options: opts.map(asEn) };
@@ -470,7 +474,7 @@ const Play = (() => {
     (function deal() {
       const set = words.slice(round * size, (round + 1) * size);
       if (!set.length) { board(words.length - wrong.size, words.length, wrong, points); return; }
-      arena('Chạm vào hình, rồi chạm vào từ của hình đó', `<div class="match"><div>${shuffle(set).map(w => `<button type="button" class="opt" data-m="${esc(w.en)}" data-side="pic" aria-label="Hình ${esc(w.vi)}">${pic(w.en)}</button>`).join('')}</div>
+      arena(ASKS.match, `<div class="match"><div>${shuffle(set).map(w => `<button type="button" class="opt" data-m="${esc(w.en)}" data-side="pic" aria-label="Hình ${esc(w.vi)}">${pic(w.en)}</button>`).join('')}</div>
         <div>${shuffle(set).map(w => `<button type="button" class="opt" data-m="${esc(w.en)}" data-side="word" lang="en">${w.en}</button>`).join('')}</div></div>`, exit);
       const info = () => { $('#points').textContent = points; $('#info').textContent = `Vòng ${round + 1}/${Math.ceil(words.length / size)}`; };
       info();
@@ -516,7 +520,7 @@ const Play = (() => {
       const near = shuffle((topicId ? all : TOPIC_WORDS.get(w.topic.id)).filter(o => o !== w && o.vi !== w.vi)).slice(0, 7);
       const places = shuffle([[2, 52], [26, 56], [51, 53], [74, 55], [3, 8], [27, 5], [52, 9], [74, 6]]);
       const items = shuffle([w, ...near]).map((o, i) => [`<button type="button" class="hide" data-w="${esc(o.en)}" aria-label="Hình ${i + 1}">${pic(o.en, '')}</button>`, places[i][0], places[i][1] + Math.random() * 4, 21]);
-      arena(`Tìm giúp Bíp hình này nhé`, `<div class="ask"><div class="row">${text(w.en)}${speaker(w.en)}</div></div>${scene(back[w.topic.scene], items, 'search')}`, exit);
+      arena(ASKS.hide, `<div class="ask"><div class="row">${text(w.en)}${speaker(w.en)}</div></div>${scene(back[w.topic.scene], items, 'search')}`, exit);
       $('#points').textContent = points;
       $('#info').textContent = `${at + 1}/${targets.length}`;
       let tries = 0;
@@ -553,7 +557,7 @@ const Play = (() => {
     let open = [];
     let lapses = 0;
     let busy = false;
-    arena('Lật hai thẻ để tìm một cặp hình và từ', `<div class="memory">${cards.map((c, i) => `<button type="button" class="flip" data-i="${i}" aria-label="Thẻ ${i + 1}, đang úp"><span class="front" aria-hidden="true">?</span><span class="face" aria-hidden="true">${c.face === 'pic' ? pic(c.w.en) : text(c.w.en)}</span></button>`).join('')}</div>`, exit);
+    arena(ASKS.memory, `<div class="memory">${cards.map((c, i) => `<button type="button" class="flip" data-i="${i}" aria-label="Thẻ ${i + 1}, đang úp"><span class="front" aria-hidden="true">?</span><span class="face" aria-hidden="true">${c.face === 'pic' ? pic(c.w.en) : text(c.w.en)}</span></button>`).join('')}</div>`, exit);
     const score = () => Math.max(10, words.length * 20 - lapses * 5);
     const info = () => { $('#info').textContent = `${moves} lượt lật`; $('#points').textContent = (words.length - left) * 20 - Math.min(lapses * 5, (words.length - left) * 10); };
     info();
@@ -598,7 +602,7 @@ const Play = (() => {
     let deck = [];
     let now = null;
     let timer = 0;
-    arena('Từ này có đúng với hình không?', `<div class="race"><div class="word-card" id="card"><button type="button" class="btn" id="go">Bắt đầu 60 giây</button></div>
+    arena(ASKS.race, `<div class="race"><div class="word-card" id="card"><button type="button" class="btn" id="go">Bắt đầu 60 giây</button></div>
       <div class="row"><button type="button" class="btn no" id="no" disabled>✗ Sai</button><button type="button" class="btn ok" id="yes" disabled>✓ Đúng</button></div></div>`, exit, () => clearInterval(timer));
     const info = () => { $('#info').textContent = `Còn ${left} giây`; $('#points').textContent = points; };
     const deal = () => {

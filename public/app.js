@@ -20,6 +20,7 @@
     else if (rest('choi-')) { Pages.gamePage(rest('choi-')); tab = 'tro-choi'; }
     else if (video) { Pages.videoPage(video); tab = 'video'; }
     else if (story) { Pages.storyPage(story); tab = 'truyen'; }
+    else if (hash === 'be' || rest('be-')) Tiny.open(rest('be-') || '');
     else if (hash === 'tro-choi') Pages.gamesPage();
     else if (hash === 'video') Pages.videosPage();
     else if (hash === 'truyen') Pages.storiesPage();
@@ -73,9 +74,6 @@
     location.hash = 'lo-trinh';
   });
 
-  const voices = () => document.body.classList.toggle('has-vi', App.hasVi());
-  voices();
-  window.speechSynthesis?.addEventListener?.('voiceschanged', voices);
   addEventListener('hashchange', () => { route(); focusHead(); });
   route();
 })();

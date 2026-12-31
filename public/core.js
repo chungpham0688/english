@@ -92,6 +92,9 @@ const App = (() => {
       stories: obj('stories'),
       mute: !!s.mute,
       mic: !!s.mic,
+      age: [3, 5, 7].includes(s.age) ? s.age : 0, // 0: chưa chọn tuổi, hiện đủ mọi bài như trước
+      tiny: isObj(s.tiny) ? { done: isObj(s.tiny.done) ? s.tiny.done : {}, stickers: Array.isArray(s.tiny.stickers) ? s.tiny.stickers : [] } : { done: {}, stickers: [] },
+      tinyVideo: !!s.tinyVideo,
     };
   }
   function save() {
@@ -111,7 +114,14 @@ const App = (() => {
   const weak = () => WORDS.filter(w => saved.words[w.en]?.[0] === 0);
   const isDone = lesson => lesson.key in saved.done;
   const stars = lesson => (!isDone(lesson) ? 0 : saved.done[lesson.key] >= 90 ? 3 : saved.done[lesson.key] >= 70 ? 2 : 1);
-  const nextLesson = () => LESSON_LIST.find(l => !isDone(l));
+  // Lộ trình theo tuổi: các chủ đề nên học trước, phần còn lại vẫn mở được.
+  const PATHS = {
+    5: { name: 'Little Learner', title: 'Lộ trình 5–6 tuổi', about: 'Chữ cái, âm, từ vựng và trò chơi dễ', has: u => u.level < 3, games: ['noi-hinh', 'nghe-chon', 'tim-hinh', 'lat-the', 'chu-thieu', 'doan-thu'] },
+    7: { name: 'Young English Explorer', title: 'Lộ trình 7–8 tuổi', about: 'Đọc, đánh vần, xếp câu và hội thoại', has: u => u.level > 1 || u.id === 'loi-chao', games: ['xep-chu', 'danh-van', 'chu-thieu', 'do-vui', 'doan-thu', 'the-nhanh'] },
+  };
+  const path = () => PATHS[saved.age] || null;
+  const pathLessons = () => { const p = path(); return p ? [...LESSON_LIST.filter(l => p.has(l.unit)), ...LESSON_LIST.filter(l => !p.has(l.unit))] : LESSON_LIST; };
+  const nextLesson = () => pathLessons().find(l => !isDone(l));
   const level = () => Math.floor(saved.xp / 100) + 1;
 
   function dayLog(n = today()) {
@@ -131,7 +141,7 @@ const App = (() => {
     saved.words[word.en] = [box, today() + GAPS[box]];
   }
   const SKILLS = { listen: 'Nghe', read: 'Nhận từ', spell: 'Ghép chữ' };
-  const SKILL_OF = { listen: 'listen', find: 'listen', hear: 'listen', sent: 'listen', lname: 'listen', lsound: 'listen', spell: 'spell', keys: 'spell', scramble: 'spell', fill: 'spell', order: 'spell' };
+  const SKILL_OF = { listen: 'listen', find: 'listen', hear: 'listen', sent: 'listen', lname: 'listen', lsound: 'listen', spell: 'spell', keys: 'spell', scramble: 'spell', fill: 'spell', order: 'spell', read: 'read' };
   function track(type, unitId, right) {
     const add = (bag, key) => { const [r, t] = Array.isArray(bag[key]) ? bag[key] : [0, 0]; bag[key] = [r + (right ? 1 : 0), t + 1]; };
     add(saved.skill, SKILL_OF[type] || 'read');
@@ -261,12 +271,50 @@ const App = (() => {
       } finally { setTimeout(() => URL.revokeObjectURL(url), 2000); }
     } catch {
       if (mine !== turn) return false;
-      await viaBrowser(text.startsWith('sound:') ? text.slice(6).replace(/\//g, '') : text, 'en-US', slow ? 0.55 : 0.9);
+      if (text.startsWith('vi:')) await viaBrowser(text.slice(3), 'vi-VN', 0.9);
+      else if (!text.startsWith('keu:')) await viaBrowser(text.startsWith('sound:') ? text.slice(6).replace(/\//g, '') : text, 'en-US', slow ? 0.55 : 0.9);
     }
     return mine === turn;
   }
-  const speakVi = text => { hush(); return viaBrowser(text, 'vi-VN', 1); };
-  const hasVi = () => !!synth?.getVoices().some(v => /^vi/i.test(v.lang));
+  const speakVi = text => speak(`vi:${text}`);
+  // Phát một bài hát, gọi tick(giây) liên tục. Trả về true khi hát hết bài.
+  async function sing(id, tick) {
+    hush();
+    const mine = turn;
+    player.src = `audio/hat-${id}.mp3?v=${AUDIO_VERSION}`;
+    player.playbackRate = 1;
+    const beat = setInterval(() => { if (mine === turn) tick(player.currentTime); }, 80);
+    const ended = await new Promise(done => {
+      settle = () => done(false);
+      player.onended = () => done(true);
+      player.onerror = () => done(false);
+      player.play().catch(() => done(false));
+    });
+    clearInterval(beat);
+    return ended && mine === turn;
+  }
+  const pauseSong = on => (on ? player.pause() : player.play().catch(() => {}));
+
+  // Khung YouTube không mở được trang ngoài (sandbox). Hết video hoặc nhảy sang video khác thì gọi onEnd.
+  function tube(box, id, title, onEnd) {
+    box.innerHTML = `<p>Đang mở video…</p><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&hl=vi&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(title)}" sandbox="allow-scripts allow-same-origin allow-presentation" allow="encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    const frame = box.querySelector('iframe');
+    const note = box.querySelector('p');
+    if (!navigator.onLine) note.textContent = 'Máy đang mất mạng nên chưa mở được video. Bé thử lại sau nhé.';
+    const hear = e => {
+      if (!frame.isConnected) { removeEventListener('message', hear); return; }
+      if (e.source !== frame.contentWindow) return;
+      let m;
+      try { m = JSON.parse(e.data); } catch { return; }
+      const now = m.info?.videoData?.video_id;
+      if ((m.event === 'infoDelivery' && m.info?.playerState === 0) || (now && now !== id)) { removeEventListener('message', hear); frame.remove(); onEnd(); }
+    };
+    addEventListener('message', hear);
+    frame.addEventListener('load', () => {
+      if (navigator.onLine) note.remove();
+      frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), 'https://www.youtube-nocookie.com');
+    });
+  }
 
   let ctx = null;
   function chime(notes) {
@@ -309,9 +357,11 @@ const App = (() => {
   function bip(mood = 'happy', sign = 'HELLO') {
     const eyes = { happy: '<circle cx="-34" r="17"/><circle cx="34" r="17"/><circle cx="-28" cy="-6" r="6" fill="#fff"/><circle cx="40" cy="-6" r="6" fill="#fff"/>',
       cheer: '<path d="M-52 6q18-28 36 0M16 6q18-28 36 0" fill="none" stroke="#231a4a" stroke-width="9" stroke-linecap="round"/>',
+      sleepy: '<path d="M-52-2q18 18 36 0M16-2q18 18 36 0" fill="none" stroke="#231a4a" stroke-width="8" stroke-linecap="round"/>',
       think: '<circle cx="-34" r="17"/><circle cx="34" r="17"/><circle cx="-30" cy="-9" r="6" fill="#fff"/><circle cx="38" cy="-9" r="6" fill="#fff"/><path d="M16-30l34-8" stroke="#231a4a" stroke-width="7" stroke-linecap="round"/>' }[mood];
     const mouth = { happy: '<path d="M-22 0q22 26 44 0" fill="none" stroke="#231a4a" stroke-width="8" stroke-linecap="round"/>',
       cheer: '<path d="M-28-4h56q-4 34-28 34T-28-4z" fill="#231a4a"/><path d="M-14 20q14-12 28 0-6 10-14 10t-14-10z" fill="#ff7d9c"/>',
+      sleepy: '<circle cy="6" r="8" fill="#231a4a"/>',
       think: '<path d="M-12 6q14-10 26 0" fill="none" stroke="#231a4a" stroke-width="8" stroke-linecap="round"/>' }[mood];
     return `<svg class="bip ${mood}" viewBox="0 0 300 330" role="img" aria-label="Bíp, bạn xe buýt">
       <ellipse class="shadow" cx="150" cy="318" rx="118" ry="10" fill="#0b2a57" opacity=".18"/>
@@ -380,7 +430,7 @@ const App = (() => {
   return {
     $, $$, main, esc, plain, shuffle, WORDS, byEn, TOPIC_WORDS, PICTURED, LETTERS, groupOf, UNITS, LESSON_LIST, LEVELS, SKILLS, BADGES,
     get saved() { return saved; }, get canSave() { return canSave; },
-    save, reset, today, streak, met, knows, due, weak, isDone, stars, nextLesson, level, dayLog, log, grade, track, doneCount, knownCount, reward, paintStats,
-    speak, speakVi, hasVi, hush, warm, sfx, src, pic, icon, speaker, starRow, meter, bip, scene, confetti, show, focusHead,
+    save, reset, today, streak, met, knows, due, weak, isDone, stars, nextLesson, path, pathLessons, PATHS, level, dayLog, log, grade, track, doneCount, knownCount, reward, paintStats,
+    speak, speakVi, sing, pauseSong, tube, hush, warm, sfx, src, pic, icon, speaker, starRow, meter, bip, scene, confetti, show, focusHead,
   };
 })();

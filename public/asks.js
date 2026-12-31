@@ -1,0 +1,9 @@
+// Lời đề của từng kiểu câu hỏi, có thu sẵn giọng Việt trong audio/cau-hoi.mp3.
+const ASKS = {
+  listen: 'Nghe rồi chọn hình đúng', pic: 'Hình này là từ nào?', meaning: 'Từ này nghĩa là gì?', word: 'Từ này trong tiếng Anh là gì?',
+  hear: 'Bé nghe thấy từ nào?', find: 'Tìm hình đúng', sent: 'Nghe câu rồi chọn hình đúng', read: 'Đọc câu rồi chọn hình đúng', fill: 'Điền từ còn thiếu', order: 'Xếp thành câu đúng',
+  spell: 'Điền chữ còn thiếu', missing: 'Chọn chữ còn thiếu', scramble: 'Xếp chữ thành từ đúng', keys: 'Nghe và đánh vần từ này',
+  lname: 'Nghe tên rồi chọn chữ', lsound: 'Nghe âm rồi chọn chữ', lfirst: 'Từ này bắt đầu bằng chữ nào?', lcase: 'Chữ thường nào là bạn của chữ này?',
+  animal: 'Đoán xem tôi là con gì?', story: 'Bé nhớ truyện không?',
+  match: 'Chạm vào hình, rồi chạm vào từ của hình đó', hide: 'Tìm giúp Bíp hình này nhé', memory: 'Lật hai thẻ để tìm một cặp hình và từ', race: 'Từ này có đúng với hình không?',
+};
