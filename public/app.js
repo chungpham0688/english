@@ -16,6 +16,7 @@
     let tab = hash;
     if (word.open) word.close();
     Course.sync();
+    App.setView('meadow');
     if (Plan.open(hash)) tab = 'hoc';
     else if (lesson) Pages.lessonPage(lesson);
     else if (unit) Pages.unitPage(unit);

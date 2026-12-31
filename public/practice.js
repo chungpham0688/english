@@ -195,3 +195,13 @@ const ORDERS = [
   'ball under table, book on chair', 'cat under bed, hat on table', 'apple in basket, cup on chair', 'pencil in bag, shoe under bed', 'doll in box, teddy bear on bed', 'dog under chair, ball in basket', 'banana in bag, cup on table', 'hat on bed, book in box',
 ].map(o => o.split(', ').map(x => { const [, a, how, b] = x.match(/^(.+) (in|on|under) (.+)$/); return [a, how, b]; }));
 const orderText = o => `Put ${o.map(([a, how, b]) => `the ${a} ${how} the ${b}`).join(' and ')}.`;
+
+// Hình đi cùng từng câu của đoạn đọc, theo thứ tự câu. Dấu - là câu không cần hình.
+const LINE_ART = Object.fromEntries(Object.entries({
+  farm: 'farm, cow, duck, pig, horse', family: 'family, teacher, cook, baby, love', day: 'wake up, egg, bus, friend, sleep', cat: 'cat, hat, red, bed, happy',
+  nam: 'hello, eight, city, dog, pizza, -', jobs: 'scientist, microscope, pilot, plane, chef, salad', week: 'school, English, swim, music, Sunday, love', sunday: 'wake up, pancake, park, frisbee, dog, laugh',
+  library: 'library, traffic light, bank, park, dinosaur', hobby: 'painting, flower, chess, grandfather, badminton', earth: 'earth, trash, bottle, light, plant, bee', letter: 'letter, gift, camera, cat, summer, friend',
+  news: 'morning, sunny, wind, storm, umbrella', dragon: 'dragon, sad, king, -, fire, king, proud', pig: 'pig, big, hat, run', pets: 'puppy, brown, sofa, ball, friend', room: 'bedroom, window, box, book, clean',
+  birthday: 'birthday, six, cake, kite, happy', picnic: 'sunny, park, sandwich, ball, ant', ship: 'ship, fish, shark, please, lunch, friend', school: 'classroom, thirty, math, art, homework, cousin', market: 'market, vegetable, mango, bag, dinner',
+  sick: '-, fever, doctor, water, sleep, evening', zoo: 'zoo, giraffe, elephant, banana, panda, happy', camping: 'lake, tent, fire, star, owl, scared', tet: 'New Year, clean, flower, grandmother, lucky money, fireworks', weekend: 'clean, puppy, rain, movie, cake, share',
+}).map(([id, list]) => [id, list.split(', ')]));

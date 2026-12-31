@@ -498,6 +498,8 @@ body:has(.locked) :is(.top, .tabs) { display: none; }
   .explore:not(:has(.duck)) .item:nth-child(6) { left: 5% !important; bottom: 2% !important; }
   .explore:not(:has(.duck)) .item:nth-child(7) { left: 53% !important; bottom: 2% !important; }
   .explore:not(:has(.duck)) .item .toy { width: 88%; margin: auto; }
+  .explore.few .item:nth-child(n + 2):nth-child(-n + 3) { bottom: 38% !important; }
+  .explore.few .item:nth-child(4) { left: 29% !important; bottom: 2% !important; }
   .explore:has(.duck) .item { width: 32% !important; }
   .tiny-home { grid-template-columns: 1fr 1fr; gap: 14px; }
   .tile-big { border-radius: 30px; font-size: 1.05rem; }
@@ -850,3 +852,71 @@ fieldset > .mute { margin-top: 10px; }
 .lid { position: absolute; inset: 0; display: grid; place-items: center; padding: 14%; background: #fff6d2; transition: transform .3s; }
 .toy.open .lid { transform: translateY(-101%); }
 @media (min-width: 700px) { .pick.four { grid-template-columns: repeat(4, auto); } .pick.four .toy { width: min(200px, 21vw, 36dvh); } }
+
+/* Khung cảnh phía sau bài học: nền nhạt ở chỗ có chữ, rõ dần xuống chân màn hình */
+#ground { display: none; position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+body:has(.stage:not(.world)) #ground { display: block; }
+#ground svg { width: 100%; height: 100%; }
+#ground::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(238 248 255 / .84) 55%, rgb(238 248 255 / .3)); }
+body:has(.tiny) #ground::after { background: rgb(238 248 255 / .2); }
+/* Góc 3–4 tuổi: cả màn hình là bức tranh, không lồng tranh trong khung */
+.tiny :is(.explore, .film .scene, .sky .scene) { overflow: visible; border-radius: 0; }
+.tiny :is(.explore, .film .scene, .sky .scene) > svg { display: none; }
+.stage:not(.tiny) > p:not(.sr, :empty), .quest > p.mute, .peek #tip:not(:empty) { padding: 2px 16px; border-radius: 16px; background: rgb(255 255 255 / .88); }
+
+/* Hà Phương hỏi, câu hỏi nằm trong bong bóng */
+.asker { display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; }
+.asker > span { flex: none; width: 74px; }
+.asker .bip { display: block; }
+.asker .bip :is(.body, .wave) { animation: none; }
+.asker .cheer .body { animation: bounce .5s ease-in-out 3; }
+.asker h1 { position: relative; padding: 10px 18px; border-radius: 22px; background: #fff; box-shadow: 0 4px 0 var(--edge); text-align: start; text-wrap: balance; }
+.asker h1::before { content: ''; position: absolute; top: 50%; inset-inline-start: -7px; width: 16px; height: 16px; border-radius: 4px; background: #fff; transform: translateY(-50%) rotate(45deg); }
+.bar .meter { overflow: visible; margin-inline-end: 14px; background: #fff; box-shadow: inset 0 0 0 2px var(--edge); }
+.bar .meter i { position: relative; min-width: 14px; }
+.bar .meter i::after { content: ''; position: absolute; top: 50%; inset-inline-end: -16px; width: 34px; height: 30px; transform: translateY(-58%); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 30'%3E%3Crect x='1' y='2' width='32' height='23' rx='5' fill='%23f0263c'/%3E%3Cpath d='M5 6h7v6H5zM14 6h7v6h-7zM23 6h7v6h-7z' fill='%23cdeeff'/%3E%3Cpath d='M1 15h32v3H1z' fill='%23ffd23f'/%3E%3Ccircle cx='9' cy='25' r='4.500' fill='%23231a4a'/%3E%3Ccircle cx='25' cy='25' r='4.500' fill='%23231a4a'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* Thẻ từ có khung cảnh, hình cử động theo nghĩa của từ */
+.word-card .scenic { overflow: hidden; }
+.scenic > svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .5; }
+.alive { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+.art .alive { width: min(230px, 68%); }
+.lesson-scene .item:first-child { width: clamp(90px, 21%, 190px) !important; }
+.lesson-scene .item:not(:first-child) { width: clamp(46px, 13%, 130px) !important; }
+.word-card .art .alive .pic { width: 100%; }
+.scenic .alive::before { content: ''; position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(#fff 45%, transparent 70%); }
+.scenic .alive .pic { position: relative; }
+mark { padding: 0 .15em; border-radius: .25em; background: #ffe58a; color: inherit; }
+.quiz .word-card .art .pic { width: min(200px, 60%); }
+#full { display: grid; gap: 10px; justify-items: center; }
+.peek { display: grid; gap: 18px; justify-items: center; width: 100%; }
+.stage > .quiz { display: grid; gap: 18px; justify-items: center; width: 100%; }
+.parade { width: 100%; padding: 14px; border-radius: 26px; background: rgb(255 255 255 / .92); }
+.parade > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+.parade .alive { width: clamp(76px, 21vw, 104px); padding: 4px; font-weight: 700; animation: rise .4s backwards; }
+.parade .alive:nth-child(2) { animation-delay: .12s; } .parade .alive:nth-child(3) { animation-delay: .24s; } .parade .alive:nth-child(n + 4) { animation-delay: .36s; }
+.illustrated li { transition: background .2s; border-radius: 18px; padding: 6px 8px; }
+.word-card .illustrated .pic { flex: none; width: 58px; height: 58px; }
+.illustrated .lit { background: #fff2c2; }
+.lesson-scene { position: relative; display: block; color: inherit; text-decoration: none; }
+.lesson-scene .wide { aspect-ratio: auto; height: clamp(190px, 25vw, 270px); box-shadow: 0 6px 0 var(--edge); }
+.lesson-scene .lesson-name { position: absolute; top: 12px; inset-inline-start: 14px; display: grid; padding: 6px 16px; border-radius: 16px; background: #fff; line-height: 1.25; }
+.lesson-scene .lesson-name b { font-size: 1.2rem; }
+
+/* Mỗi chuyển động chạy vài nhịp rồi dừng, để bé nhìn lại vào hình và từ */
+.go-nod { animation: go-nod .6s 2; } .go-hop { animation: go-hop .55s ease-out 3; } .go-drive { animation: go-drive 1.5s ease-in-out; } .go-fly { animation: go-fly 1.8s ease-in-out; } .go-swim { animation: go-swim 1.8s ease-in-out; }
+.go-sway { animation: go-sway .8s ease-in-out 3; } .go-ring { animation: go-ring .3s linear 4; } .go-grow { animation: go-grow 1.4s ease-in-out; } .go-shrink { animation: go-shrink 1.4s ease-in-out; } .go-rest { animation: go-rest 2s ease-in-out; } .go-fall { animation: go-fall 1.2s ease-in; }
+@keyframes go-nod { 50% { transform: rotate(5deg) scale(1.05); } }
+@keyframes go-hop { 40% { transform: translateY(-20%) scale(.98, 1.04); } 90% { transform: scale(1.05, .93); } }
+@keyframes go-drive { 0% { transform: translateX(0); } 40% { transform: translateX(28%); } 41% { transform: translateX(28%); } 70% { transform: translateX(-14%); } }
+@keyframes go-fly { 25% { transform: translate(16%, -18%) rotate(-7deg); } 55% { transform: translate(-14%, -24%) rotate(5deg); } 80% { transform: translate(-4%, -6%); } }
+@keyframes go-swim { 25% { transform: translate(-14%, 5%) rotate(-5deg); } 50% { transform: translate(2%, -6%) rotate(4deg); } 75% { transform: translate(13%, 4%) rotate(-3deg); } }
+@keyframes go-sway { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes go-ring { 25% { transform: translateX(-5%) rotate(-5deg); } 75% { transform: translateX(5%) rotate(5deg); } }
+@keyframes go-grow { 50% { transform: scale(1.3); } }
+@keyframes go-shrink { 50% { transform: scale(.5); } }
+@keyframes go-rest { 50% { transform: scale(1.06, .95) translateY(3%); } }
+@keyframes go-fall { 0% { transform: translateY(-34%); opacity: .2; } 70% { transform: translateY(6%); } }
+.stage.end:has(.parade) .bip { width: 140px; }
+@media (min-width: 701px) and (max-height: 860px) { .word-card .art { padding: 8px; } .art .alive { width: min(170px, 60%); } }
+@media (max-width: 700px) and (min-height: 740px) { .explore.few { margin-top: 15dvh; } }

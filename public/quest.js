@@ -42,7 +42,7 @@ const Quest = (() => {
 
   function frame(ask, at, exit, body) {
     show(`<div class="stage quiz"><div class="bar"><button type="button" class="close" id="exit" aria-label="Thoát">✕</button>${meter(at.learned, at.total, `Đã nhớ ${at.learned} trên ${at.total}`)}<span class="mute">Nhớ ${at.learned}/${at.total}</span></div>
-      <h1 id="title">${heading(ask)}</h1><div id="play" class="quest">${body}</div><div role="status" id="told"></div></div>`, 'Trò chơi');
+      ${App.asker(heading(ask))}<div id="play" class="quest">${body}</div><div role="status" id="told"></div></div>`, 'Trò chơi');
     $('#exit').addEventListener('click', () => { exit(); focusHead(); });
     focusHead();
   }
@@ -53,6 +53,7 @@ const Quest = (() => {
     const box = $('#told');
     box.innerHTML = `<article class="told ${ok ? 'ok' : 'no'}">${pic(img)}<div><strong>${ok ? '✓ Bé nhớ rồi!' : 'Mình xem lại nhé, lát nữa gặp lại!'}</strong><p>${text}</p><p class="turn" role="status"></p></div>
       ${sound ? `<button type="button" class="btn line small repeat" data-repeat="${esc(sound)}">Bé nhắc lại</button>` : ''}<button type="button" class="btn" id="next">Tiếp</button></article>`;
+    App.mood(ok);
     sfx[ok ? 'right' : 'wrong']();
     if (sound) setTimeout(() => { if (box.isConnected) speak(sound); }, 350);
     $('#next').addEventListener('click', next);

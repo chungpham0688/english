@@ -252,3 +252,17 @@ const SIMILAR = [['tired', 'sleepy', 'bored'], ['happy', 'excited', 'proud'], ['
   ['puppy', 'dog'], ['kitten', 'cat'], ['hen', 'chick', 'rooster', 'chicken'], ['goose', 'duck'], ['donkey', 'horse'], ['evening', 'night', 'good night'], ['morning', 'good morning', 'afternoon'], ['hour', 'minute', 'clock', 'watch'], ['dinner', 'lunch', 'plate'], ['tea', 'cup', 'teapot'], ['birthday', 'cake', 'party'],
   ['New Year', 'fireworks', 'party'], ['supermarket', 'market', 'bakery', 'pharmacy', 'shop'], ['apartment', 'hotel', 'office', 'city'], ['subway', 'train'], ['hill', 'field', 'lake', 'mountain'], ['clothes', 'shirt', 'dress', 'pants', 'skirt'], ['sunglasses', 'glasses'], ['helmet', 'cap', 'hat'], ['slippers', 'sandals'], ['desk', 'table'], ['handbag', 'purse', 'bag'],
   ['Vietnam', 'country'], ['classroom', 'school', 'teacher'], ['song', 'music'], ['same', 'different'], ['first', 'second', 'third'], ['homework', 'test', 'write'], ['thirsty', 'drink', 'hungry']];
+
+// Chuyển động của hình khi từ được đọc: giúp bé hiểu nghĩa, nhất là từ chỉ hoạt động và tính chất. Từ không có ở đây chỉ gật nhẹ.
+const MOTIONS = {
+  hop: 'jump, rabbit, frog, kangaroo, happy, excited, ball, basketball, tennis, soccer, volleyball, chick, puppy, kitten, win, clap, kick, catch, birthday',
+  drive: 'car, bus, bike, truck, motorbike, train, fire truck, ambulance, police car, taxi, tractor, van, race car, run, fast, walk, ride, go, horse, zebra, ship, boat, canoe, roller skates, dog, wolf, deer, mouse',
+  fly: 'bird, plane, helicopter, rocket, butterfly, bee, eagle, bat, owl, parrot, dragon, fairy, kite, balloon, bubbles, fly, wind, cloud, superhero, swan, throw, frisbee, mosquito, ladybug',
+  swim: 'fish, whale, dolphin, shark, octopus, turtle, seal, swim, crab, sea, wave, surfing, snake, jellyfish, river',
+  sway: 'dance, tree, flower, monkey, sing, music, leaf, palm tree, hello, goodbye, swing, sunflower, penguin, guitar, song, wash, brush, umbrella',
+  ring: 'bell, alarm clock, clock, phone, angry, scared, cold, drum, loud, shout, wake up, earthquake, volcano, lightning, robot, cry, laugh, surprised, call, sneeze',
+  grow: 'big, tall, elephant, giraffe, long, open, sun, sunny, giant, heart, love, star, strong, dinosaur, hot, fire, mountain, eat, full',
+  shrink: 'small, short, ant, bug, close, empty, shy, quiet, little, seed',
+  rest: 'sleep, sleepy, tired, slow, snail, night, moon, baby, good night, sofa, bed, sad, cat, sheep, bear',
+  fall: 'rain, snow, snowflake, waterfall, autumn, drop, slide, skiing, shower, sit, down',
+};

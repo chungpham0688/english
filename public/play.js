@@ -9,9 +9,11 @@ const Play = (() => {
 
   /* Thẻ từ: dùng trong bài học và trong thư viện từ. */
   const heart = w => `<button type="button" class="fav" data-fav="${esc(w.en)}" aria-pressed="${!!App.saved.fav[w.en]}" aria-label="Yêu thích ${esc(w.en)}">${icon.heart}</button>`;
+  const BARE = new Set(['mau-sac', 'hinh-khoi', 'so-dem', 'so-lon', 'mieu-ta', 'the-nao', 'thu-thang', 'cac-nuoc', undefined]); // cảnh nền dễ làm lẫn nghĩa của các nhóm này
+  const artOf = (w, extra = '') => `<div class="art${BARE.has(w.topic?.id) ? '' : ' scenic'}">${BARE.has(w.topic?.id) ? '' : `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${App.SCENES[App.viewOf([w])]}</svg>`}<button type="button" class="alive" data-say="${esc(w.en)}" aria-label="Nghe ${esc(w.en)}">${pic(w.en, w.vi)}</button>${extra}</div>`;
   function card(w, { related = false } = {}) {
     return `<article class="word-card" style="--h:${w.topic?.hue ?? 175}">
-      <div class="art">${pic(w.en, w.vi)}${heart(w)}</div>
+      ${artOf(w, heart(w))}
       <h2 lang="en">${w.en}</h2><p class="mute">${w.ipa}</p><p class="vi">${w.vi}</p>
       <div class="row">${speaker(w.en)}${speaker(w.en, `Nghe chậm: ${w.en}`, true)}
         <button type="button" class="btn small repeat" data-repeat="${esc(w.en)}">Bé nhắc lại</button></div>
@@ -66,7 +68,7 @@ const Play = (() => {
   }
 
   /* Học từng thẻ trước khi luyện tập. */
-  function slides(items, render, sayOf, { title, exit, done, last: finalText = 'Vào luyện tập' }) {
+  function slides(items, render, sayOf, { title, exit, done, last: finalText = 'Vào luyện tập', ready = null }) {
     let at = 0;
     function paint() {
       const last = at === items.length - 1;
@@ -77,7 +79,11 @@ const Play = (() => {
       $('#back')?.addEventListener('click', () => { at--; paint(); });
       $('#next').addEventListener('click', () => { if (last) done(); else { at++; paint(); } });
       $('#next').focus({ preventScroll: true });
-      speak(sayOf(items[at]));
+      const said = sayOf(items[at]);
+      if (said) speak(said);
+      const alive = $('.alive');
+      if (alive) App.enliven(alive, alive.dataset.say);
+      ready?.(items[at], $('#next'));
     }
     paint();
   }
@@ -88,6 +94,7 @@ const Play = (() => {
     <button type="button" class="letter-word" data-say="${l.en}">${pic(l.en, l.vi)}<span><b lang="en">${l.en}</b><br>${l.vi}</span></button></article>`;
 
   function startLesson(lesson, exit, direct = false) {
+    App.setView(lesson.letters ? 'classroom' : App.viewOf(lesson.words, 'street'));
     const train = () => {
       const questions = lesson.letters ? letterQuestions(lesson.letters) : lesson.talk ? talkQuestions(lesson.words) : wordQuestions(lesson.words, lesson.unit.level);
       quiz(questions, {
@@ -282,7 +289,7 @@ const Play = (() => {
       }
       show(`<div class="stage quiz"><div class="bar"><button type="button" class="close" id="exit" aria-label="Thoát">✕</button>
         ${meter(at, queue.length, `Câu ${at + 1} trên ${queue.length}`)}${game ? `<span class="points" aria-label="${points} điểm">${pic('ui-star')}${points}</span>` : `<span class="mute">${at + 1}/${queue.length}</span>`}</div>
-        <h1>${ASKS[type]} <button type="button" class="read-vi" data-vi="${ASKS[type]}" aria-label="Đọc câu hỏi">${icon.help}</button></h1>${body}<div role="status" id="told"></div></div>`, 'Luyện tập');
+        ${App.asker(`${ASKS[type]} <button type="button" class="read-vi" data-vi="${ASKS[type]}" aria-label="Đọc câu hỏi">${icon.help}</button>`)}${body}<div role="status" id="told"></div></div>`, 'Luyện tập');
       $('#exit').addEventListener('click', () => { exit(); focusHead(); });
       focusHead();
       setTimeout(() => { if (queue[at + 1]?.w) App.warm(queue[at + 1].w.en); }, 1200); // âm thanh của câu sau
@@ -446,6 +453,7 @@ const Play = (() => {
         if (w) wrong.add(w);
         if (retry) queue.push(q);
       }
+      App.mood(right);
       const praise = combo >= 3 ? `${combo} câu đúng liền!` : shuffle(['Đúng rồi!', 'Giỏi quá!', 'Tuyệt vời!', 'Chính xác!'])[0];
       const box = $('#told');
       box.innerHTML = `<div class="told ${right ? 'ok' : 'no'}">${pic(image)}<div><strong>${right ? `✓ ${praise}` : '✗ Gần đúng rồi!'}</strong><p>${right ? '' : 'Đáp án: '}${esc(answer)}</p></div>
@@ -474,7 +482,9 @@ const Play = (() => {
     return b;
   }
 
-  function results({ right, total, percent, wrong = new Set(), points, record, best, xp, again, next, unit }, exit) {
+  // Các từ vừa học diễu hành ở màn hình kết thúc: chạm để nghe, tự nói lại một lần nữa.
+  const parade = words => (words.length ? `<div class="parade"><p>Bé chạm từng hình và nói to nhé!</p><div>${words.slice(0, 8).map(w => `<button type="button" class="alive" data-say="${esc(w.en)}">${pic(w.en, w.vi)}<span lang="en">${esc(w.en)}</span></button>`).join('')}</div></div>` : '');
+  function results({ right, total, percent, wrong = new Set(), points, record, best, xp, again, next, unit, words = [] }, exit) {
     const fresh = reward(xp);
     const day = App.dayLog();
     const goal = App.saved.goal;
@@ -487,6 +497,7 @@ const Play = (() => {
       ${fresh.map(b => `<div class="new-badge">${pic(b.img)}<p><b>Huy hiệu mới: ${b.title}</b><br>${b.about}</p></div>`).join('')}
       ${World.note()}
       ${wrong.size ? `<h2>Từ cần xem lại</h2><div class="related">${[...wrong].map(w => `<button type="button" data-word="${esc(w.en)}">${pic(w.en)}<span lang="en">${w.en}</span></button>`).join('')}</div>` : ''}
+      ${wrong.size ? '' : parade(words)}
       <div class="row foot">${next ? `<a class="btn" href="${next.href}">${next.text}</a>` : ''}${again ? `<button type="button" class="btn ${next ? 'line' : ''}" id="again">Chơi lại</button>` : ''}<button type="button" class="btn line" id="exit">Quay về</button></div></div>`, 'Kết quả');
     $('#again')?.addEventListener('click', again);
     $('#exit').addEventListener('click', () => { exit(); focusHead(); });
@@ -582,6 +593,7 @@ const Play = (() => {
 
   // course: chơi với đúng các từ của một bài trong chương trình học: { words, done, next }.
   function startGame(id, topicId, exit, course = null) {
+    if (!course) App.setView(topicId ? App.viewOf(TOPIC_WORDS.get(topicId)) : 'playground');
     const again = () => startGame(id, topicId, exit, course);
     const all = course ? course.words : topicId ? TOPIC_WORDS.get(topicId) : PICTURED;
     const spellable = all.filter(simple).length >= (course ? 3 : 6) ? all.filter(simple) : PICTURED.filter(simple);
@@ -628,7 +640,7 @@ const Play = (() => {
   // Khung chung cho các trò không dùng dạng câu hỏi.
   function arena(title, body, exit, onLeave) {
     show(`<div class="stage quiz"><div class="bar"><button type="button" class="close" id="exit" aria-label="Thoát">✕</button><span id="info" class="mute"></span><span class="points">${pic('ui-star')}<span id="points">0</span></span></div>
-      <h1>${title} <button type="button" class="read-vi" data-vi="${title}" aria-label="Đọc hướng dẫn">${icon.help}</button></h1>${body}<p role="status" id="told" class="sr"></p></div>`, 'Trò chơi', onLeave);
+      ${App.asker(`${title} <button type="button" class="read-vi" data-vi="${title}" aria-label="Đọc hướng dẫn">${icon.help}</button>`, 'happy')}${body}<p role="status" id="told" class="sr"></p></div>`, 'Trò chơi', onLeave);
     $('#exit').addEventListener('click', () => { exit(); focusHead(); });
     focusHead();
   }
@@ -812,9 +824,11 @@ const Play = (() => {
   }
 
   main.addEventListener('click', e => {
+    const alive = e.target.closest('.alive');
+    if (alive) App.enliven(alive, alive.dataset.say);
     const b = e.target.closest('[data-vi]');
     if (b) App.speakVi(b.dataset.vi);
   });
 
-  return { slides, art, artName, spot, wordQuestions, letterQuestions, orderable, simple, BLEND, has, card, letterCard, repeat, startLesson, startReview, startGame, actOut, face, quiz, results, GAMES, unitOf, knows };
+  return { slides, art, artOf, artName, spot, wordQuestions, letterQuestions, orderable, simple, BLEND, has, card, letterCard, repeat, startLesson, startReview, startGame, actOut, face, quiz, results, parade, GAMES, unitOf, knows };
 })();

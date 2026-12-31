@@ -31,6 +31,12 @@ const Plan = (() => {
       ${t.done ? `<a class="tag ok" href="${Course.hrefOf(t)}">✓ Đã xong</a>` : open ? `<a class="btn small${t === next ? '' : ' line'}" href="${Course.hrefOf(t)}" aria-label="Bắt đầu: ${esc(t.step.title)}">Bắt đầu</a>` : '<span class="tag">Mở sau</span>'}</li>`;
   }
   const BASICS = 'Nếu bé mới bắt đầu học tiếng Anh, <a href="#chuong-trinh-B">chương trình 5–6 tuổi</a> dạy chữ cái và từ cơ bản, vào học sẽ dễ hơn.';
+  // Tranh của bài: các từ sắp học đứng trong khung cảnh của bài, Hà Phương chờ sẵn.
+  function lessonScene(it) {
+    const names = it.letters ? it.letters.map(l => l.en) : Course.vocab(it).map(w => (it.u === 'abc' ? LETTERS.find(l => l.letter === w)?.en : w)).concat(it.old.map(w => w.en));
+    const items = [...new Set(names)].slice(0, 4).map((en, k) => [pic(en), [27, 46, 65, 83][k], [9, 15, 8, 14][k], 15]);
+    return App.scene(App.viewOf([...it.words, ...it.old].filter(w => w.topic), it.letters || it.u === 'abc' ? 'classroom' : World.viewOf(it.m)), [[bip('happy', 'HI!'), 4, 5, 21], ...items], 'wide');
+  }
   const entryName = e => (e.r ? 'Buổi ôn vui' : e.item.title);
   function dayPage() {
     const p = Course.program();
@@ -48,6 +54,7 @@ const Plan = (() => {
     const coming = Course.pending(p).find(it => !tasks.some(t => t.item === it));
     const items = [...new Set(tasks.map(t => t.item).filter(Boolean))];
     show(`<div class="page">${head('Buổi học hôm nay', `${DAYS[Course.dow(now)]}, ${dm(now)} · ${p.title}`, 'ui-target')}${links('#hoc')}
+      ${next?.item ? `<a class="lesson-scene" href="${Course.hrefOf(next)}" aria-label="Học: ${esc(next.item.title)}">${lessonScene(next.item)}<span class="lesson-name"><b>${next.item.title}</b><small>${World.placeOf(next.item.m)}</small></span></a>` : ''}
       ${!plan ? `<div class="note row between"><p>Chưa có lịch học. Ba mẹ chọn ngày học và số phút, app sẽ xếp bài cho từng ngày.</p><a class="btn small" href="#dat-lich">Đặt lịch học</a></div>`
         : plan.pause ? '<div class="note row between"><p>Lịch đang tạm dừng. Bé vẫn học được bài kế tiếp nếu thích.</p><a class="btn small" href="#dat-lich">Tiếp tục lịch</a></div>'
           : plan.start > now ? `<div class="note"><p>Lịch bắt đầu từ ${DAYS[Course.dow(plan.start)]} ${dm(plan.start)}. Bé học thử trước cũng được.</p></div>`
@@ -116,6 +123,7 @@ const Plan = (() => {
     const last = it.test ? Course.lastTest(it.id) : null;
     show(`<div class="page narrow" style="--h:${it.p.hue}"><a class="back" href="#chuong-trinh-${it.p.id}">${it.p.title}</a>
       ${head(it.title, it.start ? 'Vài câu ngắn, dễ trước khó sau. Bé trả lời chưa được cũng không sao.' : `${place(it)} · khoảng ${it.min} phút`, imgOf(it))}
+      ${it.test ? '' : `<div class="lesson-scene">${lessonScene(it)}</div>`}
       <section class="panel"><h2>${it.test ? 'Mục đích' : 'Sau bài này bé có thể'}</h2><ul class="dots">${Course.goalsOf(it).map(g => `<li>${g}</li>`).join('')}</ul></section>
       ${open ? '' : `<div class="note row between"><p>Bài này mở sau khi học xong các bài trước.</p>${next ? `<a class="btn small" href="#mo-${next.id}">Mở bài “${next.title}”</a>` : ''}</div>`}
       <section class="panel"><h2>Các hoạt động</h2><ol class="tasks">${it.steps.map((step, i) => { const t = { id: it.id, i, step, item: it, done: !!doneDay(it.id, i) }; return taskRow(t, open && it.steps.findIndex((s, k) => !s.opt && !doneDay(it.id, k)) === i ? t : null); }).join('')}</ol></section>
@@ -140,6 +148,7 @@ const Plan = (() => {
     if (!Course.isOpen(it)) { if (it.p.id === 'A') location.hash = 'be-hoc'; else lessonPage(it); return; }
     if (it.p.id === 'A') { runTiny(it, i); return; }
     const step = it.steps[i];
+    App.setView(App.viewOf([...it.words, ...it.old, ...(it.sounds || [])], it.letters ? 'classroom' : World.viewOf(it.m)));
     const now = { it, i, step, done: () => Course.mark(id, i), next: () => onward(it, i) || HOME, exit: () => { location.hash = Course.todayTasks().tasks.some(t => t.item === it) ? 'hoc' : `mo-${id}`; } };
     RUN[step.k](now, step.arg);
   }
@@ -150,7 +159,7 @@ const Plan = (() => {
     now.done();
     reward(xp);
     const next = now.next();
-    show(`<div class="stage end">${bip('cheer', 'GOOD!')}<h1>${text}</h1><p>Bé được cộng ${xp} điểm.</p>${isDone(now.it) ? `<p><b>Xong cả bài “${now.it.title}” rồi!</b></p>` : ''}${World.note()}
+    show(`<div class="stage end">${bip('cheer', 'GOOD!')}<h1>${text}</h1>${Play.parade(now.it.words || [])}<p>Bé được cộng ${xp} điểm.</p>${isDone(now.it) ? `<p><b>Xong cả bài “${now.it.title}” rồi!</b></p>` : ''}${World.note()}
       <div class="row foot"><a class="btn" href="${next.href}">${next.text}</a><button type="button" class="btn line" id="exit">Nghỉ một chút</button></div></div>`, now.step.title);
     $('#exit').addEventListener('click', () => { now.exit(); focusHead(); });
     App.confetti();
@@ -159,7 +168,7 @@ const Plan = (() => {
   }
   const quizOf = (now, questions, { words = [], base = 4 } = {}) => {
     const again = () => quizOf(now, questions, { words, base });
-    Play.quiz(questions, { exit: now.exit, retry: true, finish({ wrong, right }) { learn(words, wrong); now.done(); return { xp: base + right, again, next: now.next() }; } });
+    Play.quiz(questions, { exit: now.exit, retry: true, finish({ wrong, right }) { learn(words, wrong); now.done(); return { xp: base + right, again, next: now.next(), words: now.it.words }; } });
   };
   const withPic = list => list.filter(w => w.topic);
   // Đủ từ để chơi: từ của bài trước, rồi mới mượn từ đã học trước đó.
@@ -168,7 +177,7 @@ const Plan = (() => {
     const list = fill(withPic);
     return list.length < 4 ? fill(x => x) : list;
   };
-  const sayCard = (en, vi, img, extra = '') => `<article class="word-card"><div class="art">${img}</div><p class="say-line" lang="en">${en}</p><p class="mute">${vi}</p>${extra}
+  const sayCard = (en, vi, img, extra = '', shown = en, art = `<div class="art">${img}</div>`) => `<article class="word-card">${art}<p class="say-line" lang="en">${shown}</p><p class="mute">${vi}</p>${extra}
     <div class="row">${speaker(en)}${speaker(en, 'Nghe chậm', true)}<button type="button" class="btn small repeat" data-repeat="${esc(en)}">Bé nhắc lại</button></div><p class="turn" role="status"></p></article>`;
   const stage = (now, title, body) => { show(`<div class="stage quiz"><div class="bar"><button type="button" class="close" id="exit" aria-label="Thoát">✕</button><span class="mute">${now.it.title}</span></div><h1>${title}</h1>${body}</div>`, title); $('#exit').addEventListener('click', () => { now.exit(); focusHead(); }); };
 
@@ -220,9 +229,56 @@ const Plan = (() => {
       const list = [...new Set([...it.old, ...shuffle(it.before.filter(dueNow)).sort((a, b) => box(a) - box(b)), ...shuffle(it.before.slice(-24))])].slice(0, 6);
       quizOf(now, Play.wordQuestions(list, 1, it.p.age).slice(0, list.length), { words: list, base: 3 });
     },
-    cards(now) { Play.slides(now.it.words, w => Play.card(w), w => w.en, { title: now.step.title, exit: now.exit, last: 'Xong', done: () => cheer(now, 4, `Bé vừa gặp ${now.it.words.length} từ mới!`) }); },
+    // Cứ hai, ba thẻ mới thì hỏi lại một từ vừa gặp, để bé tự nhớ chứ không chỉ xem.
+    cards(now) {
+      const { words } = now.it;
+      const checks = shuffle(words);
+      const items = [];
+      words.forEach((w, k) => {
+        items.push({ w });
+        const met = words.slice(0, k + 1);
+        if (k && (k % 2 === 0 || k === words.length - 1)) { const c = checks.findIndex(x => met.includes(x)); items.push({ w: checks.splice(c, 1)[0], met }); }
+      });
+      const peek = ({ w, met }) => `<div class="quiz peek">${App.asker(ASKS.listen)}<div class="row">${speaker(w.en, 'Nghe lại').replace('class="say', 'class="say big')}</div><div class="opts pics ${met.length > 2 ? 'three' : ''}">${shuffle([w, ...shuffle(met.filter(o => o !== w)).slice(0, 2)]).map(o => `<button type="button" class="opt" data-w="${esc(o.en)}" aria-label="Hình ${esc(o.vi)}">${pic(o.en)}</button>`).join('')}</div><p role="status" id="tip" class="mute"></p></div>`;
+      Play.slides(items, x => (x.met ? peek(x) : Play.card(x.w)), x => x.w.en, { title: now.step.title, exit: now.exit, last: 'Xong', done: () => cheer(now, 4, `Bé vừa gặp ${words.length} từ mới!`), ready(x, next) {
+        if (!x.met) return;
+        next.disabled = true;
+        $$('.peek .opt').forEach(b => b.addEventListener('click', () => {
+          const got = b.dataset.w === x.w.en;
+          speak(b.dataset.w);
+          if (!got) { b.disabled = true; $(`.peek .opt[data-w="${x.w.en}"]`).classList.add('hint'); $('#tip').textContent = `Đó là “${byEn.get(b.dataset.w).vi}”. Mình tìm “${x.w.vi}” nhé.`; setTimeout(() => { if (b.isConnected && next.disabled) speak(x.w.en); }, 1300); return; }
+          $$('.peek .opt').forEach(o => { o.disabled = true; });
+          b.classList.add('ok');
+          App.enliven(b, x.w.en);
+          App.mood(true);
+          sfx.right();
+          $('#tip').textContent = `${x.w.en}: ${x.w.vi}`;
+          next.disabled = false;
+          next.focus({ preventScroll: true });
+        }));
+      } });
+    },
+    // Lượt đầu nói theo, lượt sau chỉ còn hình: bé tự nói câu rồi mới nghe lại.
     say(now) {
-      Play.slides([...now.it.words, ...now.it.old].slice(0, 8), w => sayCard(w.ex, w.exVi, pic(w.en, w.vi)), w => w.ex, { title: now.step.title, exit: now.exit, last: 'Xong', done: () => cheer(now, 4, 'Bé nói theo rất chăm!') });
+      const words = [...now.it.words, ...now.it.old].slice(0, 8);
+      const items = [...words.map(w => ({ w })), ...shuffle(words).slice(0, 3).map(w => ({ w, alone: true }))];
+      const mark = w => (Play.has(w.ex, w.en) ? w.ex.replace(new RegExp(`\\b${w.en}\\b`, 'i'), '<mark>$&</mark>') : w.ex);
+      Play.slides(items, ({ w, alone }) => (alone
+        ? `<div class="quiz">${App.asker(ASKS.recall)}<article class="word-card">${Play.artOf(w)}<p class="mute">${w.exVi}</p><button type="button" class="btn" id="reveal">Bé nói rồi, nghe lại</button><div id="full"></div></article></div>`
+        : sayCard(w.ex, w.exVi, '', '', mark(w), Play.artOf(w))), x => (x.alone ? '' : x.w.ex), { title: now.step.title, exit: now.exit, last: 'Xong', done: () => cheer(now, 4, 'Bé tự nói được câu rồi!'), ready({ w, alone }, next) {
+        if (!alone) return;
+        if (App.saved.age === 5) App.speakVi(ASKS.recall);
+        next.disabled = true;
+        $('#reveal').focus({ preventScroll: true });
+        $('#reveal').addEventListener('click', e => {
+          e.currentTarget.remove();
+          $('#full').innerHTML = `<p class="say-line" lang="en">${mark(w)}</p><div class="row">${speaker(w.ex)}${speaker(w.ex, 'Nghe chậm', true)}</div>`;
+          App.mood(true);
+          speak(w.ex);
+          next.disabled = false;
+          next.focus({ preventScroll: true });
+        });
+      } });
     },
     // Luyện có trợ giúp: chọn nhầm thì được gợi ý và thử lại, không tính điểm.
     guide(now) {
@@ -236,7 +292,7 @@ const Plan = (() => {
         const others = shuffle((pool.length > 2 ? pool : App.groupOf(w)).filter(o => o !== w && o.vi !== w.vi && !SIMILAR.some(s => s.includes(w.en) && s.includes(o.en)) && !Play.has(w.ex, o.en))).slice(0, gap ? 1 : 2);
         const line = w.ex.replace(new RegExp(`\\b${w.en}\\b`, 'i'), '<b>_____</b>');
         show(`<div class="stage quiz"><div class="bar"><button type="button" class="close" id="exit" aria-label="Thoát">✕</button>${meter(k, rounds.length, `Câu ${k + 1} trên ${rounds.length}`)}<span class="mute">${k + 1}/${rounds.length}</span></div>
-          <h1>${gap ? ASKS.gap : ASKS.listen}</h1><div class="ask">${gap ? `${pic(w.en, w.vi, 'big')}<p class="line" lang="en">${line}</p><p class="mute">${w.exVi}</p>` : `<div class="row"><span lang="en">${w.en}</span>${speaker(w.en)}${speaker(w.en, 'Nghe chậm', true)}</div>`}</div>
+          ${App.asker(gap ? ASKS.gap : ASKS.listen)}<div class="ask">${gap ? `${pic(w.en, w.vi, 'big')}<p class="line" lang="en">${line}</p><p class="mute">${w.exVi}</p>` : `<div class="row"><span lang="en">${w.en}</span>${speaker(w.en)}${speaker(w.en, 'Nghe chậm', true)}</div>`}</div>
           <div class="opts ${gap ? '' : 'pics three'}">${shuffle([w, ...others]).map(o => `<button type="button" class="opt" data-w="${esc(o.en)}"${gap ? ' lang="en"' : ` aria-label="Hình ${esc(o.vi)}"`}>${gap ? o.en : pic(o.en)}</button>`).join('')}</div><p role="status" id="tip" class="mute"></p></div>`, now.step.title);
         $('#exit').addEventListener('click', () => { now.exit(); focusHead(); });
         focusHead();
@@ -253,6 +309,7 @@ const Plan = (() => {
           }
           over = true;
           b.classList.add('ok');
+          App.mood(true);
           sfx.right();
           await new Promise(ok => { setTimeout(ok, 300); });
           await speak(gap ? w.ex : w.en);
@@ -303,7 +360,7 @@ const Plan = (() => {
     },
     text(now, id) {
       const t = TEXTS[id];
-      stage(now, `<span lang="en">${t.en}</span>`, `<div class="word-card reading">${pic(t.img)}<ul>${t.lines.map(([en, vi]) => `<li>${speaker(en)}<div><p lang="en">${en}</p><details><summary>Nghĩa</summary>${vi}</details></div></li>`).join('')}</ul></div>
+      stage(now, `<span lang="en">${t.en}</span>`, `<div class="word-card reading"><ul class="illustrated">${t.lines.map(([en, vi], k) => `<li>${lineArt(id, k)}${speaker(en)}<div><p lang="en">${en}</p><details><summary>Nghĩa</summary>${vi}</details></div></li>`).join('')}</ul></div>
         <p>Bé tự đọc trước, câu nào khó thì bấm loa.</p><div class="row foot"><button type="button" class="btn line" id="all">Nghe cả bài</button><button type="button" class="btn" id="go">Trả lời câu hỏi</button></div>`);
       focusHead();
       $('#all').addEventListener('click', () => readAll(t));
@@ -359,10 +416,17 @@ const Plan = (() => {
   };
   const drill = ([en, right, others, vi, img]) => ({ type: en.includes('___') ? 'gap' : 'choose', en, right, others, vi, img, skill: 'line' });
   const asksOf = (t, withText) => t.ask.map(([en, vi, right, others]) => ({ type: 'choose', en, vi, right, others, img: withText ? '' : t.img, text: withText ? t.lines.map(l => l[0]).join(' ') : '', skill: withText ? 'read' : 'hear' }));
+  const lineArt = (id, k) => { const img = LINE_ART[id]?.[k]; return img && img !== '-' ? pic(img) : '<span class="pic"></span>'; };
+  // Đọc đến câu nào thì câu đó sáng lên.
   async function readAll(t) {
     const b = $('#all');
     b.disabled = true;
-    for (const [en] of t.lines) if (!b.isConnected || !await speak(en)) break;
+    const rows = $$('.illustrated li');
+    for (const [k, [en]] of t.lines.entries()) {
+      rows.forEach((r, i) => r.classList.toggle('lit', i === k));
+      if (!b.isConnected || !await speak(en)) break;
+    }
+    rows.forEach(r => r.classList.remove('lit'));
     b.disabled = false;
   }
 

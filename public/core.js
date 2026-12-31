@@ -403,6 +403,10 @@ const App = (() => {
       </g></svg>`;
   }
 
+  // Hà Phương ngồi cạnh câu hỏi. Lúc bé đang nghĩ thì ngồi yên, có kết quả mới cử động.
+  const asker = (html, face = 'happy') => `<div class="asker"><span aria-hidden="true">${bip(face, '?')}</span><h1 id="title">${html}</h1></div>`;
+  const mood = ok => { const box = $('.asker > span'); if (box) box.innerHTML = bip(ok ? 'cheer' : 'happy', ok ? 'YES!' : 'OK'); };
+
   // Phông nền minh họa cho truyện và trang chủ đề, khung 800 x 450.
   const hills = (a, b) => `<path d="M0 300q160-90 330-20t470-30v200H0z" fill="${a}"/><path d="M0 360q220-60 430-10t370-20v120H0z" fill="${b}"/>`;
   const puff = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><circle r="26"/><circle cx="30" cy="-12" r="32"/><circle cx="64" r="26"/><rect x="0" y="0" width="64" height="26"/></g>`;
@@ -419,10 +423,36 @@ const App = (() => {
     castle: `<path fill="#c9b8ff" d="M0 0h800v450H0z"/>${puff(90, 80, .9)}${puff(610, 100, .9)}<path d="M0 290q160-80 330-20t470-30v210H0z" fill="#8fdc6c"/><g transform="translate(400 300)"><path d="M-130 20v-130h260V20z" fill="#ffd3e4"/><path d="M-170 20v-190h70V20zM100 20v-190h70V20zM-36 20v-220h72V20z" fill="#ffb3d1"/><path d="M-182-170l47-72 47 72zM88-170l47-72 47 72zM-50-200L0-286l50 86z" fill="#7c6cf0"/><path d="M-26 20v-44a26 26 0 0 1 52 0v44z" fill="#8a4b6d"/><g fill="#fff"><circle cx="-135" cy="-110" r="12"/><circle cx="135" cy="-110" r="12"/><circle cy="-140" r="14"/></g></g><path d="M0 350q220-60 430-10t370-20v130H0z" fill="#6cc95a"/>`,
     desert: `<path fill="#ffdf9e" d="M0 0h800v450H0z"/><circle cx="640" cy="90" r="50" fill="#fff3b0"/><path d="M130 290l120-150 120 150z" fill="#e9a95c"/><path d="M250 140l120 150h-70z" fill="#d08f45"/><path d="M0 280q200-60 410-10t390-30v210H0z" fill="#f7bf6a"/><path d="M0 350q220-50 430-10t370-20v130H0z" fill="#f0ab4c"/><g fill="none" stroke="#3fa35b" stroke-width="22" stroke-linecap="round"><path d="M560 300V190M560 260h-34v-30M560 240h34v-34"/></g>`,
     space: `<path fill="#241a5e" d="M0 0h800v450H0z"/><g fill="#fff">${[[50, 60], [150, 160], [250, 70], [330, 200], [430, 60], [520, 170], [740, 70], [690, 230], [90, 260], [600, 40]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${3 + i % 3}"/>`).join('')}</g><circle cx="640" cy="130" r="52" fill="#ff9f6b"/><path d="M560 160q90 20 170-66" fill="none" stroke="#ffe08a" stroke-width="12" stroke-linecap="round"/><circle cx="130" cy="110" r="30" fill="#6fd3ff"/><path d="M0 350q200-60 400-30t400-10v140H0z" fill="#b8a9e8"/><g fill="#9c8bd6"><ellipse cx="150" cy="400" rx="50" ry="13"/><ellipse cx="420" cy="380" rx="36" ry="10"/><ellipse cx="660" cy="410" rx="56" ry="14"/></g>`,
+    kitchen: `<path fill="#ffe9b8" d="M0 0h800v330H0z"/><g fill="#fff" opacity=".6">${Array.from({ length: 24 }, (_, i) => `<rect x="${i % 8 * 100 + 4}" y="${110 + Math.floor(i / 8) * 70}" width="92" height="62" rx="6"/>`).join('')}</g><path d="M0 330h800v120H0z" fill="#36b3a0"/><path d="M0 316h800v26H0z" fill="#fff"/><g fill="#2b9b8a"><rect x="30" y="356" width="170" height="94" rx="10"/><rect x="220" y="356" width="170" height="94" rx="10"/><rect x="600" y="356" width="170" height="94" rx="10"/></g><rect x="410" y="336" width="170" height="114" rx="10" fill="#e9eef6"/><rect x="430" y="370" width="130" height="66" rx="10" fill="#46407a"/><path d="M440 316h110v-34q0-14-14-14h-82q-14 0-14 14z" fill="#f0263c"/><path d="M432 268h126" stroke="#a50a1b" stroke-width="10" stroke-linecap="round"/><path d="M60 60h230" stroke="#c98a4b" stroke-width="14" stroke-linecap="round"/><g><rect x="84" y="8" width="42" height="46" rx="8" fill="#ff8f6b"/><rect x="140" y="18" width="42" height="36" rx="8" fill="#7ccbff"/><rect x="198" y="4" width="42" height="50" rx="8" fill="#8fdc6c"/></g>`,
+    classroom: `<path fill="#d3ecff" d="M0 0h800v340H0z"/><path d="M0 340h800v110H0z" fill="#e8b877"/><path d="M0 332h800v14H0z" fill="#fff"/><rect x="170" y="40" width="400" height="200" rx="14" fill="#c98a4b"/><rect x="186" y="56" width="368" height="168" rx="6" fill="#2f8a63"/><path d="M220 100q40-30 80 0t80 0M220 150h150M220 184h96" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/><circle cx="490" cy="130" r="32" fill="none" stroke="#ffe14d" stroke-width="7"/><circle cx="690" cy="96" r="44" fill="#fff"/><path d="M690 96V68M690 96l20 12" stroke="#231a4a" stroke-width="7" stroke-linecap="round"/><g><rect x="28" y="70" width="104" height="16" rx="4" fill="#c98a4b"/><rect x="40" y="28" width="20" height="42" fill="#f0263c"/><rect x="62" y="22" width="18" height="48" fill="#ffd23f"/><rect x="82" y="34" width="22" height="36" fill="#7c6cf0"/></g><g fill="#fff3da"><rect x="60" y="370" width="200" height="22" rx="8"/><rect x="540" y="370" width="200" height="22" rx="8"/></g><path d="M80 392v58M240 392v58M560 392v58M720 392v58" stroke="#7a5230" stroke-width="12"/>`,
+    playground: `<path fill="#a5e4ff" d="M0 0h800v450H0z"/>${puff(120, 80, .9)}${puff(600, 60, .8)}${hills('#b6e86f', '#74cf5c')}<g fill="none" stroke-linecap="round"><path d="M80 370l50-190 50 190M330 370l50-190 50 190M130 180h250" stroke="#7c6cf0" stroke-width="13"/><path d="M210 184v120M260 184v120" stroke="#fff" stroke-width="6"/><path d="M620 370V170M690 370V170" stroke="#f0263c" stroke-width="13"/><path d="M620 178q-70 40-90 120t-60 72" stroke="#ffd23f" stroke-width="30"/><path d="M622 230h66M622 280h66M622 330h66" stroke="#f0263c" stroke-width="9"/></g><path d="M196 304h78v14h-78z" fill="#f0263c"/><path d="M604 170l51-52 51 52z" fill="#36c2a8"/>`,
     sky: `<path fill="#7ccbff" d="M0 0h800v450H0z"/>${puff(90, 110, 1.2)}${puff(560, 90, 1)}${puff(330, 200, .8)}<path d="M0 390q60-50 130-20t130-10 150 10 140-10 130 10 120-10v100H0z" fill="#fff"/>`,
   };
   // items: [nội dung html, trái %, dưới %, rộng %]
   const scene = (name, items = [], cls = '') => `<div class="scene ${cls}"><svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name]}</svg>${items.map(([html, x, y, w]) => `<div class="item" style="left:${x}%;bottom:${y}%;width:${w}%">${html}</div>`).join('')}</div>`;
+
+  // Khung cảnh phía sau bài đang học. Lớp phủ sáng (style.css) giữ cho chữ và hình của bài luôn nổi hơn nền.
+  const BACKDROP = { 'mon-an': 'kitchen', 'mon-ngon': 'kitchen', 'bua-an': 'kitchen', 'trai-cay': 'farm', 'truong-hoc': 'classroom', 'lop-hoc': 'classroom', 'chu-cai': 'classroom', 'do-choi': 'playground', 'the-thao': 'playground', 'vui-choi': 'playground', 'cu-dong': 'playground', 'viec-lam': 'playground', 'hoang-da': 'forest', 'trai-dat': 'forest', 'ngay-vui': 'castle' };
+  const viewOf = (words, spare = 'meadow') => { const t = words?.find(w => w.topic)?.topic; return t ? BACKDROP[t.id] || t.scene : spare; };
+  const ground = document.createElement('div');
+  ground.id = 'ground';
+  ground.setAttribute('aria-hidden', 'true');
+  main.before(ground);
+  function setView(name) {
+    if (ground.dataset.view === name) return;
+    ground.dataset.view = name;
+    ground.innerHTML = `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice">${SCENES[name]}</svg>`;
+  }
+
+  // Hình cử động theo nghĩa của từ, chỉ khi từ được đọc lên rồi đứng yên.
+  const motionOf = en => MOTION_OF.get(en) || '';
+  const MOTION_OF = new Map(Object.entries(MOTIONS).flatMap(([m, list]) => list.split(', ').map(w => [w, m])));
+  function enliven(el, en) {
+    const m = motionOf(en) || 'nod';
+    el.classList.remove(...[...el.classList].filter(c => c.startsWith('go-')));
+    void el.offsetWidth;
+    el.classList.add(`go-${m}`);
+  }
 
   function confetti() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -462,6 +492,6 @@ const App = (() => {
     $, $$, main, esc, plain, shuffle, WORDS, byEn, TOPIC_WORDS, PICTURED, LETTERS, groupOf, UNITS, LESSON_LIST, LEVELS, SKILLS, BADGES,
     get saved() { return saved; }, get canSave() { return canSave; },
     save, reset, today, streak, met, knows, due, weak, isDone, stars, nextLesson, path, pathLessons, PATHS, level, dayLog, log, grade, track, doneCount, knownCount, reward, paintStats,
-    speak, speakVi, sing, pauseSong, tube, hush, warm, warmUnit, warmSong, sfx, src, pic, icon, speaker, starRow, meter, WEAR, bip, scene, confetti, show, focusHead,
+    speak, speakVi, sing, pauseSong, tube, hush, warm, warmUnit, warmSong, sfx, src, pic, icon, speaker, starRow, meter, WEAR, bip, scene, SCENES, BACKDROP, viewOf, setView, enliven, asker, mood, confetti, show, focusHead,
   };
 })();

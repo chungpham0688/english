@@ -19,7 +19,8 @@ const Tiny = (() => {
     }));
   const card = (it, cls = '') => `<button type="button" class="toy ${cls}" data-id="${esc(it.id)}" aria-label="${esc(it.vi)}">${it.face}</button>`;
   const twins = new Set(['scared', 'surprised']); // hai mặt cười này khá giống nhau nên không đặt cạnh nhau
-  const bounce = el => { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); };
+  // Hình của từ cử động theo nghĩa, còn lại thì nhún.
+  const bounce = el => { if (el.dataset?.id && byEn.has(el.dataset.id)) { App.enliven(el, el.dataset.id); return; } el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); };
   // Nói tên, tiếng kêu rồi câu ngắn. Trả về false nếu bé đã chạm sang chỗ khác.
   const tell = async (it, line = true) => await speak(it.say) && (!it.cry || await speak(it.cry)) && (!line || await speak(it.line));
 
@@ -95,6 +96,7 @@ const Tiny = (() => {
 
   /* Khám phá tranh: chạm gì cũng có tiếng, chạm hết thì hộp quà hiện ra. */
   const SPOTS = [[5, 48, 25], [38, 54, 24], [70, 47, 25], [7, 4, 26], [38, 3, 25], [69, 5, 26]];
+  const STAND = [[3, 8, 30], [36, 15, 29], [68, 7, 30]]; // ít hình thì cho đứng dưới đất, to hơn
   function book(u, act) {
     const all = itemsOf(u);
     const pages = [];
@@ -104,7 +106,7 @@ const Tiny = (() => {
       const set = pages[at];
       const touched = new Set();
       const last = at === pages.length - 1;
-      page(`${scene(u.scene, set.map((it, i) => [card(it), ...SPOTS[i]]), 'explore')}<div class="acts">${at ? '<button type="button" class="act small" id="prev" aria-label="Trang trước">◀</button>' : ''}<button type="button" class="act small ${last ? 'gift' : ''}" id="next" aria-label="${last ? 'Mở quà' : 'Trang sau'}">${last ? pic('ui-gift') : '▶'}</button></div>`, `${u.title}: khám phá`, { back: u.back || `#be-${u.id}`, hue: u.hue });
+      page(`${scene(u.scene, set.map((it, i) => [card(it), ...(set.length < 4 ? STAND : SPOTS)[i]]), set.length < 4 ? 'explore few' : 'explore')}<div class="acts">${at ? '<button type="button" class="act small" id="prev" aria-label="Trang trước">◀</button>' : ''}<button type="button" class="act small ${last ? 'gift' : ''}" id="next" aria-label="${last ? 'Mở quà' : 'Trang sau'}">${last ? pic('ui-gift') : '▶'}</button></div>`, `${u.title}: khám phá`, { back: u.back || `#be-${u.id}`, hue: u.hue });
       const arm = nudge(() => $$('.toy').find(b => !touched.has(b.dataset.id)), () => {});
       $$('.toy').forEach(b => b.addEventListener('click', () => {
         const it = set.find(x => x.id === b.dataset.id);
@@ -396,6 +398,7 @@ const Tiny = (() => {
 
   /* Bong bóng */
   function pop(u, act) {
+    App.setView('sky');
     const set = shuffle(itemsOf(u)).slice(0, 6);
     let left = set.length;
     page(`<div class="sky">${scene('sky')}${set.map((it, i) => `<button type="button" class="bub b${i}" data-id="${esc(it.id)}" aria-label="${esc(it.vi)}">${it.face}</button>`).join('')}</div>`, `${u.title}: bong bóng`, { back: u.back || `#be-${u.id}`, hue: u.hue });
@@ -415,6 +418,7 @@ const Tiny = (() => {
   /* Đếm vịt từ một đến năm */
   async function count(u, act) {
     const names = u.words;
+    App.setView('meadow');
     const round = async n => {
       page(`${scene('meadow', Array.from({ length: n }, (_, i) => [`<button type="button" class="toy duck" aria-label="Con vịt">${pic('duck')}</button>`, [38, 8, 68, 20, 54][i], [12, 16, 14, 50, 50][i], 25]), 'explore')}<div class="tally" aria-live="polite"></div>`, `${u.title}: đếm vịt`, { back: u.back || `#be-${u.id}`, hue: u.hue });
       let got = 0;
@@ -483,6 +487,7 @@ const Tiny = (() => {
   }
   async function song(u, act) {
     const s = SONGS.find(x => x.id === actName(act)[1]);
+    App.setView(s.scene);
     page(`<div class="film karaoke">${scene(s.scene)}<div class="actor"></div>${bip('cheer', 'LA LA')}</div><p class="lyric" lang="en"></p><div class="acts"><button type="button" class="act small" id="pause" aria-label="Tạm dừng">⏸</button></div>`, s.vi, { back: u ? u.back || `#be-${u.id}` : '#be-nhac', hue: u?.hue ?? 235 });
     App.warmSong(s.id);
     const stage = $('.actor');
@@ -541,7 +546,7 @@ const Tiny = (() => {
   }
 
   const PLAY = { book, film, basket, hide, find, same, pop, count, say, song };
-  const play = (u, act) => PLAY[actName(act)[0]](u, act);
+  const play = (u, act) => { App.setView(u?.scene || 'meadow'); return PLAY[actName(act)[0]](u, act); };
   function open(rest) {
     const cut = rest.indexOf('.');
     const id = cut < 0 ? rest : rest.slice(0, cut);

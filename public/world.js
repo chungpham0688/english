@@ -326,5 +326,7 @@ const World = (() => {
   }
 
   before = tally();
-  return { house, map, land: landPage, note, gain, doors, hello, child, waiting, dayOver, data, lessons, lit, GIFTS, NEW, VIEWS, FOODS, LOCALS, lands: landsOf };
+  // Mỗi học phần là một vùng đất: tên và khung cảnh của nó.
+  const placeAt = m => PLACES[m.id[0]][m.n - 1];
+  return { house, map, land: landPage, note, gain, doors, hello, child, waiting, dayOver, data, lessons, lit, GIFTS, NEW, VIEWS, FOODS, LOCALS, lands: landsOf, viewOf: m => (m ? placeAt(m)[1] : 'meadow'), placeOf: m => (m ? placeAt(m)[0] : '') };
 })();
