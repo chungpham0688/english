@@ -26,9 +26,10 @@ const Plan = (() => {
   function taskRow(t, next) {
     const open = t.item ? Course.isOpen(t.item) : true;
     const where = t.item ? (t.item.test ? t.item.m?.title ?? '' : t.item.title) : 'Chơi lại các từ đã học';
-    return `<li class="${t.done ? 'done' : t === next ? 'now' : ''}">${pic(FACE[t.step.k] || t.step.img)}<div><b>${t.step.title}</b><span>${where} · ${t.step.min} phút${t.step.opt ? ' · tùy thích' : ''}</span></div>
+    return `<li class="${t.done ? 'done' : t === next ? 'now' : ''}">${pic(FACE[t.step.k] || t.step.img)}<div><b>${t.step.title}</b><span>${where ? `${where} · ` : ''}${t.step.min} phút${t.step.opt ? ' · tùy thích' : ''}</span></div>
       ${t.done ? `<a class="tag ok" href="${Course.hrefOf(t)}">✓ Đã xong</a>` : open ? `<a class="btn small${t === next ? '' : ' line'}" href="${Course.hrefOf(t)}" aria-label="Bắt đầu: ${esc(t.step.title)}">Bắt đầu</a>` : '<span class="tag">Mở sau</span>'}</li>`;
   }
+  const BASICS = 'Nếu bé mới bắt đầu học tiếng Anh, <a href="#chuong-trinh-B">chương trình 5–6 tuổi</a> dạy chữ cái và từ cơ bản, vào học sẽ dễ hơn.';
   const entryName = e => (e.r ? 'Buổi ôn vui' : e.item.title);
   function dayPage() {
     const p = Course.program();
@@ -50,11 +51,12 @@ const Plan = (() => {
         : plan.pause ? '<div class="note row between"><p>Lịch đang tạm dừng. Bé vẫn học được bài kế tiếp nếu thích.</p><a class="btn small" href="#dat-lich">Tiếp tục lịch</a></div>'
           : plan.start > now ? `<div class="note"><p>Lịch bắt đầu từ ${DAYS[Course.dow(plan.start)]} ${dm(plan.start)}. Bé học thử trước cũng được.</p></div>`
             : !planned ? '<div class="note"><p>Hôm nay là ngày nghỉ. Bé thích thì học trước bài kế tiếp, không học cũng không sao.</p></div>' : ''}
+      ${p.id !== 'A' && !p.items.some(it => it.steps.some((_, i) => doneDay(it.id, i))) && !Course.lastTest(p.start.id) ? `<div class="note row between"><p>Chưa rõ bé nên bắt đầu từ đâu? Bé làm vài câu ngắn, app sẽ gợi ý học phần vừa sức.${p.id === 'C' ? ` ${BASICS}` : ''}</p><a class="btn small line" href="#mo-${p.start.id}">Xem bé đang ở đâu</a></div>` : ''}
       ${tasks.length ? `<section class="panel day-plan"><div class="row between"><h2>${done === tasks.length ? 'Xong buổi hôm nay rồi, giỏi quá!' : done ? 'Mình học tiếp nào' : planned ? 'Kế hoạch hôm nay' : 'Bài kế tiếp'}</h2>${next ? `<a class="btn" href="${Course.hrefOf(next)}">${done ? 'Học tiếp' : 'Bắt đầu học'}</a>` : ''}</div>
         <div class="day-meter">${meter(done, tasks.length, `Xong ${done} trên ${tasks.length} hoạt động`)}<span>Xong ${done}/${tasks.length} hoạt động · ${left ? `còn khoảng ${left} phút` : `khoảng ${mins} phút`}</span></div>
         <ol class="tasks">${tasks.map(t => taskRow(t, next)).join('')}</ol>
         ${items.map(it => `<p class="aim"><b>${it.title}:</b> ${Course.goalsOf(it).join('. ')}. <a href="#mo-${it.id}">Xem bài</a></p>`).join('')}</section>` : `<section class="panel"><h2>Bé đã học hết ${p.title.toLowerCase()}!</h2><p>Mình có thể ôn lại bài bất kỳ, hoặc chuyển sang chương trình tiếp theo.</p><a class="btn" href="#chuong-trinh">Xem chương trình</a></section>`}
-      ${!next && coming ? `<section class="panel row between"><div class="row">${pic(imgOf(coming))}<div><b>Bài kế tiếp: ${coming.title}</b><br><span class="mute">Bé muốn học thêm thì mở luôn được.</span></div></div><a class="btn line small" href="#mo-${coming.id}">Mở bài</a></section>` : ''}
+      ${!next && coming ? `<section class="panel row between coming"><div class="row">${pic(imgOf(coming))}<div><b>Bài kế tiếp: ${coming.title}</b><br><span class="mute">Bé muốn học thêm thì mở luôn được.</span></div></div><a class="btn line small" href="#mo-${coming.id}">Mở bài</a></section>` : ''}
       ${plan ? `<section><h2>Tuần này</h2><div class="day-meter">${meter(all.filter(e => e.ok).length, all.length, `Xong ${all.filter(e => e.ok).length} trên ${all.length} phần học trong tuần`)}<span>Xong ${all.filter(e => e.ok).length}/${all.length} phần học trong tuần</span></div>${strip(week)}</section>` : ''}
       ${soon.length ? `<section><h2>Sắp tới</h2><ul class="soon">${soon.map(d => `<li><b>${dayName(d.d)}, ${dm(d.d)}</b>${d.entries.map(e => `<span>${pic(e.r ? 'ui-brain' : imgOf(e.item))}${entryName(e)}</span>`).join('')}</li>`).join('')}</ul></section>` : ''}</div>`, 'Buổi học hôm nay');
   }
@@ -483,7 +485,7 @@ const Plan = (() => {
     })();
   }
   const skillRows = sum => `<ul class="skills wide">${Object.keys(SKILLS).filter(k => sum[k]?.[1]).map(k => { const [r, t] = sum[k]; return `<li><span>${SKILLS[k]}</span>${meter(r, t, `${SKILLS[k]}: ${r} trên ${t}`)}<b>${LEVEL(r / t)}</b><small class="mute">${r}/${t}${k === 'speak' ? ' tự đánh dấu' : ''}</small></li>`; }).join('')}</ul>`;
-  const resultPanel = (it, t) => `<section class="panel"><h2>Kết quả ngày ${dm(t.d)}</h2>${skillRows(t.s)}${t.m ? `<p>Gợi ý: bắt đầu từ <b>học phần ${t.m}, ${it.p.modules[t.m - 1].title}</b>. Ba mẹ chọn chỗ bắt đầu ở trang <a href="#dat-lich">Đặt lịch</a>.</p>` : ''}
+  const resultPanel = (it, t) => `<section class="panel"><h2>Kết quả ngày ${dm(t.d)}</h2>${skillRows(t.s)}${t.m ? `<p>Gợi ý: bắt đầu từ <b>học phần ${t.m}, ${it.p.modules[t.m - 1].title}</b>. Ba mẹ chọn chỗ bắt đầu ở trang <a href="#dat-lich">Đặt lịch</a>.</p>${t.m === 1 && it.p.id === 'C' ? `<p>${BASICS}</p>` : ''}` : ''}
     ${t.w?.length ? `<p>Nên xem lại: ${t.w.map(w => `<span lang="en">${esc(w)}</span>${byEn.get(w) ? ` (${byEn.get(w).vi})` : ''}`).join(', ')}.</p>` : ''}<p class="mute">Kết quả chỉ để biết bé cần chơi thêm phần nào, không phải điểm thi.</p></section>`;
 
   /* Lịch: ngày, tuần, tháng */
@@ -526,11 +528,11 @@ const Plan = (() => {
     return `<li class="${e.ok ? 'done' : e.moved ? 'missed' : 'plan'}"><a href="${e.r ? (d.state === 'today' ? `#lam-R.${d.d}.0` : '#on-tap') : `#mo-${e.item.id}`}">${pic(e.r ? 'ui-brain' : imgOf(e.item))}<span><b>${entryName(e)}</b><small>${part}${e.min} phút${note ? ` · ${note}` : ''}</small></span></a></li>`;
   }
   const extraRow = it => `<li class="done"><a href="#mo-${it.id}">${pic(imgOf(it))}<span><b>${it.title}</b><small>✓ Học thêm</small></span></a></li>`;
-  const restText = (d, plan) => (Course.dow(d.d) === 6 && plan && !plan.pause && d.d >= plan.start ? '<a href="#on-tap">Ôn vui, tùy thích</a>' : 'Nghỉ');
+  const restText = (d, plan) => (Course.dow(d.d) === 6 && plan && !plan.pause && d.d >= plan.start ? '<a href="#on-tap">Ôn vui, tùy thích</a>' : plan ? 'Nghỉ' : 'Chưa xếp bài');
   const weekTable = (days, plan) => `<ol class="week">${days.map(d => `<li class="${d.state === 'today' ? 'today-cell' : ''}"><h3><a href="#lich-ngay-${d.d}">${DAYS[Course.dow(d.d)]}</a> <span class="mute">${dm(d.d)}</span></h3>${d.entries.length && plan ? `<p class="mute">${plan.time}, ${d.entries.reduce((n, e) => n + e.min, 0)} phút</p>` : ''}
     ${d.entries.length || d.extra.length ? `<ul>${d.entries.map(e => entryRow(e, d)).join('')}${d.extra.map(extraRow).join('')}</ul>` : `<p class="off">${restText(d, plan)}</p>`}</li>`).join('')}</ol>`;
   function dayView(d, plan) {
-    if (!d.entries.length && !d.extra.length) return `<div class="panel"><p>${d.state === 'past' ? 'Ngày này không có bài.' : 'Ngày nghỉ, bé chơi thoải mái.'} ${d.state === 'past' ? '' : restText(d, plan) === 'Nghỉ' ? '' : restText(d, plan)}</p></div>`;
+    if (!d.entries.length && !d.extra.length) return `<div class="panel"><p>${d.state === 'past' ? 'Ngày này không có bài.' : !plan ? 'Chưa xếp bài cho ngày này.' : `Ngày nghỉ, bé chơi thoải mái. ${restText(d, plan) === 'Nghỉ' ? '' : restText(d, plan)}`}</p></div>`;
     return `<div class="panel">${plan && d.entries.length ? `<p>Bắt đầu lúc <b>${plan.time}</b>, khoảng ${d.entries.reduce((n, e) => n + e.min, 0)} phút.</p>` : ''}${d.entries.map(e => `<ul class="week one">${entryRow(e, d)}</ul>${e.r ? '' : `<ol class="tasks">${e.s.map(i => { const s = e.item.steps[i]; const ok = doneDay(e.item.id, i); return `<li class="${ok ? 'done' : ''}">${pic(s.img)}<div><b>${s.title}</b><span>${s.min} phút</span></div>${ok ? `<span class="tag ok">✓ ${dm(ok)}</span>` : ''}</li>`; }).join('')}</ol>`}`).join('')}
       ${d.extra.length ? `<ul class="week one">${d.extra.map(extraRow).join('')}</ul>` : ''}${d.state === 'today' && Course.nextTask() ? '<a class="btn" href="#hoc">Vào buổi hôm nay</a>' : ''}</div>`;
   }
@@ -685,6 +687,18 @@ const Plan = (() => {
     const left = tasks.filter(t => !t.done).length;
     return ['Buổi học hôm nay', !tasks.length ? 'Đã học hết chương trình' : !left ? '✓ Xong buổi hôm nay' : planned ? `Còn ${left} hoạt động, ${tasks.filter(t => !t.done).reduce((n, t) => n + t.step.min, 0)} phút` : `Bài kế tiếp: ${tasks[0].item?.title ?? ''}`];
   }
+  // Có lịch thì nút lớn ở trang chủ mở đúng buổi học trong lịch: [lời chào, dòng dưới, chữ trên nút, liên kết]
+  function hero() {
+    const { plan } = data();
+    if (!Course.program() || !plan || plan.pause || plan.start > today()) return null;
+    const { tasks, planned } = Course.todayTasks();
+    const next = tasks.find(t => !t.done);
+    if (!tasks.length) return null;
+    if (!next) return ['Bé học xong buổi hôm nay rồi!', 'Giờ mình chơi một chút nhé.', 'Chơi trò chơi', '#tro-choi'];
+    if (!planned) return ['Hôm nay là ngày nghỉ!', 'Bé chơi thoải mái, hoặc xem trước bài kế tiếp.', 'Xem bài kế tiếp', '#hoc'];
+    const more = tasks.some(t => t.done);
+    return [more ? 'Mình học tiếp nào!' : 'Đến giờ học cùng Bíp rồi!', `${more ? 'Tiếp theo' : 'Bài hôm nay'}: <b>${more || !next.item ? next.step.title : next.item.title}</b>`, more ? 'Học tiếp' : 'Bắt đầu học', Course.hrefOf(next)];
+  }
   function parentPanel() {
     const p = Course.program();
     const it = p && Course.nextItem(p);
@@ -704,5 +718,5 @@ const Plan = (() => {
     else return false;
     return true;
   }
-  return { open, tinyToday, homeCard, parentPanel };
+  return { open, tinyToday, homeCard, hero, parentPanel };
 })();

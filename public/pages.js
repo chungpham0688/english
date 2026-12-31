@@ -44,10 +44,12 @@ const Pages = (() => {
     const fresh = !App.doneCount() && !saved.xp;
     const weakest = weakTopics()[0];
     const got = BADGES.filter(b => saved.badges[b.id]);
+    const [hello, line, act, link] = Plan.hero() || [fresh ? 'Chào bé, mình là Bíp!' : day.xp >= saved.goal ? 'Bé giỏi quá, đủ điểm hôm nay rồi!' : 'Bíp chờ bé mãi đấy!',
+      next ? `Bài tiếp theo: <b>${lessonName(next)}</b>` : 'Bé đã học hết các bài. Mình cùng ôn lại nhé!', fresh ? 'Bắt đầu học' : next ? 'Học tiếp' : 'Ôn tập', next ? `#bai-${next.key}` : '#on-tap'];
     show(`<section class="hero">${scene('street')}<div class="hero-in">
-        <div class="bubble"><h1>${fresh ? 'Chào bé, mình là Bíp!' : day.xp >= saved.goal ? 'Bé giỏi quá, đủ điểm hôm nay rồi!' : 'Bíp chờ bé mãi đấy!'}</h1>
-          <p>${next ? `Bài tiếp theo: <b>${lessonName(next)}</b>` : 'Bé đã học hết các bài. Mình cùng ôn lại nhé!'}</p>
-          <a class="btn big" href="${next ? `#bai-${next.key}` : '#on-tap'}">${fresh ? 'Bắt đầu học' : next ? 'Học tiếp' : 'Ôn tập'}</a></div>${bip(day.xp >= saved.goal ? 'cheer' : 'happy')}</div></section>
+        <div class="bubble"><h1>${hello}</h1>
+          <p>${line}</p>
+          <a class="btn big" href="${link}">${act}</a></div>${bip(day.xp >= saved.goal ? 'cheer' : 'happy')}</div></section>
       <div class="page">
       ${App.canSave ? '' : '<p class="warn">Trình duyệt đang chặn lưu dữ liệu nên tiến độ sẽ mất khi đóng trang. Ba mẹ thử tắt chế độ ẩn danh nhé.</p>'}
       <section class="today" aria-label="Hôm nay">
