@@ -573,6 +573,10 @@ const Play = (() => {
     { id: 'doan-thu', only: ['', 'dong-vat'], title: 'Đoán con vật', en: 'Guess the Animal', img: 'ui-paw', hue: 20, about: 'Nghe câu đố, nhìn bóng' },
     { id: 'danh-van', title: 'Thử tài đánh vần', en: 'Spelling Challenge', img: 'ui-medal', hue: 175, about: 'Tự gõ cả từ bằng bàn phím' },
     { id: 'ghep-am', only: [''], title: 'Ghép âm', en: 'Sound Blending', img: 'ui-chat', hue: 95, about: 'Nghe từng âm, ghép lại thành từ' },
+    { id: 'lay-do', title: 'Lấy giúp Hà Phương', en: 'Listen and Fetch', img: 'basket', hue: 30, about: 'Nghe 2 đến 4 từ, nhớ rồi lấy đủ' },
+    { id: 'bien-mat', title: 'Hình nào biến mất?', en: 'What Is Missing?', img: 'ui-brain', hue: 300, about: 'Nhớ hình, rồi tự nói tên' },
+    { id: 'xay-cau', title: 'Xây cầu bằng câu', en: 'Sentence Bridge', img: 'bridge', hue: 200, about: 'Xếp câu đúng để qua sông' },
+    { id: 'dat-do', only: [''], title: 'Nghe và đặt đồ', en: 'Listen and Do', img: 'box', hue: 115, about: 'Nghe lệnh, đặt đồ đúng chỗ' },
     { id: 'the-nhanh', title: 'Thẻ hình siêu tốc', en: 'Flashcard Challenge', img: 'ui-clock', hue: 0, about: 'Đúng hay sai trong 60 giây' },
   ];
 
@@ -593,8 +597,9 @@ const Play = (() => {
       s.plays++;
       return { points, best: old, record: points > old, xp: 3 + Math.min(12, right), again };
     };
-    const run = (type, words) => quiz(words.map((w, i) => ({ type: Array.isArray(type) ? type[i % type.length] : type, w })), { exit, game: true, finish: r => over(r) });
+    const run = (type, words) => quiz(words.map((w, i) => ({ type: Array.isArray(type) ? type[i % type.length] : type, w })), { exit, game: true, retry: !!course, finish: r => over(r) });
     const board = (right, total, wrong, points) => results({ right, total, percent: Math.round(right / total * 100), wrong, ...over({ right, total, wrong, points }) }, exit);
+    const quest = ({ right, total, wrong }) => board(right, total, wrong, right * 15);
     const pick = (list, n) => shuffle(list).slice(0, n);
     const kind = {
       'noi-hinh': () => matching(pick(all, 10), board, exit),
@@ -611,6 +616,10 @@ const Play = (() => {
       'doan-thu': () => run('animal', pick(TOPIC_WORDS.get('dong-vat').filter(w => CLUES[w.en]), 10)),
       'danh-van': () => run('keys', pick(spellable.filter(w => w.en.length <= 7), 8)),
       'ghep-am': () => run('blend', pick(BLEND, 8)),
+      'lay-do': () => Quest.fetch(pick(all, 8), quest, exit),
+      'bien-mat': () => Quest.gone(pick(all, 5), quest, exit),
+      'xay-cau': () => Quest.bridge(pick(all.filter(w => Quest.fits(w.ex)), 5).map(Quest.fromWord), quest, exit),
+      'dat-do': () => Quest.place(5, quest, exit),
       'the-nhanh': () => racing(all, board, exit),
     }[id];
     kind();
@@ -807,5 +816,5 @@ const Play = (() => {
     if (b) App.speakVi(b.dataset.vi);
   });
 
-  return { slides, art, spot, wordQuestions, letterQuestions, orderable, simple, BLEND, has, card, letterCard, repeat, startLesson, startReview, startGame, actOut, face, quiz, results, GAMES, unitOf, knows };
+  return { slides, art, artName, spot, wordQuestions, letterQuestions, orderable, simple, BLEND, has, card, letterCard, repeat, startLesson, startReview, startGame, actOut, face, quiz, results, GAMES, unitOf, knows };
 })();

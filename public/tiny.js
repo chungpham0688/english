@@ -207,6 +207,125 @@ const Tiny = (() => {
     ask(true);
   }
 
+  // Món nào con phải nhờ nhắc thì quay lại sau hai lượt, tới khi tự nghe ra (nhiều nhất hai lần).
+  const recall = goals => {
+    const queue = goals.map(it => ({ it, back: 0 }));
+    return {
+      now: () => queue[0]?.it,
+      next(helped) { const x = queue.shift(); if (helped && x.back++ < 2) queue.splice(Math.min(2, queue.length), 0, x); return queue.length; },
+    };
+  };
+  const apart = (list, n) => { const out = []; for (const o of list) if (out.length < n && !out.some(x => x.id === o.id || (twins.has(x.id) && twins.has(o.id)))) out.push(o); return out; };
+
+  /* Lấy giúp Hà Phương: bốn hình trên kệ, nghe tên rồi bỏ vào giỏ. */
+  async function basket(u, act) {
+    const all = itemsOf(u);
+    const goals = apart(shuffle(all), 5);
+    const line = recall(goals);
+    const got = [];
+    const ask = async first => {
+      const it = line.now();
+      const shelf = shuffle(apart([it, ...shuffle(all)], 4));
+      page(`<button type="button" class="hear" id="hear" aria-label="Nghe lại">${bip('happy', '?')}${icon.say}</button><div class="pick four">${shelf.map(o => card(o)).join('')}</div>
+        <div class="bin" aria-hidden="true">${pic('basket')}${got.map(o => `<span>${o.face}</span>`).join('')}</div>`, `${u.title}: lấy giúp Hà Phương`, { back: u.back || `#be-${u.id}`, hue: u.hue });
+      const target = () => $(`.toy[data-id="${it.id}"]`);
+      const again = () => speak(it.ask);
+      let helped = false;
+      let over = false;
+      let busy = false;
+      const arm = nudge(() => { if (over) return null; helped = true; return target(); }, again);
+      $('#hear').addEventListener('click', () => { again(); arm(); });
+      $$('.toy').forEach(b => b.addEventListener('click', async () => {
+        if (over || busy) return;
+        arm();
+        bounce(b);
+        if (b.dataset.id !== it.id) { // nói tên hình vừa chạm rồi hỏi lại, đợi nghe xong mới chạm tiếp
+          helped = true;
+          busy = true;
+          await speak(all.find(o => o.id === b.dataset.id).say);
+          if (!b.isConnected) return;
+          target().classList.add('hint');
+          await again();
+          busy = false;
+          return;
+        }
+        over = true;
+        b.classList.add('yes');
+        sfx.right();
+        await wait(350);
+        await tell(it, false);
+        if (!b.isConnected) return;
+        if (!got.includes(it)) got.push(it);
+        if (line.next(helped)) ask(); else { await speak(any(TODDLER_YAY)); if (b.isConnected) finish(u, act); }
+      }));
+      const box = $('.pick');
+      if (first) await guide('basket');
+      if (box.isConnected && !over) again();
+    };
+    ask(true);
+  }
+
+  /* Trốn tìm: ba bạn nói tên rồi trốn vào hộp. Con nhớ xem ai ở đâu. */
+  async function hide(u, act) {
+    const all = itemsOf(u);
+    const goals = apart(shuffle(all), 4);
+    const line = recall(goals);
+    const ask = async first => {
+      const it = line.now();
+      const set = shuffle(apart([it, ...shuffle(all)], 3));
+      page(`<button type="button" class="hear" id="hear" aria-label="Nghe lại" disabled>${bip('think', '?')}${icon.say}</button><div class="pick boxes">${set.map((o, i) => `<button type="button" class="toy" data-id="${esc(o.id)}" aria-label="Hộp ${i + 1}">${o.face}<span class="lid" aria-hidden="true">${pic('ui-gift')}</span></button>`).join('')}</div>`, `${u.title}: trốn tìm`, { back: u.back || `#be-${u.id}`, hue: u.hue });
+      const box = $('.pick');
+      const target = () => $(`.toy[data-id="${it.id}"]`);
+      const again = () => speak(it.ask);
+      let helped = false;
+      let over = false;
+      let busy = true;
+      let arm = () => {};
+      $('#hear').addEventListener('click', () => { again(); arm(); });
+      $$('.toy').forEach(b => b.addEventListener('click', async () => {
+        if (over || busy) return;
+        arm();
+        bounce(b);
+        b.classList.add('open');
+        if (b.dataset.id !== it.id) {
+          helped = true;
+          busy = true;
+          await speak(all.find(o => o.id === b.dataset.id).say);
+          await wait(500);
+          if (!b.isConnected) return;
+          b.classList.remove('open');
+          await again();
+          busy = false;
+          return;
+        }
+        over = true;
+        b.classList.add('yes');
+        sfx.right();
+        await wait(350);
+        await tell(it, false);
+        await wait(300);
+        if (!b.isConnected) return;
+        if (line.next(helped)) ask(); else { await speak(any(TODDLER_YAY)); if (b.isConnected) finish(u, act); }
+      }));
+      $$('.toy').forEach(b => b.classList.add('open'));
+      for (const o of set) {
+        const b = $(`.toy[data-id="${o.id}"]`);
+        bounce(b);
+        await speak(o.say);
+        await wait(300);
+        if (!box.isConnected) return;
+      }
+      $$('.toy').forEach(b => b.classList.remove('open'));
+      if (first) await guide('hide');
+      if (!box.isConnected) return;
+      busy = false;
+      $('#hear').disabled = false;
+      arm = nudge(() => { if (over) return null; helped = true; return target(); }, again);
+      again();
+    };
+    ask(true);
+  }
+
   /* Đánh giá nhẹ nhàng: giống trò Nghe và tìm, chỉ ghi lại lần chạm đầu tiên, không báo sai. */
   function check(rounds, title, back, done) {
     let at = 0;
@@ -421,7 +540,7 @@ const Tiny = (() => {
     App.tube($('.player'), v.id, v.title, () => { location.hash = 'be-phim'; });
   }
 
-  const PLAY = { book, film, find, same, pop, count, say, song };
+  const PLAY = { book, film, basket, hide, find, same, pop, count, say, song };
   const play = (u, act) => PLAY[actName(act)[0]](u, act);
   function open(rest) {
     const cut = rest.indexOf('.');

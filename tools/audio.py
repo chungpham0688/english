@@ -38,7 +38,7 @@ for (const u of units) packs['be-' + u.id] = u.letters ? alphabet.flatMap(a => [
   : u.words.flatMap(w => { const en = [].concat(w)[0]; return [en, line(u.id, en), ask(u.id, en)]; });
 // Chương trình học: từ thêm của bé 3-4 tuổi, mẫu câu và đoạn đọc.
 const [programs, phonics] = load('curriculum.js', '[PROGRAMS, PHONICS]');
-const [grammar, texts] = load('practice.js', '[GRAMMAR, TEXTS]');
+const [grammar, texts, orders, orderText] = load('practice.js', '[GRAMMAR, TEXTS, ORDERS, orderText]');
 packs['be-them'] = programs[0].modules.flatMap(m => m.lessons).filter(l => l.w && l.u !== 'abc').flatMap(l => l.w.split(', ').flatMap(w => [w, line(l.u, w), ask(l.u, w)]));
 const whole = (q, a) => (q.includes('___') ? q.replace('___', a).replace(/ \([^)]*\)/, '') : `${q} ${a}`);
 for (const [id, g] of Object.entries(grammar)) packs['mau-cau-' + id] = [...g.say.map(s => s[0]), ...g.drills.flatMap(([q, a, no]) => [...(q.includes('___') ? [] : [q]), whole(q, a), a, ...no])];
@@ -47,6 +47,7 @@ packs['tieng-keu'] = Object.keys(says).map(a => 'keu:' + a);
 packs['loi-dan'] = [...Object.values(guide), ...units.map(u => u.title)].map(t => 'vi:' + t);
 // Tên quà và cảnh ở nhà của Hà Phương chưa có trong chủ đề nào.
 packs['nha'] = [...fs.readFileSync(process.argv[1] + '/world.js', 'utf8').match(/const NEW = \{(.*?)\};/)[1].matchAll(/(?:'([^']+)'|(\w+)): '/g)].map(m => m[1] || m[2]).concat(['room', 'meadow', 'night', 'space']);
+packs['lam-theo'] = orders.map(orderText);
 packs['cau-hoi'] = Object.values(asks).map(t => 'vi:' + t);
 console.log(JSON.stringify(packs));
 '''

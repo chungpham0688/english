@@ -47,5 +47,6 @@ const GUIDE = {
   // Nhà của Hà Phương và bản đồ: nói bằng "mình", không nhắc tên.
   nest: 'Đây là nhà của mình! Con cho mình ăn nhé!', gift: 'Con có quà mới này! Con chạm vào hộp quà nhé!', full: 'Mình no rồi! Cảm ơn con!', back: 'Con về rồi! Mình vui quá!',
   bye: 'Hôm nay con học xong rồi! Hẹn gặp lại con nhé!', atlas: 'Bản đồ phiêu lưu đây! Con muốn đến đâu nào?', land: 'Con chạm vào từng bạn để nghe nhé!', asleep: 'Bạn này đang ngủ. Con học bài để gọi bạn dậy nhé!',
+  basket: 'Mình cần mấy thứ này. Con nghe rồi lấy giúp mình nhé!', hide: 'Các bạn trốn vào hộp rồi! Con nhớ bạn nào ở đâu không?',
   today: 'Bài hôm nay', done: 'Con học xong bài hôm nay rồi! Giỏi quá!',
 };

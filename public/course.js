@@ -11,7 +11,8 @@ const Course = (() => {
     review: ['Ôn từ cũ', 'ui-brain', 2], cards: ['Thẻ từ mới', 'ui-books', 3], say: ['Nói theo Hà Phương', 'speak', 2], guide: ['Luyện cùng Hà Phương', 'ui-bulb', 3], game: ['Trò chơi', 'ui-game', 3], work: ['Bài tập', 'pencil', 3],
     video: ['Video', 'ui-film', 3], letters: ['Thẻ chữ cái', 'ui-abc', 4], lwork: ['Tìm chữ và âm', 'ui-ear', 4], lsay: ['Nói âm theo Hà Phương', 'speak', 3], phonics: ['Âm và chữ', 'ui-ear', 4], grammar: ['Mẫu câu', 'speak', 4], text: ['Đọc hiểu', 'read', 4], hear: ['Nghe hiểu', 'ui-ear', 4], talk: ['Hội thoại đóng vai', 'friend', 4],
     story: ['Truyện tranh', 'read', 4], frame: ['Viết theo mẫu', 'write', 5], blend: ['Ghép âm', 'ui-chat', 2], sounds: ['Đọc từ có âm vừa học', 'ui-abc', 4], line: ['Luyện câu', 'write', 4], test: ['Kiểm tra vui', 'ui-medal', 6],
-    song: ['Hát cùng Hà Phương', 'ui-note', 2], film: ['Xem phim ngắn', 'ui-film', 2], book: ['Khám phá tranh', 'ui-search', 2], find: ['Nghe và tìm', 'ui-ear', 2], same: ['Hình giống nhau', 'puzzle', 2], pop: ['Bong bóng', 'balloon', 2], count: ['Đếm vịt', 'duck', 2],
+    song: ['Hát cùng Hà Phương', 'ui-note', 2], film: ['Xem phim ngắn', 'ui-film', 2], book: ['Khám phá tranh', 'ui-search', 2], find: ['Nghe và tìm', 'ui-ear', 2], same: ['Hình giống nhau', 'puzzle', 2], pop: ['Bong bóng', 'balloon', 2],
+    fetch: ['Lấy giúp Hà Phương', 'basket', 3], gone: ['Hình nào biến mất?', 'ui-brain', 3], bridge: ['Xây cầu bằng câu', 'bridge', 4], place: ['Nghe và đặt đồ', 'box', 3], basket: ['Lấy giúp Hà Phương', 'basket', 3], hide: ['Trốn tìm', 'ui-gift', 3], count: ['Đếm vịt', 'duck', 2],
   };
   const NAME_OF = {
     phonics: id => `Âm và chữ: ${PHONICS[id].title}`, grammar: id => `Mẫu câu: ${GRAMMAR[id].title}`, text: id => `Đọc: ${TEXTS[id].title}`, hear: id => `Nghe: ${TEXTS[id].title}`, story: id => `Truyện: ${STORIES.find(s => s.id === id).title}`,
@@ -23,12 +24,14 @@ const Course = (() => {
 
   function tinySteps(l, i) {
     const x = extras(l);
+    if (l.play) return x;
     if (l.mix) return [...x, step('book'), step('find'), step('same'), step('pop')];
     if (!l.w) return [...x, step('find'), step('pop')];
     return [...x, ...(x.some(s => s.k === 'song') ? [] : [step('film')]), step('book'), step('find'), step(['same', 'pop', 'say'][i % 3])];
   }
   function bigSteps(l, before) {
     const words = l.words.length;
+    if (l.play) return extras(l);
     if (l.letters) { const n = Number(l.x[0].split(':')[1]); return [...(n ? [step('review', n)] : []), step('letters', n), step('lsay', n), step('lwork', n), ...(l.video ? [step('video', l.video)] : [])]; }
     return [
       ...(before.length >= 4 || l.old.length ? [step('review')] : []),
@@ -75,6 +78,7 @@ const Course = (() => {
     const names = it.words.map(w => w.en ?? w);
     const list = [];
     if (it.g) list.push(it.g);
+    if (it.play) list.push('Tự nhớ lại từ đã học mà không cần nhìn gợi ý', ...(it.p.id === 'A' ? [] : ['Nghe hết câu rồi mới làm', 'Tự xếp thành câu đúng']));
     if (it.u === 'abc') list.push(`Nhận ra các chữ ${it.w}`);
     else if (names.length) list.push(`Nghe, hiểu và nói được ${names.length} từ: ${names.join(', ')}`);
     if (it.p.id !== 'A' && it.words.length) list.push(`Nói được câu: “${it.words[0].ex}”`);

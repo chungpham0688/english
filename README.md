@@ -1,6 +1,6 @@
 # Hà Phương English
 
-App web dạy tiếng Anh cho bé 3 đến 8 tuổi: góc 3–4 tuổi chỉ nhìn, nghe và chạm (13 chủ đề, 6 bài hát), 46 chủ đề cho bé 5–8, 774 từ có hình và giọng đọc, bảng chữ cái, video, 8 truyện tranh, đóng vai hội thoại, 15 trò chơi, chương trình học theo tuổi có lịch học, bài đánh giá và báo cáo tuần, góc phụ huynh. HTML, CSS và JavaScript thuần, không cần build.
+App web dạy tiếng Anh cho bé 3 đến 8 tuổi: góc 3–4 tuổi chỉ nhìn, nghe và chạm (13 chủ đề, 6 bài hát), 46 chủ đề cho bé 5–8, 774 từ có hình và giọng đọc, bảng chữ cái, video, 8 truyện tranh, đóng vai hội thoại, 19 trò chơi, chương trình học theo tuổi có lịch học, bài đánh giá và báo cáo tuần, góc phụ huynh. HTML, CSS và JavaScript thuần, không cần build.
 
 Nội dung (`public/`):
 
@@ -8,7 +8,7 @@ Nội dung (`public/`):
 - `topics2.js`: 11 chủ đề cấp 3 thêm vào sau `topics.js`.
 - `topics3.js`: 17 chủ đề từ gần gũi hằng ngày. Từ mới thêm vào đây.
 - `curriculum.js`: 3 chương trình học (3–4, 5–6, 7–8 tuổi), mỗi chương trình 12 học phần, và từ mẫu của bài âm và chữ. Chỉ có dữ liệu; mã `x` của mỗi bài được giải thích ở đầu file.
-- `practice.js`: mẫu câu, đoạn đọc, bài viết theo mẫu dùng trong chương trình.
+- `practice.js`: mẫu câu, đoạn đọc, bài viết theo mẫu, lệnh của trò Nghe và đặt đồ dùng trong chương trình.
 - `topics.js`: từ vựng theo chủ đề, bảng chữ cái, câu đố con vật. Mỗi chủ đề tự chia thành các bài khoảng 4 đến 5 từ.
 - `lessons.js`: 12 bài hội thoại.
 - `toddler.js`, `songs.js`: 13 chủ đề và lời dẫn của góc 3–4 tuổi, thời gian lời bài hát (`songs.js` do `tools/songs.py` tạo ra).
@@ -17,7 +17,7 @@ Nội dung (`public/`):
 - `img/<từ>.webp`: hình của từng từ, tên file là chữ tiếng Anh viết thường, dấu cách đổi thành `-`.
 - `audio/`, `audio.js`: giọng đọc thu sẵn, do `tools/audio.py` tạo ra. Câu chưa có đoạn thu thì trình duyệt tự đọc.
 
-Mã chạy: `core.js` (tiến độ, âm thanh, mảnh giao diện), `play.js` (bài luyện và trò chơi), `tiny.js` (góc 3–4 tuổi), `course.js` (dựng bài từ `curriculum.js`, xếp lịch, dời bài lỡ, lưu kết quả đánh giá), `world.js` (nhà của Hà Phương và bản đồ), `pages.js` (các trang), `plan.js` (các trang của chương trình và lịch học), `app.js` (điều hướng).
+Mã chạy: `core.js` (tiến độ, âm thanh, mảnh giao diện), `play.js` (bài luyện và trò chơi), `quest.js` (trò luyện nhớ: từ bé quên quay lại sau vài lượt), `tiny.js` (góc 3–4 tuổi), `course.js` (dựng bài từ `curriculum.js`, xếp lịch, dời bài lỡ, lưu kết quả đánh giá), `world.js` (nhà của Hà Phương và bản đồ), `pages.js` (các trang), `plan.js` (các trang của chương trình và lịch học), `app.js` (điều hướng).
 
 Chạy thử: `npx wrangler dev`. Đưa lên Cloudflare: `npx wrangler deploy` (mỗi lần đẩy lên `main` cũng tự deploy).
 

@@ -188,3 +188,10 @@ const FRAMES = {
   family: { title: 'Gia đình mình', img: 'family', lines: [['There are ___ people in my family.', 'số người, ví dụ four'], ['My father is ___.', 'ví dụ a driver, tall'], ['My mother is ___.', 'ví dụ a nurse, kind'], ['We like to ___ together.', 'ví dụ cook, watch TV'], ['I love my ___.', 'ví dụ family, grandmother']] },
   holiday: { title: 'Ngày mình thích nhất', img: 'party', lines: [['My favorite day is ___.', 'ví dụ Tet, my birthday'], ['On this day, I eat ___.', 'ví dụ cake, mooncake'], ['I wear ___.', 'ví dụ new clothes'], ['I am with my ___.', 'ví dụ family, friends'], ['I like it because ___.', 'ví dụ it is fun']] },
 };
+
+// Lệnh cho trò Nghe và làm theo: [đồ vật, chỗ, vật mốc]. Một lệnh cho bé 5–6 tuổi, hai lệnh cho bé 7–8 tuổi.
+const ORDERS = [
+  'ball under table', 'book on chair', 'teddy bear on bed', 'apple in basket', 'cat under bed', 'pencil in bag', 'hat on table', 'shoe under chair', 'doll in box', 'cup on table', 'banana in bag', 'dog under table',
+  'ball under table, book on chair', 'cat under bed, hat on table', 'apple in basket, cup on chair', 'pencil in bag, shoe under bed', 'doll in box, teddy bear on bed', 'dog under chair, ball in basket', 'banana in bag, cup on table', 'hat on bed, book in box',
+].map(o => o.split(', ').map(x => { const [, a, how, b] = x.match(/^(.+) (in|on|under) (.+)$/); return [a, how, b]; }));
+const orderText = o => `Put ${o.map(([a, how, b]) => `the ${a} ${how} the ${b}`).join(' and ')}.`;

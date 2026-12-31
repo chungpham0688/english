@@ -172,13 +172,44 @@ const Plan = (() => {
     <div class="row">${speaker(en)}${speaker(en, 'Nghe chậm', true)}<button type="button" class="btn small repeat" data-repeat="${esc(en)}">Bé nhắc lại</button></div><p class="turn" role="status"></p></article>`;
   const stage = (now, title, body) => { show(`<div class="stage quiz"><div class="bar"><button type="button" class="close" id="exit" aria-label="Thoát">✕</button><span class="mute">${now.it.title}</span></div><h1>${title}</h1>${body}</div>`, title); $('#exit').addEventListener('click', () => { now.exit(); focusHead(); }); };
 
-  const GAMES = { B: ['noi-hinh', 'nghe-chon', 'tim-hinh', 'lat-the', 'chu-thieu', 'nghe-cau', 'the-nhanh'], C: ['xep-chu', 'lat-the', 'do-vui', 'xep-cau', 'noi-hinh', 'danh-van', 'nghe-cau'] };
+  const GAMES = { B: ['noi-hinh', 'lay-do', 'tim-hinh', 'bien-mat', 'chu-thieu', 'xay-cau', 'lat-the', 'nghe-cau'], C: ['xep-chu', 'bien-mat', 'xay-cau', 'lat-the', 'lay-do', 'danh-van', 'nghe-cau', 'xep-cau'] };
   function gameFor(it, words) {
     if (withPic(words).length < 4) return 'do-vui'; // từ trong hội thoại không hợp với trò tìm hình
     const list = GAMES[it.p.id];
     const id = list[it.at % list.length];
-    const fits = { 'chu-thieu': Play.simple, 'xep-chu': Play.simple, 'danh-van': w => Play.simple(w) && w.en.length <= 7, 'xep-cau': Play.orderable }[id];
+    const fits = { 'chu-thieu': Play.simple, 'xep-chu': Play.simple, 'danh-van': w => Play.simple(w) && w.en.length <= 7, 'xep-cau': Play.orderable, 'xay-cau': w => Quest.fits(w.ex) }[id];
     return fits && words.filter(fits).length < 4 ? 'noi-hinh' : id;
+  }
+  // Từ cho bài trò chơi: từ bé từng quên, từ đến hạn ôn, rồi tới từ của học phần này.
+  function memoryWords(it, n, fit = () => true) {
+    const own = new Set(Course.counted(it.m.items).flatMap(l => [...l.words, ...(l.sounds || [])]));
+    const box = w => App.saved.words[w.en];
+    const list = [...new Set([...own, ...it.before])].filter(w => w.topic && fit(w));
+    const met = list.filter(App.met);
+    const rank = w => (box(w)?.[0] === 0 ? 0 : own.has(w) ? 1 : box(w)?.[1] <= today() ? 2 : 3);
+    const best = shuffle(met.length >= n ? met : list).sort((a, b) => rank(a) - rank(b));
+    const old = best.filter(w => !own.has(w) && rank(w) === 2).slice(0, 2); // chừa chỗ cho từ cũ đến hạn
+    return [...best.filter(w => !old.includes(w)).slice(0, n - old.length), ...old];
+  }
+  // Chỉ xong khi bé tự nhớ được phần lớn. Chưa được thì mời chơi thêm một lượt, lượt hai luôn được tính.
+  const tried = new Set();
+  function quest(now, words, start) {
+    const key = `${now.it.id}.${now.i}`;
+    start(({ right, total, solid, wrong }) => {
+      learn(words, wrong);
+      const again = () => RUN[now.step.k](now, now.step.arg);
+      if (solid / total < .7 && !tried.has(key)) {
+        tried.add(key);
+        show(`<div class="stage end">${bip('happy', 'AGAIN!')}<h1>Bé nhớ được ${solid} trên ${total} rồi!</h1><p>Mình chơi thêm một lượt cho nhớ lâu nhé.</p><div class="row foot"><button type="button" class="btn" id="again">Chơi lượt nữa</button><button type="button" class="btn line" id="exit">Nghỉ một chút</button></div></div>`, now.step.title);
+        $('#again').addEventListener('click', again);
+        $('#exit').addEventListener('click', () => { now.exit(); focusHead(); });
+        focusHead();
+        return;
+      }
+      tried.delete(key);
+      now.done();
+      Play.results({ right, total, percent: Math.round(right / total * 100), wrong, xp: 5 + right, again, next: now.next() }, now.exit);
+    }, now.exit);
   }
   const RUN = {
     review(now, upto) {
@@ -316,6 +347,14 @@ const Plan = (() => {
         $('#go').addEventListener('click', () => cheer(now, 10, 'Bé viết được cả đoạn rồi!'));
       });
     },
+    fetch(now) { const words = memoryWords(now.it, now.it.p.id === 'B' ? 6 : 8); quest(now, words, (end, exit) => Quest.fetch(words, end, exit)); },
+    gone(now) { const words = memoryWords(now.it, 5); quest(now, words, (end, exit) => Quest.gone(words, end, exit)); },
+    bridge(now, id) {
+      const lines = id ? shuffle(Quest.fromGrammar(id)).slice(0, 2) : [];
+      lines.push(...memoryWords(now.it, 5 - lines.length, w => Quest.fits(w.ex) && !lines.some(l => l.en === w.ex)).map(Quest.fromWord));
+      quest(now, lines.map(l => l.w).filter(Boolean), (end, exit) => Quest.bridge(shuffle(lines), end, exit));
+    },
+    place(now) { quest(now, [], (end, exit) => Quest.place(5, end, exit)); },
     test(now) { bigTest(now); },
   };
   const drill = ([en, right, others, vi, img]) => ({ type: en.includes('___') ? 'gap' : 'choose', en, right, others, vi, img, skill: 'line' });
@@ -337,7 +376,7 @@ const Plan = (() => {
       const last = lessonsOf(p).filter(isDone).slice(-4);
       const letters = last.at(-1)?.u === 'abc';
       const units = last.filter(l => (l.u === 'abc') === letters);
-      tinyRun({ mix: units.slice(-3).map(unitOf), id: 'on', scene: 'meadow', title: 'Ôn vui', hue: 45, letters }, ['find', 'same', 'pop'][today() % 3], done, null);
+      tinyRun({ mix: units.slice(-3).map(unitOf), id: 'on', scene: 'meadow', title: 'Ôn vui', hue: 45, letters }, ['find', 'basket', 'hide'][today() % 3], done, null);
       return;
     }
     const now = { it: { title: 'Buổi ôn vui', need: [] }, step: { title: 'Buổi ôn vui' }, done, next: () => HOME, exit: () => { location.hash = 'hoc'; } };
