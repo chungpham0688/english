@@ -8,7 +8,7 @@ import os
 import re
 import sys
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'img')
 SPEC = '''
@@ -41,8 +41,41 @@ airport 🏢@0,90,166 ✈️@100,0,156|ticket 🎫|passport 🛂|hotel 🏨|beac
 turtle 🐢|whale 🐋|owl 🦉|pear 🍐|cherry 🍒|cucumber 🥒|onion 🧅|mushroom 🍄|burger 🍔|sandwich 🥪|popcorn 🍿|donut 🍩|honey 🍯|farmer 🧑‍🌾|firefighter 🧑‍🚒|pilot 🧑‍✈️|astronaut 🧑‍🚀|police officer 👮
 brain 🧠|bone 🦴|thumb 👍|ring 💍|crown 👑|tie 👔|swimsuit 🩱|sandals 👡|trumpet 🎺|slide 🛝|bubbles 🫧|frisbee 🥏|roller skates 🛼|paper 📄|flag 🚩|magnet 🧲|microscope 🔬|calendar 📆|basket 🧺|broom 🧹|toilet 🚽|soap 🧼|phone 📱
 tractor 🚜|van 🚐|canoe 🛶|cable car 🚠|race car 🏎️|volcano 🌋|island 🏝️|fire 🔥|lightning ⚡|cactus 🌵|ride 🚴|climb 🧗|shower 🚿|cry 😭|laugh 😂
+wolf 🐺|deer 🦌|kangaroo 🦘|panda 🐼|koala 🐨|crocodile 🐊|dolphin 🐬|shark 🦈|crab 🦀|snail 🐌|bee 🐝|ant 🐜|spider 🕷️|ladybug 🐞|mouse 🐁|squirrel 🐿️|hedgehog 🦔|camel 🐫
+gorilla 🦍|parrot 🦜|eagle 🦅|peacock 🦚|swan 🦢|bat 🦇|goat 🐐|rooster 🐓|chick 🐥|dinosaur 🦕|dragon 🐉|hippo 🦛|rhino 🦏|seal 🦭|buffalo 🐃|feather 🪶|park 🏞️|hospital 🏥
+bank 🏦|library 🏛️@0,0,190 📚@100,110,150|restaurant 🏠@0,0,190 🍽️@100,110,150|cinema 🏢@0,0,190 🎬@100,110,150|zoo 🦒@0,0,170 🐘@90,90,166|farm 🛖@0,0,190 🐄@90,110,160|bridge 🌉|stadium 🏟️|castle 🏰|factory 🏭|tent ⛺|village 🏘️|post office 🏤|playground 🎡|bus stop 🚏|traffic light 🚦|gas station ⛽|garden 🏡@0,0,180 🌷@110,110,146
+chef 🧑‍🍳|scientist 🧑‍🔬|singer 🧑‍🎤|judge 🧑‍⚖️|mechanic 🧑‍🔧|builder 👷|worker 🧑‍🏭|detective 🕵️|guard 💂|king 🤴|wizard 🧙|superhero 🦸|fairy 🧚|soccer ⚽@0,60,170 🥅@90,0,166|basketball 🏀|baseball ⚾|tennis 🎾|volleyball 🏐
+badminton 🏸|table tennis 🏓|bowling 🎳|boxing 🥊|karate 🥋|skiing ⛷️|surfing 🏄|ice skating ⛸️|fishing 🎣|camping 🏕️|chess ♟️|painting 🎨|yoga 🧘|magic 🪄|trophy 🏆|salad 🥗|fries 🍟|hot dog 🌭
+spaghetti 🍝|pancake 🥞|waffle 🧇|pie 🥧|cupcake 🧁|lollipop 🍭|dumpling 🥟|sushi 🍣|meat 🥩|bacon 🥓|shrimp 🦐|butter 🧈|salt 🧂|garlic 🧄|pepper 🫑|eggplant 🍆|lettuce 🥬|avocado 🥑
+kiwi 🥝|blueberry 🫐|melon 🍈|peanut 🥜|sweet potato 🍠|teapot 🫖|fork 🍴|knife 🔪|plate 🍽️|bowl 🥣|chopsticks 🥢|bottle 🍼|tired 😫|bored 🥱|shy ☺️|excited 🤩|worried 😟|proud 😊@0,40,190 🥇@120,0,136
+sick 🤒|headache 🤕|sneeze 🤧|mask 😷|medicine 💊|bandage 🩹|thermometer 🌡️|earth 🌍|planet 🪐|sky 🌌|desert 🏜️|forest 🌲@0,0,170 🌳@90,70,180|river 🏞️@0,0,200 💧@140,130,116|wave 🌊@0,0,200 🏄@120,110,136|rock 🪨|wood 🪵|shell 🐚|grass 🌿
+rose 🌹|sunflower 🌻|seed 🌱|palm tree 🌴|storm ⛈️|tornado 🌪️|fog 🌫️|snowflake ❄️|trash 🗑️|recycle ♻️|spring 🌷|summer ⛱️|autumn 🍂|winter ☃️|camera 📷|radio 📻|printer 🖨️|keyboard ⌨️
+headphones 🎧|battery 🔋|candle 🕯️|flashlight 🔦|hammer 🔨|ladder 🪜|saw 🪚|rope 🪢|lock 🔒|box 📦|gift 🎁|letter ✉️|newspaper 📰|coin 🪙|purse 👛|compass 🧭|telescope 🔭|alarm clock ⏰
+sponge 🧽|bucket 🪣|fan 🪭|needle 🪡|yarn 🧶|toothbrush 🪥@30,0,200 🦷@0,130,120|vase 🏺|think 🤔|look 👀|listen 👂@0,0,190 🎶@120,110,136|stand 🧍|throw 🤾|lift 🏋️|row 🚣|juggle 🤹|hug 🤗|kiss 😘|shout 📢
+win 🏆@20,0,200 🎉@130,130,120|dream 😴@0,60,190 💭@120,0,136|call 📞|open 📖@0,40,210 👐@120,120,130|cut ✂️@0,0,180 📄@100,100,156|wash 🧼@0,0,160 🤲@80,90,176|play 🛝@0,0,190 🧒@130,120,130|watch TV 📺@0,0,200 🧒@130,120,130|big 🐘@0,0,256|small 🐁@90,150,76|tall 🦒|short ✏️@80,100,96|long 🐍|fast 🐇@30,30,220 💨@0,150,90|slow 🐢@0,30,200 🐌@140,140,110|new 👟@0,60,196 ✨@130,0,126|old 🏚️|clean 🛏️@0,60,190 ✨@130,0,126
+dirty 👢@0,0,190 🪰@130,130,116|empty 🪹|full 🪺|loud 🔊|quiet 🤫|dark 🌑|bright 🔆|heavy 🏋️‍♂️|strong 💪@0,0,200 🦍@120,110,140|sweet 🍬@0,0,160 😋@90,90,166|sour 🍋@0,0,160 😖@90,90,166|wet 👕@0,0,190 💦@120,110,140|beautiful 💐|cute 🐶@20,30,216 💕@0,0,110|dangerous ⚠️
 @cup 🏆|@medal 🏅|@gift 🎁|@party 🎉|@brain 🧠|@books 📚|@film 🎬|@fire 🔥|@search 🔍|@target 🎯|@bulb 💡|@note 🎵|@abc 🔤|@paw 🐾|@family 👨‍👩‍👧‍👦|@home 🏡|@game 🎮|@chat 💬|@star ⭐|@heart ❤️|@crown 👑|@ear 👂|@clock ⏰
 '''
+
+
+# Tờ lịch cho thứ và tháng: chữ trên tờ lịch là thứ hoặc tháng ghi kiểu Việt Nam.
+CALENDAR = 'Monday T2|Tuesday T3|Wednesday T4|Thursday T5|Friday T6|Saturday T7|Sunday CN|January 1|February 2|March 3|April 4|May 5|June 6|July 7|August 8|September 9|October 10|November 11|December 12'
+
+
+def calendar(text):
+    page = Image.new('RGBA', (512, 512))
+    draw = ImageDraw.Draw(page)
+    month = text.isdigit()
+    draw.rounded_rectangle((40, 60, 472, 480), 60, fill='#ffffff', outline='#c9d8ea', width=8)
+    draw.rounded_rectangle((40, 60, 472, 190), 60, fill='#2f7fe0' if month else '#e8384a')
+    draw.rectangle((40, 130, 472, 190), fill='#2f7fe0' if month else '#e8384a')
+    for x in (150, 362):
+        draw.rounded_rectangle((x - 16, 24, x + 16, 104), 16, fill='#5b5480')
+    font = lambda size: ImageFont.truetype('DejaVuSans-Bold.ttf', size)
+    if month:
+        draw.text((256, 146), 'THÁNG', font=font(56), fill='#ffffff', anchor='mm')
+    draw.text((256, 335), text, font=font(190), fill='#231a4a', anchor='mm')
+    return page.resize((256, 256), Image.LANCZOS)
 
 
 def find(assets, emoji):
@@ -66,6 +99,8 @@ def main(assets, drawn):
             art = find(assets, emoji).resize((size, size), Image.LANCZOS)
             canvas.alpha_composite(art.crop((0, 0, min(size, 256 - x), min(size, 256 - y))), (x, y))
         save(canvas, name.replace('@', 'ui-'))
+    for item in CALENDAR.split('|'):
+        save(calendar(item.split()[1]), item.split()[0])
     if drawn != '-':
         for file in os.listdir(drawn):
             if file.endswith('.png'):

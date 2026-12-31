@@ -1,4 +1,4 @@
-// Thẻ từ, bài luyện và 11 trò chơi.
+// Thẻ từ, bài luyện và 15 trò chơi.
 const Play = (() => {
   'use strict';
 
@@ -66,13 +66,13 @@ const Play = (() => {
   }
 
   /* Học từng thẻ trước khi luyện tập. */
-  function slides(items, render, sayOf, { title, exit, done }) {
+  function slides(items, render, sayOf, { title, exit, done, last: finalText = 'Vào luyện tập' }) {
     let at = 0;
     function paint() {
       const last = at === items.length - 1;
       show(`<div class="stage"><div class="bar"><button type="button" class="close" id="exit" aria-label="Thoát">✕</button>${meter(at + 1, items.length, `Thẻ ${at + 1} trên ${items.length}`)}<span class="mute">${at + 1}/${items.length}</span></div>
         <h1 class="sr">${esc(title)}</h1>${render(items[at])}
-        <div class="row foot">${at ? '<button type="button" class="btn line" id="back">Thẻ trước</button>' : ''}<button type="button" class="btn" id="next">${last ? 'Vào luyện tập' : 'Thẻ sau'}</button></div></div>`, title);
+        <div class="row foot">${at ? '<button type="button" class="btn line" id="back">Thẻ trước</button>' : ''}<button type="button" class="btn" id="next">${last ? finalText : 'Thẻ sau'}</button></div></div>`, title);
       $('#exit').addEventListener('click', () => { exit(); focusHead(); });
       $('#back')?.addEventListener('click', () => { at--; paint(); });
       $('#next').addEventListener('click', () => { if (last) done(); else { at++; paint(); } });
@@ -111,8 +111,7 @@ const Play = (() => {
   const simple = w => /^[a-z]{3,8}$/i.test(w.en);
   // Bé 5–6 tuổi không phải viết cả từ, bé 7–8 tuổi thêm đọc câu, đánh vần và xếp câu.
   const orderable = w => !/[,;]/.test(w.ex) && w.ex.split(' ').length > 2 && w.ex.split(' ').length < 7 && new Set(w.ex.split(' ')).size === w.ex.split(' ').length;
-  function wordQuestions(words, unitLevel) {
-    const { age } = App.saved;
+  function wordQuestions(words, unitLevel, age = App.saved.age) {
     const level = age === 5 ? Math.min(unitLevel, 2) : age === 7 ? 3 : unitLevel;
     if (age === 7) {
       const list = shuffle(words);
@@ -143,14 +142,27 @@ const Play = (() => {
   // Từ ngắn mà mỗi chữ đọc đúng một âm, dùng cho trò ghép âm.
   const BLEND = ['cat', 'hat', 'bag', 'dog', 'pig', 'six', 'bed', 'red', 'ten', 'pen', 'leg', 'bus', 'sun', 'run', 'cap'].map(en => App.byEn.get(en)).filter(Boolean);
 
+  // Hình minh họa của mẫu câu: 'cat', 'duck*3' (ba con vịt), 'cat/bed/on' (con mèo ở trên giường).
+  const artName = spec => (spec || '').split(/[*/]/)[0];
+  function art(spec) {
+    if (spec.includes('/')) { const [a, b, how] = spec.split('/'); return `<div class="place ${how}">${pic(b)}${pic(a)}</div>`; }
+    const [name, n] = spec.split('*');
+    return n ? `<div class="flock">${pic(name).repeat(Number(n))}</div>` : pic(name, '', 'big');
+  }
+  const fullLine = q => (q.en.includes('___') ? q.en.replace('___', q.right).replace(/ \([^)]*\)/, '') : `${q.en} ${q.right}`);
+  // Vị trí của nhóm chữ trong từ. a_e là nguyên âm dài đi với chữ e câm.
+  function spot(en, spell) {
+    if (spell.includes('_')) return [en.toLowerCase().search(new RegExp(`${spell[0]}[^aeiou]+e`)), 1];
+    return [en.toLowerCase().indexOf(spell), spell.length];
+  }
   const clueOf = w => CLUES[w.en] || RIDDLES[w.en];
   // Mỗi câu: ba hình cùng chủ đề và một hình (w) từ nhóm khác hẳn.
   function oddOnes(topicId, n) {
     const clear = id => TOPIC_WORDS.get(id).filter(w => !MIXED.includes(w.en));
     const used = new Set();
     return Array.from({ length: n }, () => {
-      const id = topicId || shuffle(TOPICS)[0].id;
-      const far = KINDS.filter(kind => !kind.includes(id)).map(kind => shuffle(kind.filter(k => k !== 'moi-ngay'))[0]);
+      const id = topicId || shuffle(TOPICS.filter(t => !['viec-lam', 'mieu-ta'].includes(t.id)))[0].id;
+      const far = KINDS.filter(kind => !kind.includes(id)).map(kind => shuffle(kind.filter(k => !['moi-ngay', 'viec-lam', 'mieu-ta'].includes(k)))[0]);
       const w = shuffle(clear(shuffle(far)[0]).filter(o => !used.has(o)))[0];
       used.add(w);
       return { type: 'odd', w, from: clear(id) };
@@ -177,6 +189,20 @@ const Play = (() => {
         answer: `${[...w.en].join(' + ')} = ${w.en}: ${w.vi}`, image: w.en, after: w.en,
       };
     }
+    if (type === 'choose' || type === 'gap') {
+      const full = fullLine(q);
+      return {
+        ask: `${q.text ? `<details open><summary>Đoạn đọc</summary><p class="passage" lang="en">${q.text}</p></details>` : ''}${q.img ? art(q.img) : ''}<p class="line">${text(esc(q.en).replace('___', '<b aria-label="chỗ trống">_____</b>'))}${type === 'choose' ? speaker(q.en) : ''}</p><p class="mute">${q.vi}</p>`,
+        options: shuffle([q.right, ...q.others]).map(o => ({ right: o === q.right, html: text(o) })), say: type === 'choose' ? q.en : '', answer: full, after: q.quiet ? '' : full, image: artName(q.img) || 'ui-star',
+      };
+    }
+    if (type === 'pattern') {
+      const [from, size] = spot(w.en, q.spell);
+      const now = w.en.slice(from, from + size).toLowerCase();
+      const rival = [...'aeiou'].includes(now) ? [...'aeiou'] : ['sh', 'ch', 'th', 'ck'].includes(now) ? ['sh', 'ch', 'th', 'ck'] : ['ee', 'oo', 'ai', 'ou', 'ar'];
+      return { ask: `${pic(w.en, w.vi, 'big')}<div class="row"><p class="gap-word" lang="en">${w.en.slice(0, from)}<b aria-label="chỗ còn thiếu">?</b>${w.en.slice(from + size)}</p>${speaker(w.en)}</div>`,
+        options: shuffle([now, ...shuffle(rival.filter(x => x !== now && !(now === 'ea' && x === 'ee') && !App.byEn.has(w.en.slice(0, from) + x + w.en.slice(from + size)))).slice(0, 3)]).map(x => ({ right: x === now, html: text(x), cls: 'glyph' })), say: w.en, answer: `${w.en}: ${w.vi}`, image: w.en, after: w.en };
+    }
     if (type === 'story') {
       return { ask: `<p class="line">${text(q.ask)}${speaker(q.ask)}</p><p class="mute">${q.vi}</p>`, options: shuffle([q.right, ...q.others]).map(o => ({ right: o === q.right, html: pic(o, o) })), pics: true, say: q.ask, answer: q.right, image: q.right };
     }
@@ -185,7 +211,7 @@ const Play = (() => {
       const group = shuffle(q.from).slice(0, 3);
       return { ask: '', options: shuffle([w, ...group]).map(o => ({ right: o === w, html: pic(o.en, 'hình') })), pics: true, answer: `${w.en}: ${w.vi}. Ba hình kia thuộc nhóm ${group[0].topic.title}`, image: w.en, after: w.en };
     }
-    const near = shuffle((drawn ? TOPIC_WORDS.get(w.topic.id) : groupOf(w)).filter(o => o !== w && !(['sent', 'read'].includes(type) && has(w.ex, o.en)) && !(['animal', 'riddle'].includes(type) && NOT_WITH[w.en]?.includes(o.en)) && o.vi !== w.vi)).slice(0, 3);
+    const near = shuffle((drawn ? TOPIC_WORDS.get(w.topic.id) : groupOf(w)).filter(o => o !== w && !(['sent', 'read'].includes(type) && has(w.ex, o.en)) && !(['animal', 'riddle'].includes(type) && NOT_WITH[w.en]?.includes(o.en)) && !SIMILAR.some(s => s.includes(w.en) && s.includes(o.en)) && o.vi !== w.vi)).slice(0, 3);
     const opts = shuffle([w, ...near]);
     const asPic = o => ({ right: o === w, html: pic(o.en, 'hình') });
     const asEn = o => ({ right: o === w, html: text(o.en) });
@@ -212,7 +238,7 @@ const Play = (() => {
   const tidy = s => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?]/g, '').replace(/\s+/g, ' ').trim();
 
   // questions: danh sách câu. retry: câu sai quay lại cuối bài. game: tính điểm trò chơi.
-  function quiz(questions, { exit, finish, retry = false, game = false }) {
+  function quiz(questions, { exit, finish, retry = false, game = false, note = null }) {
     const queue = [...questions];
     questions.forEach(q => { if (q.w) new Image().src = App.src(q.w.en); });
     if (questions[0]?.w) App.warm(questions[0].w.en);
@@ -226,11 +252,11 @@ const Play = (() => {
     function ask() {
       const q = queue[at];
       const { w, type } = q;
-      const built = !['fill', 'order', 'spell', 'scramble', 'keys'].includes(type) && choices(q);
+      const built = !['fill', 'order', 'spell', 'scramble', 'keys', 'write'].includes(type) && choices(q);
       let body;
       if (built) {
         // Bé 5–6 tuổi chưa đọc vững nên mỗi đáp án chữ có thêm nút loa.
-        const loud = App.saved.age === 5 && ['pic', 'word', 'animal'].includes(type);
+        const loud = App.saved.age === 5 && ['pic', 'word', 'animal', 'choose', 'gap'].includes(type);
         body = `<div class="ask">${built.ask}</div><div class="opts ${built.pics ? 'pics' : ''}">${built.options.map((o, i) => {
           const opt = `<button type="button" class="opt ${o.cls || ''}" data-right="${o.right ? 1 : ''}" ${built.pics ? `aria-label="Hình ${i + 1}"` : ''}>${o.html}</button>`;
           return loud ? `<div class="heard">${opt}${speaker(o.html.replace(/<[^>]+>/g, ''))}</div>` : opt;
@@ -241,6 +267,9 @@ const Play = (() => {
           <form><label for="answer">Bắt đầu bằng chữ “${w.en[0]}”, nghĩa là “${w.vi}”</label>
           <input class="field" id="answer" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
           <button class="btn">Kiểm tra</button></form>`;
+      } else if (type === 'write') {
+        body = `<div class="ask">${pic(w.en, '', 'big')}<div class="row"><span>${w.exVi}</span>${speaker(w.ex)}${speaker(w.ex, 'Nghe chậm', true)}</div></div>
+          <form><label for="answer">Viết cả câu bằng tiếng Anh</label><input class="field" id="answer" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn">Kiểm tra</button></form>`;
       } else if (type === 'order') {
         body = `<div class="ask"><p class="line">${w.exVi}</p></div><div class="tiles line-up" role="group" aria-label="Câu của bé" lang="en"></div>
           <div class="tiles bank" role="group" aria-label="Các từ để chọn" lang="en"></div><button type="button" class="btn" id="check" disabled>Kiểm tra</button>`;
@@ -257,7 +286,7 @@ const Play = (() => {
       focusHead();
       setTimeout(() => { if (queue[at + 1]?.w) App.warm(queue[at + 1].w.en); }, 1200); // âm thanh của câu sau
       if (built) bindChoice(built, q);
-      else if (type === 'fill') bindFill(q);
+      else if (type === 'fill' || type === 'write') bindFill(q);
       else if (type === 'order') bindOrder(q);
       else bindSpell(q);
     }
@@ -304,12 +333,13 @@ const Play = (() => {
       const { w } = q;
       const input = $('#answer');
       input.focus();
+      if (q.type === 'write') speak(w.ex);
       $('form').addEventListener('submit', e => {
         e.preventDefault();
         if (!input.value.trim() || input.disabled) return;
         input.disabled = true;
         $('form .btn').hidden = true;
-        tell(tidy(input.value) === tidy(w.en), q, w.ex, w.ex, w.en);
+        tell(tidy(input.value) === tidy(q.type === 'write' ? w.ex : w.en), q, w.ex, w.ex, w.en);
       });
     }
 
@@ -402,6 +432,7 @@ const Play = (() => {
 
     function tell(right, q, answer, sound, image) {
       const { w } = q;
+      const stop = note?.(q, right);
       track(q.type, q.unit || (w ? unitOf(w) : q.letter ? 'chu-cai' : null), right);
       if (right) {
         combo++;
@@ -420,7 +451,7 @@ const Play = (() => {
         <button type="button" class="btn" id="next">Tiếp</button></div>`;
       if (sound) setTimeout(() => { if (box.isConnected) speak(sound); }, 350);
       const next = $('#next');
-      next.addEventListener('click', () => { at++; if (at < queue.length) ask(); else end(); });
+      next.addEventListener('click', () => { at++; if (at < queue.length && !stop) ask(); else end(); });
       next.focus({ preventScroll: true });
       box.scrollIntoView({ block: 'nearest' });
     }
@@ -428,7 +459,9 @@ const Play = (() => {
     function end() {
       const right = questions.length - missed;
       const percent = Math.round(right / questions.length * 100);
-      results({ right, total: questions.length, percent, wrong, points, ...finish({ wrong, percent, right, points }) }, exit);
+      const out = finish({ wrong, percent, right, points });
+      if (out.show) { out.show(); return; }
+      results({ right, total: questions.length, percent, wrong, points, ...out }, exit);
     }
     ask();
   }
@@ -463,7 +496,7 @@ const Play = (() => {
   const face = who => pic(/^(Lan|Anna|Mai|Lucy|Hoa|Linh|Thu|Emma|Vy|Woman|Kate|Phương)$/.test(who) ? 'girl' : 'boy');
 
   /* Đóng vai: Bíp nói câu của bạn, bé chọn câu đáp lại. Chọn chưa hợp thì thử lại, không trừ gì. */
-  async function actOut(talk, exit) {
+  async function actOut(talk, exit, after = null) {
     const [bip1] = talk.talk[0];
     const mine = talk.talk.filter(([who]) => who !== bip1);
     const others = LESSONS.filter(l => l !== talk).flatMap(l => l.talk.map(t => t[1])).filter(t => t.split(' ').length > 3);
@@ -509,7 +542,7 @@ const Play = (() => {
       await wait(1800);
       if (!log.isConnected) return;
     }
-    results({ right: first, total: mine.length, percent: Math.max(70, Math.round(first / mine.length * 100)), xp: 6 + first, again: () => actOut(talk, exit) }, exit);
+    results({ right: first, total: mine.length, percent: Math.max(70, Math.round(first / mine.length * 100)), xp: 6 + first, again: () => actOut(talk, exit, after), ...after?.() }, exit);
   }
 
   function startReview(words, scheduled, exit) {
@@ -531,8 +564,8 @@ const Play = (() => {
     { id: 'lat-the', title: 'Lật thẻ trí nhớ', en: 'Memory Card Matching', img: 'ui-brain', hue: 325, about: 'Tìm cặp hình và từ giống nhau' },
     { id: 'chu-thieu', title: 'Chữ nào bị thiếu?', en: 'Fill in the Missing Letter', img: 'pencil', hue: 45, about: 'Chọn chữ đúng cho ô trống' },
     { id: 'do-vui', title: 'Đố vui', en: 'Multiple Choice Quiz', img: 'ui-bulb', hue: 50, about: 'Trả lời 10 câu hỏi nhanh' },
-    { id: 'cau-do', title: 'Câu đố bí ẩn', en: 'Riddles', img: 'ui-gift', hue: 285, about: 'Nghe câu đố, chọn hình' },
-    { id: 'khac-nhom', title: 'Tìm hình khác nhóm', en: 'Odd One Out', img: 'ui-target', hue: 340, about: 'Ba hình cùng nhóm, một hình lạc' },
+    { id: 'cau-do', only: ['', ...TOPICS.filter(t => TOPIC_WORDS.get(t.id).filter(w => CLUES[w.en] || RIDDLES[w.en]).length >= 5).map(t => t.id)], title: 'Câu đố bí ẩn', en: 'Riddles', img: 'ui-gift', hue: 285, about: 'Nghe câu đố, chọn hình' },
+    { id: 'khac-nhom', only: ['', ...TOPICS.filter(t => !['viec-lam', 'mieu-ta'].includes(t.id)).map(t => t.id)], title: 'Tìm hình khác nhóm', en: 'Odd One Out', img: 'ui-target', hue: 340, about: 'Ba hình cùng nhóm, một hình lạc' },
     { id: 'nghe-cau', title: 'Nghe câu chọn hình', en: 'Listen to the Sentence', img: 'ui-note', hue: 190, about: 'Nghe cả câu rồi chọn hình' },
     { id: 'xep-cau', title: 'Xếp từ thành câu', en: 'Sentence Builder', img: 'write', hue: 150, about: 'Sắp các từ thành câu đúng' },
     { id: 'doan-thu', only: ['', 'dong-vat'], title: 'Đoán con vật', en: 'Guess the Animal', img: 'ui-paw', hue: 20, about: 'Nghe câu đố, nhìn bóng' },
@@ -541,13 +574,15 @@ const Play = (() => {
     { id: 'the-nhanh', title: 'Thẻ hình siêu tốc', en: 'Flashcard Challenge', img: 'ui-clock', hue: 0, about: 'Đúng hay sai trong 60 giây' },
   ];
 
-  function startGame(id, topicId, exit) {
-    const again = () => startGame(id, topicId, exit);
-    const all = topicId ? TOPIC_WORDS.get(topicId) : PICTURED;
-    const spellable = all.filter(simple).length >= 6 ? all.filter(simple) : PICTURED.filter(simple);
+  // course: chơi với đúng các từ của một bài trong chương trình học: { words, done, next }.
+  function startGame(id, topicId, exit, course = null) {
+    const again = () => startGame(id, topicId, exit, course);
+    const all = course ? course.words : topicId ? TOPIC_WORDS.get(topicId) : PICTURED;
+    const spellable = all.filter(simple).length >= (course ? 3 : 6) ? all.filter(simple) : PICTURED.filter(simple);
     const over = ({ right, total, wrong = new Set(), points }) => {
       wrong.forEach(w => grade(w, false));
       const s = App.saved;
+      if (course) { s.plays++; course.done(); return { points, xp: 3 + Math.min(12, right), again, next: course.next() }; }
       // Kỷ lục chung giữ như cũ, kỷ lục riêng của chủ đề lưu thêm với khóa "trò.chủ-đề".
       const key = topicId ? `${id}.${topicId}` : id;
       const old = Number(s.best[key]) || 0;
@@ -770,5 +805,5 @@ const Play = (() => {
     if (b) App.speakVi(b.dataset.vi);
   });
 
-  return { card, letterCard, repeat, startLesson, startReview, startGame, actOut, face, quiz, results, GAMES, unitOf, knows };
+  return { slides, art, spot, wordQuestions, letterQuestions, orderable, simple, BLEND, has, card, letterCard, repeat, startLesson, startReview, startGame, actOut, face, quiz, results, GAMES, unitOf, knows };
 })();

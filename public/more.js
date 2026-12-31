@@ -236,9 +236,14 @@ const NOT_WITH = {
 
 // Trò Tìm hình khác nhóm: các chủ đề cùng dòng dễ lẫn với nhau nên không ghép chung.
 const KINDS = [
-  ['mau-sac', 'hinh-khoi', 'so-dem'], ['dong-vat'], ['trai-cay', 'mon-an', 'thien-nhien'], ['nguoi-than', 'co-the', 'moi-ngay'],
-  ['quan-ao', 'do-choi', 'truong-hoc', 'ngoi-nha'], ['xe-co'],
+  ['mau-sac', 'hinh-khoi', 'so-dem', 'thu-thang'], ['dong-vat', 'hoang-da'], ['trai-cay', 'mon-an', 'thien-nhien', 'mon-ngon', 'trai-dat'], ['nguoi-than', 'co-the', 'moi-ngay', 'nghe-nghiep', 'suc-khoe', 'viec-lam', 'mieu-ta'],
+  ['quan-ao', 'do-choi', 'truong-hoc', 'ngoi-nha', 'the-thao', 'do-dung', 'noi-chon'], ['xe-co'],
 ];
 // Từ có hình dễ hiểu theo nhiều nhóm, bỏ qua trong trò này.
 const MIXED = ['star', 'crescent', 'heart', 'orange', 'gold', 'teddy bear', 'doll', 'robot', 'scooter', 'skateboard', 'roller skates', 'pilot', 'astronaut', 'firefighter', 'hot', 'cold', 'sunny', 'wind',
-  'snow', 'globe', 'drink', 'eat', 'ride', 'swim', 'cook', 'brush', 'read', 'study', 'write', 'wake up', 'honey', 'bone', 'rainbow', 'picture', 'island', 'game', 'police officer', 'farmer'];
+  'snow', 'globe', 'drink', 'eat', 'ride', 'swim', 'cook', 'brush', 'read', 'study', 'write', 'wake up', 'honey', 'bone', 'rainbow', 'picture', 'island', 'game', 'police officer', 'farmer', 'dinosaur', 'dragon', 'feather', 'farm', 'garden', 'tent', 'camping', 'fishing', 'trophy', 'painting', 'magic', 'teapot', 'shell', 'wood', 'trash', 'recycle',
+  'mask', 'medicine', 'bandage', 'thermometer', 'king', 'queen', 'fairy', 'compass', 'fan', 'gift'];
+// Hình gần giống nhau hoặc nghĩa gần nhau, không đặt cạnh nhau trong một câu hỏi.
+const SIMILAR = [['tired', 'sleepy', 'bored'], ['happy', 'excited', 'proud'], ['sad', 'worried', 'sick', 'headache'], ['scared', 'surprised'], ['big', 'tall', 'heavy', 'strong'], ['small', 'short'], ['loud', 'shout'], ['new', 'clean', 'bright'], ['old', 'dirty'],
+  ['shout', 'call'], ['hug', 'kiss'], ['rope', 'yarn'], ['gift', 'box'], ['radio', 'headphones'], ['wood', 'palm tree'], ['mouse', 'squirrel', 'hedgehog'], ['wolf', 'fox'], ['goat', 'deer'], ['rooster', 'chick'], ['tornado', 'storm', 'fog'], ['earth', 'planet'],
+  ['bowl', 'plate', 'salad'], ['cute', 'beautiful'], ['builder', 'worker', 'mechanic'], ['desert', 'forest'], ['king', 'queen'], ['cup', 'bottle', 'teapot'], ['grass', 'seed'], ['stadium', 'playground', 'park']];

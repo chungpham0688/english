@@ -95,6 +95,7 @@ const App = (() => {
       age: [3, 5, 7].includes(s.age) ? s.age : 0, // 0: chưa chọn tuổi, hiện đủ mọi bài như trước
       tiny: isObj(s.tiny) ? { done: isObj(s.tiny.done) ? s.tiny.done : {}, stickers: Array.isArray(s.tiny.stickers) ? s.tiny.stickers : [] } : { done: {}, stickers: [] },
       tinyVideo: !!s.tinyVideo,
+      course: obj('course'), // chương trình học, lịch học và kết quả đánh giá (course.js)
     };
   }
   function save() {
@@ -141,7 +142,7 @@ const App = (() => {
     saved.words[word.en] = [box, today() + GAPS[box]];
   }
   const SKILLS = { listen: 'Nghe', read: 'Nhận từ', spell: 'Ghép chữ' };
-  const SKILL_OF = { listen: 'listen', find: 'listen', hear: 'listen', sent: 'listen', lname: 'listen', lsound: 'listen', spell: 'spell', keys: 'spell', scramble: 'spell', fill: 'spell', order: 'spell', read: 'read', blend: 'listen', riddle: 'listen', reply: 'read' };
+  const SKILL_OF = { listen: 'listen', find: 'listen', hear: 'listen', sent: 'listen', lname: 'listen', lsound: 'listen', spell: 'spell', keys: 'spell', scramble: 'spell', fill: 'spell', order: 'spell', write: 'spell', pattern: 'spell', read: 'read', blend: 'listen', riddle: 'listen', reply: 'read' };
   function track(type, unitId, right) {
     const add = (bag, key) => { const [r, t] = Array.isArray(bag[key]) ? bag[key] : [0, 0]; bag[key] = [r + (right ? 1 : 0), t + 1]; };
     add(saved.skill, SKILL_OF[type] || 'read');

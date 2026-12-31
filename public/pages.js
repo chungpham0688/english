@@ -23,7 +23,7 @@ const Pages = (() => {
     const { saved } = App;
     const pick = (n, t, en, img, hue, about) => `<button type="button" data-age="${n}" style="--h:${hue}"${n === saved.age && (n || saved.all) ? ' aria-current="true"' : ''}>${pic(img)}<b>${t}</b><span lang="en">${en}</span><small>${about}</small></button>`;
     show(`<div class="page narrow ages-page"><div class="ages-head">${bip('cheer')}<div><h1>Bé mấy tuổi rồi?</h1><p>Ba mẹ chọn giúp bé nhé. Lúc nào cũng đổi lại được trong góc phụ huynh.</p></div></div>
-      <div class="ages">${AGES.map(a => pick(...a)).join('')}${pick(0, 'Trang chủ đầy đủ', 'All lessons', 'ui-home', 150, 'Mọi bài học, trò chơi, video và truyện')}</div></div>`, 'Chọn tuổi');
+      <div class="ages">${AGES.map(a => pick(...a)).join('')}${pick(0, 'Trang chủ đầy đủ', 'All lessons', 'ui-home', 150, 'Mọi bài học, trò chơi, video và truyện')}</div>${saved.age || saved.all ? '<p class="row"><a class="btn line small" href="#hoc">Lịch học của bé</a><a class="btn line small" href="#bao-cao">Báo cáo tuần</a><a class="btn line small" href="#dat-lich">Đặt lịch</a></p>' : ''}</div>`, 'Chọn tuổi');
     $$('[data-age]').forEach(b => b.addEventListener('click', () => { saved.age = Number(b.dataset.age); saved.all = !saved.age; App.save(); if (['', '#lo-trinh'].includes(location.hash)) home(); else location.hash = 'lo-trinh'; focusHead(); }));
   }
 
@@ -51,6 +51,7 @@ const Pages = (() => {
       <div class="page">
       ${App.canSave ? '' : '<p class="warn">Trình duyệt đang chặn lưu dữ liệu nên tiến độ sẽ mất khi đóng trang. Ba mẹ thử tắt chế độ ẩn danh nhé.</p>'}
       <section class="today" aria-label="Hôm nay">
+        <a class="goal" href="#hoc">${pic('ui-clock')}<div>${(([t, s]) => `<b>${t}</b><span>${s}</span>`)(Plan.homeCard())}</div></a>
         <div class="goal">${pic('ui-target')}<div><b>Mục tiêu hôm nay</b>${meter(day.xp, saved.goal, `${day.xp} trên ${saved.goal} điểm`)}<span>${day.xp}/${saved.goal} điểm</span></div></div>
         <a class="goal" href="#on-tap">${pic('ui-brain')}<div><b>${n ? `Ôn ${n} từ` : 'Ôn tập'}</b><span>${n ? 'Đến lúc ôn lại rồi' : 'Hôm nay chưa có từ cần ôn'}</span></div></a>
         ${weakest ? `<a class="goal" href="${href(weakest)}">${pic(weakest.cover)}<div><b>Luyện thêm ${weakest.title}</b><span>Chủ đề này bé hay nhầm</span></div></a>`
@@ -79,7 +80,7 @@ const Pages = (() => {
       <h2>Bài học</h2><ol class="lessons">${u.lessons.map((l, i) => `<li><a href="#bai-${l.key}" class="${l === next ? 'now' : ''}">${pic(lessonPic(l))}<div><b>${l.talk || l.letters ? l.title : `Bài ${i + 1}`}</b>
         <span lang="en">${l.letters ? l.letters.map(x => x.letter).join(' ') : l.words.slice(0, 4).map(w => w.en).join(', ')}</span></div>${isDone(l) ? starRow(stars(l)) : `<span class="tag">${l === next ? 'Học bài này' : 'Chưa học'}</span>`}</a></li>`).join('')}</ol>
       ${u.id === 'chu-cai' ? `<h2>Cả bảng chữ cái</h2><p>Chạm vào chữ để nghe tên chữ, âm và từ ví dụ.</p><ul class="letters">${LETTERS.map((l, i) => `<li><button type="button" data-letter="${i}" style="--h:${i * 47 % 360}"><b lang="en">${l.letter}${l.letter.toLowerCase()}</b>${pic(l.en)}<span lang="en">${l.en}</span></button></li>`).join('')}</ul><h2>Chơi với chữ và âm</h2><ul class="games mini">${Play.GAMES.filter(g => ['ghep-am', 'chu-thieu'].includes(g.id)).map(g => gameTile(g)).join('')}</ul>` : ''}
-      ${words ? `<h2>Thẻ từ</h2>${wordGrid(words)}<h2>Chơi với chủ đề này</h2><ul class="games mini">${Play.GAMES.filter(g => ['noi-hinh', 'nghe-chon', 'tim-hinh', 'lat-the', 'the-nhanh', 'cau-do', 'khac-nhom', u.id === 'dong-vat' ? 'doan-thu' : 'chu-thieu'].includes(g.id)).map(g => gameTile(g, u.id)).join('')}</ul>` : ''}
+      ${words ? `<h2>Thẻ từ</h2>${wordGrid(words)}<h2>Chơi với chủ đề này</h2><ul class="games mini">${Play.GAMES.filter(g => ['noi-hinh', 'nghe-chon', 'tim-hinh', 'lat-the', 'the-nhanh', 'cau-do', 'khac-nhom', u.id === 'dong-vat' ? 'doan-thu' : 'chu-thieu'].includes(g.id) && (!g.only || g.only.includes(u.id))).map(g => gameTile(g, u.id)).join('')}</ul>` : ''}
       ${videos.length ? `<h2>Video</h2><ul class="videos">${videos.map(videoTile).join('')}</ul>` : ''}</div>`, u.title);
     $$('[data-letter]').forEach(b => b.addEventListener('click', async () => {
       const l = LETTERS[b.dataset.letter];
@@ -189,15 +190,16 @@ const Pages = (() => {
     show(`<div class="page">${head('Truyện tranh', 'Nghe Bíp đọc, xem tranh rồi trả lời câu hỏi.', 'read')}
       <ul class="stories">${storyList().map(s => `<li><a href="#truyen-${s.id}" style="--h:${s.hue}">${storyScene(s.pages[0])}<b>${s.title}</b><span lang="en">${s.en}</span><small>${LEVELS[s.level]}, ${s.pages.length} trang</small>${App.saved.stories[s.id] ? starRow(App.saved.stories[s.id] >= 90 ? 3 : App.saved.stories[s.id] >= 70 ? 2 : 1) : ''}</a></li>`).join('')}</ul></div>`, 'Truyện tranh');
   }
-  function storyPage(s) {
+  function storyPage(s, course = null) {
     App.warm(s.pages[0][1]);
     s.pages.forEach(p => p[3].forEach(([img]) => { new Image().src = App.src(img); }));
     let at = 0;
-    const exit = () => { if (location.hash === '#truyen') storiesPage(); else location.hash = 'truyen'; };
+    const exit = course?.exit || (() => { if (location.hash === '#truyen') storiesPage(); else location.hash = 'truyen'; });
     const ask = () => Play.quiz(s.ask.map(([q, vi, right, others]) => ({ type: 'story', ask: q, vi, right, others })), {
       exit, retry: true,
       finish({ percent, right }) {
         App.saved.stories[s.id] = Math.max(App.saved.stories[s.id] || 0, percent, 1);
+        if (course) return { xp: 8 + right, ...course.after() };
         const list = storyList();
         const next = list[(list.indexOf(s) + 1) % list.length];
         return { xp: 8 + right, next: { href: `#truyen-${next.id}`, text: `Đọc “${next.title}”` } };
@@ -281,6 +283,7 @@ const Pages = (() => {
     const done = LESSON_LIST.filter(isDone);
     show(`<div class="page parent">${head('Góc phụ huynh', 'Tiến độ lưu trên trình duyệt này của máy này. App không hỏi tên hay thông tin cá nhân của bé.')}
       <dl class="tiles-row">${[['Bài đã học', `${done.length}/${LESSON_LIST.length}`], ['Từ đã thuộc', `${App.knownCount()}/${WORDS.length}`], ['Học hôm nay', `${mins(App.dayLog().sec)} phút`], ['Chuỗi ngày học', `${App.streak()} ngày`]].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      ${Plan.parentPanel()}
       <section class="panel"><h2>Thời gian học 7 ngày qua</h2>
         <p>Tổng ${mins(cur.sec)} phút, ${cur.lessons} lượt học bài, ${cur.words} từ mới thuộc. 7 ngày trước đó: ${mins(prev.sec)} phút.</p>
         <div class="chart" role="img" aria-label="Số phút học mỗi ngày: ${week.map(d => `${dow(d.d)} ${mins(d.sec)}`).join(', ')}">${week.map(d => `<div class="col" tabindex="0" data-tip="${dow(d.d)} ${date(d.d)}: ${mins(d.sec)} phút, ${d.xp} điểm"><b>${mins(d.sec) || ''}</b><i style="height:${mins(d.sec) / top * 100}%"></i><span>${d.n === now ? 'Nay' : dow(d.d)}</span></div>`).join('')}</div>
@@ -315,6 +318,7 @@ const Pages = (() => {
     });
     $('#wipe').addEventListener('click', () => { document.getElementById('reset').returnValue = ''; document.getElementById('reset').showModal(); });
   }
+  const guard = (then, title, text) => { if (opened) then(); else gate(then, title, text); };
   // Bé 3–4 tuổi đang ở cổng thì giấu thanh điều hướng, chỉ có đường quay lại góc của bé.
   function gate(then, title, text) {
     const tiny = App.saved.age === 3;
@@ -337,5 +341,5 @@ const Pages = (() => {
     speak(w.en);
   }
 
-  return { home, unitPage, lessonPage, gamesPage, gamePage, videosPage, videoPage, storiesPage, storyPage, reviewPage, vocabPage, parentPage, switchPage, lock, openWord, unitBy };
+  return { head, wordGrid, guard, home, unitPage, lessonPage, gamesPage, gamePage, videosPage, videoPage, storiesPage, storyPage, reviewPage, vocabPage, parentPage, switchPage, lock, openWord, unitBy };
 })();

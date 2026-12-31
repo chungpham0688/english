@@ -1,4 +1,4 @@
-// Chương trình cho bé 3 đến 4 tuổi: 12 chủ đề chỉ nhìn, nghe và chạm.
+// Chương trình cho bé 3 đến 4 tuổi: 13 chủ đề chỉ nhìn, nghe và chạm.
 // words: chữ tiếng Anh đã có trong topics.js hoặc lessons.js, hoặc [tiếng Anh, nghĩa] nếu là từ riêng của góc này.
 // acts: book (chạm khám phá), film (phim ngắn), find (nghe rồi chọn), same (tìm hình giống), pop (bong bóng), count (đếm), say (nói theo), song:<id bài hát>.
 const TODDLER = [
@@ -8,6 +8,7 @@ const TODDLER = [
   { id: 'mau', title: 'Màu sắc', en: 'Colors', cover: 'rainbow', hue: 330, scene: 'meadow', words: ['red', 'blue', 'yellow', 'green', 'orange', 'pink'], acts: ['book', 'film', 'find', 'same', 'pop'] },
   { id: 'con-vat', title: 'Con vật', en: 'Animals', cover: 'cow', hue: 110, scene: 'farm', words: ['cat', 'dog', 'cow', 'pig', 'duck', 'sheep', 'horse', 'frog', 'bird', 'monkey'], acts: ['book', 'song:macdonald', 'find', 'film', 'same', 'pop'] },
   { id: 'trai-cay', title: 'Trái cây', en: 'Fruits', cover: 'strawberry', hue: 0, scene: 'meadow', words: ['apple', 'banana', 'strawberry', 'grapes', 'watermelon', 'mango'], acts: ['book', 'film', 'find', 'same', 'pop'] },
+  { id: 'do-an', title: 'Món ăn', en: 'Food', cover: 'egg', hue: 30, scene: 'room', words: ['rice', 'egg', 'bread', 'milk', 'water', 'cake'], acts: ['book', 'film', 'find', 'same', 'pop'] },
   { id: 'gia-dinh', title: 'Gia đình', en: 'Family', cover: 'family', hue: 280, scene: 'room', words: ['mother', 'father', 'baby', 'grandmother', 'grandfather'], acts: ['film', 'book', 'say', 'find', 'same'] },
   { id: 'co-the', title: 'Cơ thể', en: 'My body', cover: 'hand', hue: 190, scene: 'meadow', words: ['eye', 'nose', 'mouth', 'ear', 'hand', 'foot'], acts: ['book', 'film', 'find', 'same', 'say'] },
   { id: 'do-vat', title: 'Đồ vật quanh bé', en: 'Things around me', cover: 'cup', hue: 25, scene: 'room', words: [['cup', 'cái cốc'], ['spoon', 'cái thìa'], 'book', 'bed', 'chair', 'clock', 'key'], acts: ['book', 'film', 'find', 'same', 'pop'] },
@@ -24,6 +25,7 @@ const TODDLER_LINE = (unit, w) => ({
   mau: () => `It is ${w}.`,
   'con-vat': () => `The ${w} says ${ANIMAL_SAYS[w]}!`,
   'trai-cay': () => (w === 'grapes' ? 'Yummy grapes!' : `A yummy ${w}!`),
+  'do-an': () => `Yummy ${w}!`,
   'gia-dinh': () => (w === 'baby' ? 'Hello, baby!' : `I love my ${w}.`),
   'co-the': () => `Touch your ${w}!`,
   'do-vat': () => `This is a ${w}.`,
@@ -42,4 +44,5 @@ const GUIDE = {
   same: 'Con tìm hình giống hình này nhé!', pop: 'Con chạm cho bong bóng nổ nhé!', count: 'Con chạm vào từng con vịt, mình cùng đếm nào!', say: 'Con nói theo Bíp nhé!',
   turn: 'Đến lượt con nào!', song: 'Mình cùng hát nào!', yay1: 'Con giỏi quá!', yay2: 'Hoan hô!', yay3: 'Tuyệt vời!', sticker: 'Con được một hình dán mới này!',
   stickers: 'Hình dán của con đây!', rest: 'Mình nghỉ mắt một chút rồi chơi tiếp nhé!', songs: 'Bài hát', videos: 'Phim hoạt hình',
+  today: 'Bài hôm nay', done: 'Con học xong bài hôm nay rồi! Giỏi quá!',
 };

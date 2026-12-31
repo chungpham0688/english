@@ -19,10 +19,11 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
-COLLECT = '''
+COLLECT = r'''
 const fs = require('fs');
 const load = (file, name) => eval(fs.readFileSync(process.argv[1] + '/' + file, 'utf8') + ';' + name);
 const [topics, alphabet, clues] = load('topics.js', '[TOPICS, ALPHABET, CLUES]');
+new Function('TOPICS', fs.readFileSync(process.argv[1] + '/topics2.js', 'utf8'))(topics);
 const [more, riddles] = load('more.js', '[MORE, RIDDLES]');
 const packs = {};
 for (const t of topics) packs[t.id] = [...t.words, ...(more[t.id] || [])].filter(Array.isArray).flatMap(w => [w[0], w[3]]);
@@ -35,6 +36,13 @@ const asks = load('play.js'.replace('play', 'asks'), 'ASKS');
 packs['be-khen'] = yay;
 for (const u of units) packs['be-' + u.id] = u.letters ? alphabet.flatMap(a => [`${a[0]} is for ${a[3]}.`, ask(u.id, a[0])])
   : u.words.flatMap(w => { const en = [].concat(w)[0]; return [en, line(u.id, en), ask(u.id, en)]; });
+// Chương trình học: từ thêm của bé 3-4 tuổi, mẫu câu và đoạn đọc.
+const [programs, phonics] = load('curriculum.js', '[PROGRAMS, PHONICS]');
+const [grammar, texts] = load('practice.js', '[GRAMMAR, TEXTS]');
+packs['be-them'] = programs[0].modules.flatMap(m => m.lessons).filter(l => l.w && l.u !== 'abc').flatMap(l => l.w.split(', ').flatMap(w => [w, line(l.u, w), ask(l.u, w)]));
+const whole = (q, a) => (q.includes('___') ? q.replace('___', a).replace(/ \([^)]*\)/, '') : `${q} ${a}`);
+for (const [id, g] of Object.entries(grammar)) packs['mau-cau-' + id] = [...g.say.map(s => s[0]), ...g.drills.flatMap(([q, a, no]) => [...(q.includes('___') ? [] : [q]), whole(q, a), a, ...no])];
+for (const [id, t] of Object.entries(texts)) packs['doan-doc-' + id] = [...t.lines.map(l => l[0]), ...t.ask.flatMap(([q, , a, no]) => [q, whole(q, a), a, ...no])];
 packs['tieng-keu'] = Object.keys(says).map(a => 'keu:' + a);
 packs['loi-dan'] = [...Object.values(guide), ...units.map(u => u.title)].map(t => 'vi:' + t);
 packs['cau-hoi'] = Object.values(asks).map(t => 'vi:' + t);
@@ -63,6 +71,57 @@ RETAKES = {
     'trumpet': (1, '!', 'af_nova'),
     'You do this with a book.': (1, '.', 'af_bella'),
     'I am in your head. You think with me.': (1, '.', 'af_bella'),
+    'salt': (1.05, '.'),
+    'fork': (1.05, '.'),
+    'knife': (1.05, '.'),
+    'fan': (1.05, '.'),
+    'look': (1.05, '.'),
+    'full': (1.05, '.'),
+    'ladder': (1.05, '.'),
+    'cupcake': (1.05, '.'),
+    'We go camping in summer.': (1.05, '.'),
+    'The eggplant is purple.': (1.05, '.'),
+    'many': (1.05, '.'),
+    'I found a white feather.': (1.05, '.'),
+    'I like the park.': (1.05, '.'),
+    'My father can cook.': (1.05, '.'),
+    'It is hot in July.': (1.05, '.'),
+    'I am happy today.': (1.05, '.'),
+    'It rains in April.': (1.05, '.'),
+    'It is on the chair.': (1.05, '.'),
+    'It is under the table.': (1.05, '.'),
+    'I am eating.': (1.05, '.'),
+    'On Tuesday': (1.05, '.'),
+    'A bag': (1.05, '.'),
+    'I can make a good salad.': (1.05, '.'),
+    'On the bed': (1.05, '.'),
+    'A burger': (1.05, '.'),
+    'She cooks': (1.05, '.'),
+    'tent': (1, '.', 'af_bella'),
+    'volleyball': (1, '.', 'af_bella'),
+    'bowl': (1, '.', 'af_bella'),
+    'saw': (1, '.', 'af_bella'),
+    'fast': (1, '.', 'af_bella'),
+    'park': (1, '.', 'af_bella'),
+    'bank': (1, '.', 'af_bella'),
+    'up': (1, '.', 'af_bella'),
+    'Do you like pizza?': (1, '.', 'af_bella'),
+    'I type on the keyboard.': (1, '.', 'af_bella'),
+    'The cat has a hat.': (1, '.', 'af_bella'),
+    'I see one bird.': (1, '.', 'af_bella'),
+    'A car': (1, '.', 'af_bella'),
+    'Do you like running?': (1, '.', 'af_bella'),
+    'I see a cat.': (1, '.', 'af_bella'),
+    'In the bin': (1, '.', 'af_bella'),
+    'lollipop': (1, '.', 'af_nova'),
+    'The parrot can talk.': (1, '.', 'af_nova'),
+    'It is in the car.': (1, '.', 'af_nova'),
+    'fairy': (1, '.', 'af_nova'),
+    'feather': (1.1, '.', 'af_sarah'),
+    'chick': (1, '!', 'af_sarah'),
+    'sour': (1.1, '.', 'af_nova'),
+    'sponge': (1.1, '.'),
+    'koala': (1.1, '!', 'af_bella'),
 }
 voice = None
 

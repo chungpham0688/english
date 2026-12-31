@@ -10,13 +10,15 @@ const Tiny = (() => {
   const STICKERS = ['cat', 'dog', 'rabbit', 'lion', 'elephant', 'penguin', 'butterfly', 'giraffe', 'monkey', 'octopus', 'fox', 'zebra', 'rocket', 'train', 'boat', 'helicopter', 'fire truck', 'plane', 'ice cream', 'cake', 'strawberry', 'watermelon', 'pizza', 'cookie', 'rainbow', 'star', 'sun', 'moon', 'flower', 'snow', 'robot', 'teddy bear', 'kite', 'guitar', 'balloon', 'queen'];
 
   // Mỗi món: hình (face), tiếng Anh, câu ngắn, câu hỏi.
-  const itemsOf = u => (u.letters
-    ? LETTERS.map(l => ({ id: l.letter, vi: `chữ ${l.letter}`, face: `<b class="letter" lang="en">${l.letter}</b>`, say: l.letter, line: `${l.letter} is for ${l.en}.`, img: l.en, ask: TODDLER_ASK(u.id, l.letter) }))
+  // Bài của chương trình học là chủ đề thu gọn: ít từ hơn (words, only) hoặc trộn nhiều chủ đề (mix).
+  const itemsOf = u => (u.mix ? u.mix.flatMap(itemsOf) : u.letters
+    ? LETTERS.filter(l => !u.only || u.only.includes(l.letter)).map(l => ({ id: l.letter, vi: `chữ ${l.letter}`, face: `<b class="letter" lang="en">${l.letter}</b>`, say: l.letter, line: `${l.letter} is for ${l.en}.`, img: l.en, ask: TODDLER_ASK(u.id, l.letter) }))
     : u.words.map(w => {
       const [en, vi] = Array.isArray(w) ? w : [w, byEn.get(w).vi];
       return { id: en, vi, face: pic(en), say: en, line: TODDLER_LINE(u.id, en), img: en, ask: TODDLER_ASK(u.id, en), cry: u.id === 'con-vat' ? `keu:${en}` : '' };
     }));
   const card = (it, cls = '') => `<button type="button" class="toy ${cls}" data-id="${esc(it.id)}" aria-label="${esc(it.vi)}">${it.face}</button>`;
+  const twins = new Set(['scared', 'surprised']); // hai mặt cười này khá giống nhau nên không đặt cạnh nhau
   const bounce = el => { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); };
   // Nói tên, tiếng kêu rồi câu ngắn. Trả về false nếu bé đã chạm sang chỗ khác.
   const tell = async (it, line = true) => await speak(it.say) && (!it.cry || await speak(it.cry)) && (!line || await speak(it.line));
@@ -52,7 +54,7 @@ const Tiny = (() => {
     const { done } = App.saved.tiny;
     const next = TODDLER.find(u => !u.acts.some(a => done[`${u.id}.${a}`])) || TODDLER.find(u => !u.acts.every(a => done[`${u.id}.${a}`]));
     const tile = (h, img, label, hue, cls = '') => `<li><a class="tile-big ${cls}" href="${h}" data-title="${label}" style="--h:${hue}">${pic(img)}<b>${label}</b></a></li>`;
-    page(`<button type="button" class="hi" aria-label="Bíp chào bé">${bip('happy')}</button><ul class="tiny-home">${TODDLER.map(u => tile(`#be-${u.id}`, u.cover, u.title, u.hue, u === next ? 'now' : '')).join('')}${tile('#be-nhac', 'ui-note', GUIDE.songs, 235)}${App.saved.tinyVideo ? tile('#be-phim', 'ui-film', GUIDE.videos, 5) : ''}</ul>`, 'Bé 3–4 tuổi', { back: '' });
+    page(`<button type="button" class="hi" aria-label="Bíp chào bé">${bip('happy')}</button><ul class="tiny-home">${tile('#be-hoc', 'ui-target', GUIDE.today, 50, 'first')}${TODDLER.map(u => tile(`#be-${u.id}`, u.cover, u.title, u.hue, u === next ? 'now' : '')).join('')}${tile('#be-nhac', 'ui-note', GUIDE.songs, 235)}${App.saved.tinyVideo ? tile('#be-phim', 'ui-film', GUIDE.videos, 5) : ''}</ul>`, 'Bé 3–4 tuổi', { back: '' });
     $('.hi').addEventListener('click', e => { bounce(e.currentTarget); speak('hello'); });
     if (!greeted) guide('home'); // chỉ chào một lần, để bé ra vào nhiều lần không phải nghe lại
     greeted = true;
@@ -72,16 +74,18 @@ const Tiny = (() => {
 
   function finish(u, act) {
     const { tiny } = App.saved;
+    const { course } = u || {};
     const key = `${u ? u.id : 'nhac'}.${act}`;
-    tiny.done[key] = (Number(tiny.done[key]) || 0) + 1;
+    if (course) course.done(); else tiny.done[key] = (Number(tiny.done[key]) || 0) + 1;
     const fresh = any(STICKERS.filter(s => !tiny.stickers.includes(s)).length ? STICKERS.filter(s => !tiny.stickers.includes(s)) : STICKERS);
     if (!tiny.stickers.includes(fresh)) tiny.stickers.push(fresh);
     App.reward(3);
-    const next = u && (u.acts.find((a, i) => i > u.acts.indexOf(act) && !tiny.done[`${u.id}.${a}`]) || u.acts[(u.acts.indexOf(act) + 1) % u.acts.length]);
-    const up = u ? `#be-${u.id}` : '#be-nhac';
+    const next = u && !course && (u.acts.find((a, i) => i > u.acts.indexOf(act) && !tiny.done[`${u.id}.${a}`]) || u.acts[(u.acts.indexOf(act) + 1) % u.acts.length]);
+    const up = u ? u.back || `#be-${u.id}` : '#be-nhac';
+    const go = course?.next();
     page(`<div class="won">${bip('cheer', 'YAY!')}<button type="button" class="sticker" data-say="${esc(fresh)}" aria-label="Hình dán ${esc(byEn.get(fresh)?.vi ?? fresh)}">${pic(fresh)}</button></div>
-      <div class="acts"><button type="button" class="act" id="again" aria-label="Chơi lại">↻</button>${next ? `<a class="act now" href="${up}.${next}" aria-label="Trò tiếp theo">${pic(ACTS[actName(next)[0]][0])}</a>` : ''}<a class="act" href="${up}" aria-label="Chọn trò khác">${pic(u ? u.cover : 'ui-note')}</a></div>`, 'Bé giỏi quá', { back: up, hue: u?.hue ?? 235 });
-    $('#again').addEventListener('click', () => play(u, act));
+      <div class="acts">${act ? '<button type="button" class="act" id="again" aria-label="Chơi lại">↻</button>' : ''}${go ? `<a class="act now" href="${go.href}" aria-label="Hoạt động tiếp theo">${go.img ? pic(go.img) : '▶'}</a>` : ''}${next ? `<a class="act now" href="${up}.${next}" aria-label="Trò tiếp theo">${pic(ACTS[actName(next)[0]][0])}</a>` : ''}<a class="act" href="${up}" aria-label="Chọn trò khác">${pic(u ? u.cover : 'ui-note')}</a></div>`, 'Bé giỏi quá', { back: up, hue: u?.hue ?? 235 });
+    $('#again')?.addEventListener('click', () => play(u, act));
     App.confetti();
     sfx.win();
     const spot = $('.sticker');
@@ -99,7 +103,7 @@ const Tiny = (() => {
       const set = pages[at];
       const touched = new Set();
       const last = at === pages.length - 1;
-      page(`${scene(u.scene, set.map((it, i) => [card(it), ...SPOTS[i]]), 'explore')}<div class="acts">${at ? '<button type="button" class="act small" id="prev" aria-label="Trang trước">◀</button>' : ''}<button type="button" class="act small ${last ? 'gift' : ''}" id="next" aria-label="${last ? 'Mở quà' : 'Trang sau'}">${last ? pic('ui-gift') : '▶'}</button></div>`, `${u.title}: khám phá`, { back: `#be-${u.id}`, hue: u.hue });
+      page(`${scene(u.scene, set.map((it, i) => [card(it), ...SPOTS[i]]), 'explore')}<div class="acts">${at ? '<button type="button" class="act small" id="prev" aria-label="Trang trước">◀</button>' : ''}<button type="button" class="act small ${last ? 'gift' : ''}" id="next" aria-label="${last ? 'Mở quà' : 'Trang sau'}">${last ? pic('ui-gift') : '▶'}</button></div>`, `${u.title}: khám phá`, { back: u.back || `#be-${u.id}`, hue: u.hue });
       const arm = nudge(() => $$('.toy').find(b => !touched.has(b.dataset.id)), () => {});
       $$('.toy').forEach(b => b.addEventListener('click', () => {
         const it = set.find(x => x.id === b.dataset.id);
@@ -119,7 +123,7 @@ const Tiny = (() => {
 
   /* Phim ngắn: từng nhân vật bước ra, tự nói tên. Tạm dừng được. */
   async function film(u, act) {
-    page(`<div class="film">${scene(u.scene)}<div class="actor"></div>${bip('happy')}</div><div class="acts"><button type="button" class="act small" id="pause" aria-label="Tạm dừng">⏸</button></div>`, `${u.title}: phim ngắn`, { back: `#be-${u.id}`, hue: u.hue });
+    page(`<div class="film">${scene(u.scene)}<div class="actor"></div>${bip('happy')}</div><div class="acts"><button type="button" class="act small" id="pause" aria-label="Tạm dừng">⏸</button></div>`, `${u.title}: phim ngắn`, { back: u.back || `#be-${u.id}`, hue: u.hue });
     const stage = $('.actor');
     let paused = false;
     let wake = null;
@@ -144,7 +148,7 @@ const Tiny = (() => {
     const all = itemsOf(u);
     for (let i = 0; i < all.length && alive(); i++) {
       const it = all[i];
-      const n = u.id === 'so' ? i + 1 : 0;
+      const n = u.id === 'so' ? ['one', 'two', 'three', 'four', 'five'].indexOf(it.id) + 1 : 0;
       stage.className = `actor enter-${i % 3}`;
       stage.innerHTML = n ? `${it.face}<div class="flock">${pic('duck').repeat(n)}</div>` : it.face;
       await wait(700);
@@ -163,11 +167,10 @@ const Tiny = (() => {
     const all = itemsOf(u);
     const goals = shuffle(all).slice(0, 5);
     let at = 0;
-    const twins = new Set(['scared', 'surprised']); // hai mặt cười này khá giống nhau nên không đặt cạnh nhau
     const ask = async first => {
       const it = goals[at];
       const others = shuffle(all.filter(o => o !== it && !(twins.has(o.id) && twins.has(it.id)))).slice(0, at < 2 ? 1 : 2);
-      page(`<button type="button" class="hear" id="hear" aria-label="Nghe lại">${bip('think', '?')}${icon.say}</button><div class="pick">${shuffle([it, ...others]).map(o => card(o)).join('')}</div>`, `${u.title}: nghe và tìm`, { back: `#be-${u.id}`, hue: u.hue });
+      page(`<button type="button" class="hear" id="hear" aria-label="Nghe lại">${bip('think', '?')}${icon.say}</button><div class="pick">${shuffle([it, ...others]).map(o => card(o)).join('')}</div>`, `${u.title}: nghe và tìm`, { back: u.back || `#be-${u.id}`, hue: u.hue });
       const target = () => $(`.toy[data-id="${it.id}"]`);
       const again = () => speak(it.ask);
       let misses = 0;
@@ -203,16 +206,50 @@ const Tiny = (() => {
     ask(true);
   }
 
+  /* Đánh giá nhẹ nhàng: giống trò Nghe và tìm, chỉ ghi lại lần chạm đầu tiên, không báo sai. */
+  function check(rounds, title, back, done) {
+    let at = 0;
+    const tally = {};
+    const ask = async first => {
+      const { it, all, kind } = rounds[at];
+      const others = shuffle(all.filter(o => o.id !== it.id && !(twins.has(o.id) && twins.has(it.id)))).slice(0, 2);
+      page(`<button type="button" class="hear" id="hear" aria-label="Nghe lại">${bip('happy', '?')}${icon.say}</button><div class="pick">${shuffle([it, ...others]).map(o => card(o)).join('')}</div>`, title, { back, hue: 45 });
+      const again = () => speak(kind === 'cry' ? it.cry : kind === 'hear' ? it.line : it.ask);
+      let missed = false;
+      let over = false;
+      $('#hear').addEventListener('click', again);
+      $$('.toy').forEach(b => b.addEventListener('click', async () => {
+        if (over) return;
+        bounce(b);
+        if (b.dataset.id !== it.id) { missed = true; $(`.toy[data-id="${it.id}"]`).classList.add('hint'); again(); return; }
+        over = true;
+        const [r, t] = tally[kind] || [0, 0];
+        tally[kind] = [r + (missed ? 0 : 1), t + 1];
+        rounds[at].ok = !missed;
+        b.classList.add('yes');
+        sfx.right();
+        await wait(300);
+        await speak(it.say);
+        if (!b.isConnected) return;
+        at++;
+        if (at < rounds.length) ask(); else done(tally, rounds);
+      }));
+      const box = $('.pick');
+      if (first) await guide('find');
+      if (box.isConnected && !over) again();
+    };
+    ask(true);
+  }
+
   /* Ghép hình giống nhau */
   async function same(u, act) {
     const all = itemsOf(u);
     const goals = shuffle(all).slice(0, 5);
     let at = 0;
-    const twins = new Set(['scared', 'surprised']);
     const ask = async first => {
       const it = goals[at];
       const others = shuffle(all.filter(o => o !== it && !(twins.has(o.id) && twins.has(it.id)))).slice(0, at < 2 ? 1 : 2);
-      page(`<div class="model">${it.face}</div><div class="pick">${shuffle([it, ...others]).map(o => card(o)).join('')}</div>`, `${u.title}: hình giống nhau`, { back: `#be-${u.id}`, hue: u.hue });
+      page(`<div class="model">${it.face}</div><div class="pick">${shuffle([it, ...others]).map(o => card(o)).join('')}</div>`, `${u.title}: hình giống nhau`, { back: u.back || `#be-${u.id}`, hue: u.hue });
       let over = false;
       const arm = nudge(() => !over && $(`.toy[data-id="${it.id}"]`), () => bounce($('.model')));
       $$('.toy').forEach(b => b.addEventListener('click', async () => {
@@ -241,7 +278,7 @@ const Tiny = (() => {
   function pop(u, act) {
     const set = shuffle(itemsOf(u)).slice(0, 6);
     let left = set.length;
-    page(`<div class="sky">${scene('sky')}${set.map((it, i) => `<button type="button" class="bub b${i}" data-id="${esc(it.id)}" aria-label="${esc(it.vi)}">${it.face}</button>`).join('')}</div>`, `${u.title}: bong bóng`, { back: `#be-${u.id}`, hue: u.hue });
+    page(`<div class="sky">${scene('sky')}${set.map((it, i) => `<button type="button" class="bub b${i}" data-id="${esc(it.id)}" aria-label="${esc(it.vi)}">${it.face}</button>`).join('')}</div>`, `${u.title}: bong bóng`, { back: u.back || `#be-${u.id}`, hue: u.hue });
     const arm = nudge(() => $('.bub:not(.popped)'), () => {});
     $$('.bub').forEach(b => b.addEventListener('click', async () => {
       if (b.classList.contains('popped')) return;
@@ -259,7 +296,7 @@ const Tiny = (() => {
   async function count(u, act) {
     const names = u.words;
     const round = async n => {
-      page(`${scene('meadow', Array.from({ length: n }, (_, i) => [`<button type="button" class="toy duck" aria-label="Con vịt">${pic('duck')}</button>`, [38, 8, 68, 20, 54][i], [12, 16, 14, 50, 50][i], 25]), 'explore')}<div class="tally" aria-live="polite"></div>`, `${u.title}: đếm vịt`, { back: `#be-${u.id}`, hue: u.hue });
+      page(`${scene('meadow', Array.from({ length: n }, (_, i) => [`<button type="button" class="toy duck" aria-label="Con vịt">${pic('duck')}</button>`, [38, 8, 68, 20, 54][i], [12, 16, 14, 50, 50][i], 25]), 'explore')}<div class="tally" aria-live="polite"></div>`, `${u.title}: đếm vịt`, { back: u.back || `#be-${u.id}`, hue: u.hue });
       let got = 0;
       const box = $('.tally');
       const arm = nudge(() => $('.duck:not(.counted)'), () => {});
@@ -291,7 +328,7 @@ const Tiny = (() => {
     const set = itemsOf(u).slice(0, 5);
     for (let i = 0; i < set.length; i++) {
       const it = set[i];
-      page(`<div class="talker">${bip('happy', 'HI!')}<button type="button" class="toy" aria-label="${esc(it.vi)}">${it.face}</button></div><div class="mic" aria-hidden="true"><i></i><i></i><i></i></div><div class="acts"><button type="button" class="act small" id="skip-say" aria-label="Từ tiếp theo">▶</button></div>`, `${u.title}: nói theo Bíp`, { back: `#be-${u.id}`, hue: u.hue });
+      page(`<div class="talker">${bip('happy', 'HI!')}<button type="button" class="toy" aria-label="${esc(it.vi)}">${it.face}</button></div><div class="mic" aria-hidden="true"><i></i><i></i><i></i></div><div class="acts"><button type="button" class="act small" id="skip-say" aria-label="Từ tiếp theo">▶</button></div>`, `${u.title}: nói theo Bíp`, { back: u.back || `#be-${u.id}`, hue: u.hue });
       const root = $('.talker');
       let skip = null;
       const skipped = new Promise(done => { skip = done; });
@@ -326,7 +363,7 @@ const Tiny = (() => {
   }
   async function song(u, act) {
     const s = SONGS.find(x => x.id === actName(act)[1]);
-    page(`<div class="film karaoke">${scene(s.scene)}<div class="actor"></div>${bip('cheer', 'LA LA')}</div><p class="lyric" lang="en"></p><div class="acts"><button type="button" class="act small" id="pause" aria-label="Tạm dừng">⏸</button></div>`, s.vi, { back: u ? `#be-${u.id}` : '#be-nhac', hue: u?.hue ?? 235 });
+    page(`<div class="film karaoke">${scene(s.scene)}<div class="actor"></div>${bip('cheer', 'LA LA')}</div><p class="lyric" lang="en"></p><div class="acts"><button type="button" class="act small" id="pause" aria-label="Tạm dừng">⏸</button></div>`, s.vi, { back: u ? u.back || `#be-${u.id}` : '#be-nhac', hue: u?.hue ?? 235 });
     App.warmSong(s.id);
     const stage = $('.actor');
     const lyric = $('.lyric');
@@ -391,11 +428,12 @@ const Tiny = (() => {
     const act = cut < 0 ? '' : rest.slice(cut + 1);
     const u = TODDLER.find(x => x.id === id);
     if (id === 'dan') stickers();
+    else if (id === 'hoc') Plan.tinyToday();
     else if (id === 'phim') videos(act);
     else if (id === 'nhac') { if (SONGS.some(s => `song:${s.id}` === act)) song(null, act); else songs(); }
     else if (u && u.acts.includes(act)) play(u, act);
     else if (u) unitPage(u);
     else home();
   }
-  return { open, STICKERS };
+  return { open, run: play, finish, itemsOf, page, check, STICKERS };
 })();

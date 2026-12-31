@@ -15,7 +15,9 @@
     const story = STORIES.find(s => s.id === rest('truyen-'));
     let tab = hash;
     if (word.open) word.close();
-    if (lesson) Pages.lessonPage(lesson);
+    Course.sync();
+    if (Plan.open(hash)) tab = 'hoc';
+    else if (lesson) Pages.lessonPage(lesson);
     else if (unit) Pages.unitPage(unit);
     else if (rest('choi-')) { Pages.gamePage(rest('choi-')); tab = 'tro-choi'; }
     else if (video) { Pages.videoPage(video); tab = 'video'; }
